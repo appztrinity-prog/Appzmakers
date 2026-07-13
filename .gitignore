@@ -1,0 +1,89 @@
+# =============================================================================
+# AppZ Website — Root .gitignore
+# Covers Node.js backend and React/Vite frontend
+# =============================================================================
+
+# ----- Dependencies -----
+node_modules/
+.pnp
+.pnp.js
+
+# ----- Environment & secrets -----
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+*.pem
+*.key
+secrets/
+credentials.json
+service-account*.json
+
+# ----- Logs -----
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Keep empty log folders tracked (backend)
+!backend/logs/
+backend/logs/*
+!backend/logs/.gitkeep
+
+# ----- Uploads (store files locally; never commit user uploads) -----
+backend/uploads/**/*
+!backend/uploads/**/.gitkeep
+
+# ----- Build / output -----
+dist/
+build/
+out/
+.next/
+.nuxt/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# ----- Coverage / test -----
+coverage/
+.nyc_output/
+*.lcov
+
+# ----- Vite / frontend tooling -----
+frontend/dist/
+frontend/.vite/
+*.local
+
+# ----- OS -----
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ----- IDE / editors -----
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+
+# ----- Misc -----
+*.tgz
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.temp/
+.tmp/
+tmp/
+temp/

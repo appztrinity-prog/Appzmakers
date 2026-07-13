@@ -1,0 +1,74 @@
+import settingsService from '../services/settingsService.js';
+import { asyncHandler } from '../helpers/asyncHandler.js';
+import { successResponse } from '../helpers/responseHelper.js';
+import { HTTP_STATUS, MESSAGES } from '../constants/index.js';
+
+/**
+ * GET /api/settings — public website settings
+ */
+export const getSettings = asyncHandler(async (_req, res) => {
+  const data = await settingsService.getPublicSettings();
+
+  return successResponse(res, {
+    message: 'Website settings retrieved successfully',
+    data,
+  });
+});
+
+/**
+ * GET /api/admin/settings — full settings (admin)
+ */
+export const getAdminSettings = asyncHandler(async (_req, res) => {
+  const data = await settingsService.getAdminSettings();
+
+  return successResponse(res, {
+    message: 'Admin website settings retrieved successfully',
+    data,
+  });
+});
+
+/**
+ * PUT /api/admin/settings — update settings
+ */
+export const updateSettings = asyncHandler(async (req, res) => {
+  const data = await settingsService.updateSettings(req.body);
+
+  return successResponse(res, {
+    message: MESSAGES.UPDATED,
+    data,
+  });
+});
+
+/**
+ * PATCH /api/admin/settings/logo — upload company logo
+ */
+export const updateLogo = asyncHandler(async (req, res) => {
+  const data = await settingsService.updateLogo(req.file);
+
+  return successResponse(res, {
+    message: 'Company logo updated successfully',
+    statusCode: HTTP_STATUS.OK,
+    data,
+  });
+});
+
+/**
+ * PATCH /api/admin/settings/favicon — upload favicon
+ */
+export const updateFavicon = asyncHandler(async (req, res) => {
+  const data = await settingsService.updateFavicon(req.file);
+
+  return successResponse(res, {
+    message: 'Favicon updated successfully',
+    statusCode: HTTP_STATUS.OK,
+    data,
+  });
+});
+
+export default {
+  getSettings,
+  getAdminSettings,
+  updateSettings,
+  updateLogo,
+  updateFavicon,
+};
