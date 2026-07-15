@@ -1,0 +1,16 @@
+export { default as AboutHero } from './AboutHero';
+export { default as AboutStickyNav } from './AboutStickyNav';
+export { default as AboutOverview } from './AboutOverview';
+export { default as AboutStatistics } from './AboutStatistics';
+export { default as AboutJourney } from './AboutJourney';
+export { default as AboutMissionVision } from './AboutMissionVision';
+export { default as AboutLeadership } from './AboutLeadership';
+export { default as AboutPartners } from './AboutPartners';
+export { default as AboutAwards } from './AboutAwards';
+export { default as AboutGlobalPresence } from './AboutGlobalPresence';
+export { default as AboutTechStack } from './AboutTechStack';
+export { default as AboutTestimonials } from './AboutTestimonials';
+export { default as AboutGallery } from './AboutGallery';
+export { default as AboutCTA } from './AboutCTA';
+export { default as AboutBoardOfDirectors } from './AboutBoardOfDirectors';
+export { default as AboutOfficeLocations } from './AboutOfficeLocations';

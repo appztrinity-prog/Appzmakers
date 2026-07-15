@@ -1,0 +1,164 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram, FaPaperPlane } from 'react-icons/fa6';
+import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt } from 'react-icons/fa';
+import { publicApi } from '../../api/services';
+import Logo from '../ui/Logo';
+
+const quickLinks = [
+  { label: 'Home', path: '/' },
+  { label: 'About', path: '/about' },
+  { label: 'Portfolio', path: '/portfolio' },
+  { label: 'Case Studies', path: '/case-studies' },
+  { label: 'Careers', path: '/careers' },
+  { label: 'Contact', path: '/contact' },
+];
+
+const serviceLinks = [
+  { label: 'Web Application Development', path: '/services/web-application-development' },
+  { label: 'Mobile Application Development', path: '/services/mobile-application-development' },
+  { label: 'UI/UX Design', path: '/services/ui-ux-design' },
+  { label: 'Cloud Solutions', path: '/services/cloud-solutions' },
+  { label: 'AI Solutions', path: '/services/ai-solutions' },
+];
+
+const productLinks = [
+  { label: 'AppZ CRM', path: '/products/appz-crm' },
+  { label: 'AppZ HR', path: '/products/appz-hr' },
+  { label: 'AppZ Analytics', path: '/products' },
+];
+
+const socials = [
+  { icon: FaFacebookF, url: 'https://facebook.com' },
+  { icon: FaXTwitter, url: 'https://twitter.com' },
+  { icon: FaLinkedinIn, url: 'https://linkedin.com' },
+  { icon: FaInstagram, url: 'https://instagram.com' },
+];
+
+export default function Footer() {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const subscribe = async (e) => {
+    e.preventDefault();
+    if (!email) return;
+    setLoading(true);
+    try {
+      await publicApi.submitNewsletter({ email });
+      toast.success('Subscribed successfully!');
+      setEmail('');
+    } catch {
+      toast.error('You may already be subscribed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <footer className="relative overflow-hidden bg-gradient-to-br from-primary-900 via-[#0a1f44] to-primary-900 text-slate-300">
+      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary-600/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-accent-400/15 blur-3xl" />
+
+      <div className="container-custom relative section-padding !pb-10">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 xl:grid-cols-5">
+          <div className="xl:col-span-2">
+            <Logo variant="light" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">
+              AppZ Makers delivers innovative, enterprise-grade IT solutions that help startups
+              and enterprises innovate, build, and lead in the digital era.
+            </p>
+            <div className="mt-6 flex gap-3">
+              {socials.map(({ icon: Icon, url }, i) => (
+                <a
+                  key={i}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-accent-400 hover:text-primary-900"
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="mb-5 font-bold text-white">Quick Links</h4>
+            <ul className="space-y-3 text-sm">
+              {quickLinks.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-5 font-bold text-white">Services</h4>
+            <ul className="space-y-3 text-sm">
+              {serviceLinks.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+            <h4 className="mb-5 mt-8 font-bold text-white">Products</h4>
+            <ul className="space-y-3 text-sm">
+              {productLinks.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-5 font-bold text-white">Contact</h4>
+            <ul className="space-y-4 text-sm">
+              <li className="flex items-start gap-3">
+                <FaMapMarkerAlt className="mt-1 shrink-0 text-accent-400" />
+                <span>123 Tech Park, Silicon Valley, CA 94025</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <FaPhoneAlt className="shrink-0 text-accent-400" />
+                <a href="tel:+15551234567" className="hover:text-accent-400">+1 (555) 123-4567</a>
+              </li>
+              <li className="flex items-center gap-3">
+                <FaEnvelope className="shrink-0 text-accent-400" />
+                <a href="mailto:info@appzmakers.com" className="hover:text-accent-400">info@appzmakers.com</a>
+              </li>
+            </ul>
+
+            <h4 className="mb-4 mt-8 font-bold text-white">Newsletter</h4>
+            <form onSubmit={subscribe} className="flex flex-col gap-3">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email"
+                className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-accent-400/40"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-400 px-4 py-3 text-sm font-bold text-primary-900 transition-all hover:brightness-105 disabled:opacity-60"
+              >
+                {loading ? 'Subscribing...' : <>Subscribe <FaPaperPlane className="text-xs" /></>}
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-slate-400 md:flex-row">
+          <p>© {new Date().getFullYear()} AppZ Makers. All rights reserved.</p>
+          <div className="flex gap-6">
+            <Link to="/privacy" className="hover:text-accent-400">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-accent-400">Terms &amp; Conditions</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
