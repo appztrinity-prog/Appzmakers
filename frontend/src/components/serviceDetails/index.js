@@ -1,0 +1,10 @@
+export { default as ServiceDetailsHero } from './ServiceDetailsHero';
+export { default as ServiceDetailsOverview } from './ServiceDetailsOverview';
+export { default as ServiceDetailsStats } from './ServiceDetailsStats';
+export { default as ServiceDetailsCoreServices } from './ServiceDetailsCoreServices';
+export { default as ServiceDetailsTechnologies } from './ServiceDetailsTechnologies';
+export { default as ServiceDetailsProcess } from './ServiceDetailsProcess';
+export { default as ServiceDetailsIndustries } from './ServiceDetailsIndustries';
+export { default as ServiceDetailsCaseStudies } from './ServiceDetailsCaseStudies';
+export { default as ServiceDetailsTestimonials } from './ServiceDetailsTestimonials';
+export { default as ServiceDetailsCTA } from './ServiceDetailsCTA';

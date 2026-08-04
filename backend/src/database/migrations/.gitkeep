@@ -1,0 +1,4 @@
+/**
+ * Keep migrations directory tracked by git.
+ * Place Sequelize CLI migration files here.
+ */
