@@ -1,11 +1,20 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaChevronDown } from 'react-icons/fa6';
 import { fadeUp, viewport } from './motion';
-import { faqs } from '../../data/homeData';
+import { publicApi } from '../../api/services';
+import { faqs as fallbackFaqs } from '../../data/homeData';
 
 export default function FAQAccordion() {
   const [openIndex, setOpenIndex] = useState(0);
+  const { data } = useQuery({
+    queryKey: ['faqs', 'home'],
+    queryFn: () => publicApi.getFaqs({ section: 'home', limit: 20 }),
+  });
+  const faqs = data?.data?.length ? data.data : fallbackFaqs;
+
+  if (!faqs.length) return null;
 
   return (
     <section className="section-padding bg-section">
@@ -19,7 +28,7 @@ export default function FAQAccordion() {
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
-              <div key={faq.question} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+              <div key={faq.id || faq.question} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? -1 : index)}

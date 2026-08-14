@@ -60,7 +60,12 @@ export const createServiceValidator = [
     .withMessage('displayOrder must be a non-negative integer'),
 
   body('isFeatured')
-    .optional()
+    .optional({ values: 'null' })
+    .customSanitizer((value) => {
+      if (value === true || value === 'true' || value === 1 || value === '1') return true;
+      if (value === false || value === 'false' || value === 0 || value === '0') return false;
+      return value;
+    })
     .isBoolean()
     .withMessage('isFeatured must be a boolean'),
 
@@ -72,16 +77,15 @@ export const createServiceValidator = [
   body('icon').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('featuredImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('bannerImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
-  body('seoTitle').optional({ values: 'falsy' }).isLength({ max: 255 }),
-  body('seoDescription').optional({ values: 'falsy' }).isLength({ max: 500 }),
-  body('seoKeywords').optional({ values: 'falsy' }).isLength({ max: 500 }),
-  body('categoryId')
-    .optional({ values: 'falsy' })
-    .isInt({ min: 1 })
-    .withMessage('categoryId must be a positive integer'),
 
   optionalJsonArray('features'),
   optionalJsonArray('technologies'),
+  optionalJsonArray('keyBenefits'),
+  optionalJsonArray('idealFor'),
+  optionalJsonArray('businessBenefits'),
+  optionalJsonArray('relatedServices'),
+
+  body('heading').optional({ values: 'falsy' }).isLength({ max: 255 }),
 ];
 
 export const updateServiceValidator = [
@@ -119,7 +123,15 @@ export const updateServiceValidator = [
     .optional()
     .isInt({ min: 0 }),
 
-  body('isFeatured').optional().isBoolean(),
+  body('isFeatured')
+    .optional({ values: 'null' })
+    .customSanitizer((value) => {
+      if (value === true || value === 'true' || value === 1 || value === '1') return true;
+      if (value === false || value === 'false' || value === 0 || value === '0') return false;
+      return value;
+    })
+    .isBoolean()
+    .withMessage('isFeatured must be a boolean'),
 
   body('status')
     .optional()
@@ -129,15 +141,15 @@ export const updateServiceValidator = [
   body('icon').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('featuredImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('bannerImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
-  body('seoTitle').optional({ values: 'falsy' }).isLength({ max: 255 }),
-  body('seoDescription').optional({ values: 'falsy' }).isLength({ max: 500 }),
-  body('seoKeywords').optional({ values: 'falsy' }).isLength({ max: 500 }),
-  body('categoryId')
-    .optional({ values: 'falsy' })
-    .isInt({ min: 1 }),
 
   optionalJsonArray('features'),
   optionalJsonArray('technologies'),
+  optionalJsonArray('keyBenefits'),
+  optionalJsonArray('idealFor'),
+  optionalJsonArray('businessBenefits'),
+  optionalJsonArray('relatedServices'),
+
+  body('heading').optional({ values: 'falsy' }).isLength({ max: 255 }),
 ];
 
 export const idParamValidator = [

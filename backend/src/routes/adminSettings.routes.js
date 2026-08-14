@@ -4,6 +4,7 @@ import {
   updateSettings,
   updateLogo,
   updateFavicon,
+  updateHomeBanner,
 } from '../controllers/settingsController.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
 import { authorize } from '../middlewares/roleMiddleware.js';
@@ -55,6 +56,17 @@ router.patch(
   uploadSingle('image'),
   requireFile,
   updateFavicon
+);
+
+/**
+ * PATCH /api/admin/settings/home-banner
+ */
+router.patch(
+  '/home-banner',
+  ...adminOnly,
+  uploadSingle('image'),
+  requireFile,
+  updateHomeBanner
 );
 
 export default router;

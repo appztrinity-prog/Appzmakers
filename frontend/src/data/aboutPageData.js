@@ -3,13 +3,14 @@
  * Dynamic collections resolve via homeApi.getAbout() / mockDb.
  */
 
+import { DEFAULT_HERO } from '../utils/defaultImages';
+
 export const aboutHero = {
   badge: 'ABOUT APPZ MAKERS',
   title: 'About AppZ Makers',
   subtitle:
     'Delivering innovative software solutions that help businesses grow through technology, automation and digital transformation.',
-  image:
-    'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&q=80&auto=format&fit=crop',
+  image: DEFAULT_HERO,
   floatingStats: [
     { value: '250+', label: 'Projects' },
     { value: '98%', label: 'Client Satisfaction' },
@@ -21,7 +22,7 @@ export const aboutNavTabs = [
   { id: 'overview', label: 'Overview', href: '/about/overview' },
   { id: 'corporate-info', label: 'Corporate Info', href: '/about/company-info' },
   { id: 'leadership', label: 'Leadership Team', href: '/about/leadership-team' },
-  { id: 'board-of-directors', label: 'Board of Directors', href: '/about/board-of-directors' },
+  { id: 'director', label: 'Director', href: '/about/director' },
   { id: 'awards', label: 'Awards', href: '/about/awards' },
   { id: 'partners', label: 'Partners', href: '/about/partners' },
 ];

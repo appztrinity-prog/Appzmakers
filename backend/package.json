@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
+    "dev": "node --watch-path=./src --watch-path=./server.js server.js",
     "db:test": "node src/database/testConnection.js",
     "db:sync": "node -e \"import('./src/database/index.js').then(async (m) => { await m.connectDatabase(); await m.syncDatabase(); await m.closeDatabase(); })\"",
     "db:migrate": "node src/database/cli.js migrate",
@@ -16,7 +16,8 @@
     "db:seed": "node src/database/cli.js seed",
     "db:seed:undo": "node src/database/cli.js seed:undo",
     "db:create": "npx sequelize-cli db:create --config src/config/sequelize-cli.js --options-path sequelizerc.json",
-    "db:drop": "npx sequelize-cli db:drop --config src/config/sequelize-cli.js --options-path sequelizerc.json"
+    "db:drop": "npx sequelize-cli db:drop --config src/config/sequelize-cli.js --options-path sequelizerc.json",
+    "google:auth": "node scripts/google-calendar-auth.mjs"
   },
   "keywords": [
     "appz",
@@ -35,11 +36,14 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "express-validator": "^7.2.1",
+    "googleapis": "^173.0.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "luxon": "^3.7.2",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.12.0",

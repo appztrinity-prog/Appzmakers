@@ -8,14 +8,16 @@ import {
   AboutBoardOfDirectors,
   AboutPartners,
   AboutAwards,
+  AboutTestimonials,
 } from '../components/about';
 
 export function AboutOverviewPage() {
-  const { sections, achievements } = useOutletContext();
+  const { sections, achievements, testimonials } = useOutletContext();
   return (
     <>
       <AboutOverview sections={sections} />
       <AboutStatistics stats={achievements} />
+      <AboutTestimonials testimonials={testimonials} />
     </>
   );
 }
@@ -31,17 +33,18 @@ export function AboutCompanyInfoPage() {
 }
 
 export function AboutLeadershipTeamPage() {
-  const { managementTeam } = useOutletContext();
+  const { leadershipTeams, managementTeam } = useOutletContext();
   return (
     <>
-      <AboutLeadership team={managementTeam} />
+      <AboutLeadership teams={leadershipTeams} team={managementTeam} />
     </>
   );
 }
 
 export function AboutBoardOfDirectorsPage() {
-  const { boardOfDirectors } = useOutletContext();
-  return <AboutBoardOfDirectors board={boardOfDirectors} />;
+  const { boardOfDirectors, directors } = useOutletContext();
+  const list = boardOfDirectors || directors || [];
+  return <AboutBoardOfDirectors director={list[0] || null} board={list} />;
 }
 
 export function AboutAwardsPage() {

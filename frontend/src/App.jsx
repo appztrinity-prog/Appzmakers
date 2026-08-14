@@ -30,13 +30,17 @@ import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
 import Dashboard from './admin/Dashboard';
 import {
-  AdminServices, AdminProducts, AdminPortfolio, AdminCaseStudies, AdminTeam,
-  AdminEvents, AdminBlogs, AdminTestimonials, AdminFaqs, AdminJobs,
-  AdminSubmissions, AdminHero, AdminSettings, AdminMedia,
-  AdminUsers, AdminRoles, AdminSeo,
-  AdminAboutPartners, AdminAboutAwards, AdminAboutGallery,
-  AdminBoardOfDirectors, AdminCompanyStats, AdminOfficeLocations,
+  AdminServices, AdminProducts, AdminCaseStudies, AdminTeam,
+  AdminEvents, AdminBlogs, AdminTestimonials, AdminJobs,
+  AdminJobApplications, AdminEnquiries, AdminQuotations,
+  AdminConsultations, AdminConsultants, AdminSettings,
 } from './admin/AdminPages';
+import AdminFaqs from './admin/AdminFaqs';
+import AdminEmployeeTestimonials from './admin/AdminEmployeeTestimonials';
+import AdminNewsletter from './admin/AdminNewsletter';
+import AdminDirectors from './admin/AdminDirectors';
+import AdminAwards from './admin/AdminAwards';
+import AdminPartners from './admin/AdminPartners';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5 * 60 * 1000, retry: 1 } },
@@ -57,7 +61,8 @@ export default function App() {
                   <Route path="overview" element={<AboutOverviewPage />} />
                   <Route path="company-info" element={<AboutCompanyInfoPage />} />
                   <Route path="leadership-team" element={<AboutLeadershipTeamPage />} />
-                  <Route path="board-of-directors" element={<AboutBoardOfDirectorsPage />} />
+                  <Route path="director" element={<AboutBoardOfDirectorsPage />} />
+                  <Route path="board-of-directors" element={<Navigate to="/about/director" replace />} />
                   <Route path="awards" element={<AboutAwardsPage />} />
                   <Route path="partners" element={<AboutPartnersPage />} />
                   <Route path="careers" element={<CareersPage hideHero />} />
@@ -89,34 +94,26 @@ export default function App() {
               <Route path="admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
                 <Route index element={<Dashboard />} />
                 <Route path="settings" element={<AdminSettings />} />
-                <Route path="hero" element={<AdminHero />} />
-                <Route path="about" element={<AdminSubmissions endpoint="about-content" title="About Content" columns={[{ key: 'section_key', label: 'Section' }, { key: 'title', label: 'Title' }]} />} />
-                <Route path="about-partners" element={<AdminAboutPartners />} />
-                <Route path="about-awards" element={<AdminAboutAwards />} />
-                <Route path="about-gallery" element={<AdminAboutGallery />} />
-                <Route path="board-of-directors" element={<AdminBoardOfDirectors />} />
-                <Route path="company-stats" element={<AdminCompanyStats />} />
-                <Route path="office-locations" element={<AdminOfficeLocations />} />
                 <Route path="services" element={<AdminServices />} />
                 <Route path="products" element={<AdminProducts />} />
-                <Route path="portfolio" element={<AdminPortfolio />} />
                 <Route path="case-studies" element={<AdminCaseStudies />} />
-                <Route path="founder" element={<AdminSubmissions endpoint="founder" title="Founder" columns={[{ key: 'name', label: 'Name' }, { key: 'title', label: 'Title' }]} />} />
                 <Route path="team" element={<AdminTeam />} />
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="blogs" element={<AdminBlogs />} />
                 <Route path="testimonials" element={<AdminTestimonials />} />
+                <Route path="employee-testimonials" element={<AdminEmployeeTestimonials />} />
                 <Route path="faqs" element={<AdminFaqs />} />
+                <Route path="directors" element={<AdminDirectors />} />
+                <Route path="awards" element={<AdminAwards />} />
+                <Route path="partners" element={<AdminPartners />} />
                 <Route path="jobs" element={<AdminJobs />} />
-                <Route path="job-applications" element={<AdminSubmissions endpoint="job-applications" title="Job Applications" columns={[{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />} />
-                <Route path="project-enquiries" element={<AdminSubmissions endpoint="project-enquiries" title="Project Enquiries" columns={[{ key: 'business_name', label: 'Business' }, { key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />} />
-                <Route path="quotation-requests" element={<AdminSubmissions endpoint="quotation-requests" title="Quotation Requests" columns={[{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />} />
-                <Route path="consultations" element={<AdminSubmissions endpoint="consultations" title="Consultations" columns={[{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />} />
-                <Route path="newsletter" element={<AdminSubmissions endpoint="newsletter" title="Newsletter Subscribers" columns={[{ key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />} />
-                <Route path="media" element={<AdminMedia />} />
-                <Route path="seo" element={<AdminSeo />} />
-                <Route path="users" element={<AdminUsers />} />
-                <Route path="roles" element={<AdminRoles />} />
+                <Route path="job-applications" element={<AdminJobApplications />} />
+                <Route path="enquiries" element={<AdminEnquiries />} />
+                <Route path="project-enquiries" element={<AdminEnquiries />} />
+                <Route path="quotation-requests" element={<AdminQuotations />} />
+                <Route path="consultants" element={<AdminConsultants />} />
+                <Route path="consultations" element={<AdminConsultations />} />
+                <Route path="newsletter" element={<AdminNewsletter />} />
               </Route>
             </Routes>
             <Toaster position="top-right" />

@@ -86,6 +86,123 @@ export const SERVICE_STATUS = {
   DRAFT: 'draft',
 };
 
+/** Product module status */
+export const PRODUCT_STATUS = {
+  PUBLISHED: 'published',
+  DRAFT: 'draft',
+  ARCHIVED: 'archived',
+};
+
+/** Case Study module status */
+export const CASE_STUDY_STATUS = {
+  PUBLISHED: 'published',
+  DRAFT: 'draft',
+  ARCHIVED: 'archived',
+};
+
+/** Team / Team Member status */
+export const TEAM_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
+/** Blog post status */
+export const BLOG_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  SCHEDULED: 'scheduled',
+  ARCHIVED: 'archived',
+};
+
+/** Blog category status */
+export const BLOG_CATEGORY_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
+/** Event types */
+export const EVENT_TYPE = {
+  WORKSHOP: 'workshop',
+  SEMINAR: 'seminar',
+  CONFERENCE: 'conference',
+  WEBINAR: 'webinar',
+  TRAINING: 'training',
+  MEETUP: 'meetup',
+  LAUNCH: 'launch',
+  OTHER: 'other',
+};
+
+/** Event delivery mode */
+export const EVENT_MODE = {
+  ONLINE: 'online',
+  OFFLINE: 'offline',
+  HYBRID: 'hybrid',
+};
+
+/** Event status */
+export const EVENT_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+  ARCHIVED: 'archived',
+};
+
+/** Event registration status */
+export const EVENT_REGISTRATION_STATUS = {
+  PENDING: 'pending',
+  CONFIRMED: 'confirmed',
+  CANCELLED: 'cancelled',
+};
+
+/** Testimonial status */
+export const TESTIMONIAL_STATUS = {
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  PUBLISHED: 'published',
+  REJECTED: 'rejected',
+  ARCHIVED: 'archived',
+};
+
+/** Testimonial audience — client reviews vs employee stories on careers page */
+export const TESTIMONIAL_TYPE = {
+  CLIENT: 'client',
+  EMPLOYEE: 'employee',
+};
+
+/** FAQ placement on public pages */
+export const FAQ_SECTION = {
+  HOME: 'home',
+  SERVICES: 'services',
+  CAREERS: 'careers',
+  ALL: 'all',
+};
+
+/** FAQ publish status */
+export const FAQ_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  ARCHIVED: 'archived',
+};
+
+/** Director (About page) status */
+export const DIRECTOR_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
+/** Award (About page) status */
+export const AWARD_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
+/** Partner (About page) status */
+export const PARTNER_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
 export const FORM_STATUS = {
   NEW: 'new',
   IN_PROGRESS: 'in_progress',
@@ -95,13 +212,186 @@ export const FORM_STATUS = {
   REJECTED: 'rejected',
 };
 
-export const APPLICATION_STATUS = {
+/** Contact enquiry status */
+export const ENQUIRY_STATUS = {
   NEW: 'new',
-  REVIEWING: 'reviewing',
+  OPEN: 'open',
+  IN_PROGRESS: 'in_progress',
+  WAITING_FOR_CUSTOMER: 'waiting_for_customer',
+  RESOLVED: 'resolved',
+  CLOSED: 'closed',
+  ARCHIVED: 'archived',
+};
+
+export const ENQUIRY_PRIORITY = {
+  LOW: 'low',
+  MEDIUM: 'medium',
+  HIGH: 'high',
+  URGENT: 'urgent',
+};
+
+export const ENQUIRY_SOURCE = {
+  WEBSITE: 'website',
+  LANDING_PAGE: 'landing_page',
+  REFERRAL: 'referral',
+  GOOGLE: 'google',
+  SOCIAL_MEDIA: 'social_media',
+  DIRECT: 'direct',
+};
+
+export const PREFERRED_CONTACT_METHOD = {
+  EMAIL: 'email',
+  PHONE: 'phone',
+  WHATSAPP: 'whatsapp',
+};
+
+/** IT project quotation request */
+export const QUOTATION_STATUS = {
+  SUBMITTED: 'submitted',
+  UNDER_REVIEW: 'under_review',
+  NEED_MORE_INFORMATION: 'need_more_information',
+  QUOTATION_PREPARED: 'quotation_prepared',
+  QUOTATION_SENT: 'quotation_sent',
+  NEGOTIATION: 'negotiation',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  CLOSED: 'closed',
+};
+
+export const QUOTATION_PRIORITY = {
+  LOW: 'low',
+  MEDIUM: 'medium',
+  HIGH: 'high',
+  URGENT: 'urgent',
+};
+
+export const PROJECT_CATEGORY = {
+  WEBSITE: 'website',
+  WEB_APPLICATION: 'web_application',
+  MOBILE_APP: 'mobile_app',
+  DESKTOP_APPLICATION: 'desktop_application',
+  ERP: 'erp',
+  CRM: 'crm',
+  AI_SOLUTION: 'ai_solution',
+  CLOUD_SOLUTION: 'cloud_solution',
+  UI_UX_DESIGN: 'ui_ux_design',
+  OTHER: 'other',
+};
+
+/** Consultation booking */
+export const CONSULTATION_TYPE = {
+  GENERAL: 'general_consultation',
+  SOFTWARE_DEVELOPMENT: 'software_development',
+  WEB_DEVELOPMENT: 'web_development',
+  MOBILE_APPLICATION: 'mobile_application',
+  UI_UX_DESIGN: 'ui_ux_design',
+  CLOUD_SERVICES: 'cloud_services',
+  AI_SOLUTIONS: 'ai_solutions',
+  ERP: 'erp',
+  CRM: 'crm',
+  DIGITAL_TRANSFORMATION: 'digital_transformation',
+  CYBER_SECURITY: 'cyber_security',
+  OTHER: 'other',
+};
+
+export const MEETING_PLATFORM = {
+  GOOGLE_MEET: 'google_meet',
+  ZOOM: 'zoom',
+  MICROSOFT_TEAMS: 'microsoft_teams',
+  PHONE_CALL: 'phone_call',
+  OFFICE_MEETING: 'office_meeting',
+};
+
+export const CONSULTATION_STATUS = {
+  PENDING: 'pending',
+  ASSIGNED: 'assigned',
+  CONFIRMED: 'confirmed',
+  RESCHEDULED: 'rescheduled',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+  NO_SHOW: 'no_show',
+};
+
+export const CALENDAR_SYNC_STATUS = {
+  PENDING: 'pending',
+  SYNCED: 'synced',
+  FAILED: 'failed',
+  SKIPPED: 'skipped',
+};
+
+export const NOTIFICATION_TYPE = {
+  CONSULTATION_BOOKING: 'consultation_booking',
+  SYSTEM: 'system',
+};
+
+/** Newsletter module */
+export const NEWSLETTER_SUBSCRIBER_STATUS = {
+  PENDING_VERIFICATION: 'pending_verification',
+  SUBSCRIBED: 'subscribed',
+  UNSUBSCRIBED: 'unsubscribed',
+  BLOCKED: 'blocked',
+};
+
+export const NEWSLETTER_SOURCE = {
+  HOMEPAGE: 'homepage',
+  FOOTER: 'footer',
+  BLOG: 'blog',
+  POPUP: 'popup',
+  LANDING_PAGE: 'landing_page',
+  MANUAL: 'manual',
+};
+
+export const NEWSLETTER_CAMPAIGN_STATUS = {
+  DRAFT: 'draft',
+  SCHEDULED: 'scheduled',
+  SENDING: 'sending',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+};
+
+export const NEWSLETTER_EMAIL_TEMPLATE = {
+  COMPANY_UPDATES: 'company_updates',
+  NEW_BLOGS: 'new_blogs',
+  EVENTS: 'events',
+  PRODUCT_LAUNCH: 'product_launch',
+  OFFERS: 'offers',
+  CUSTOM: 'custom',
+};
+
+export const NEWSLETTER_DELIVERY_STATUS = {
+  PENDING: 'pending',
+  SENT: 'sent',
+  FAILED: 'failed',
+  BOUNCED: 'bounced',
+};
+
+export const APPLICATION_STATUS = {
+  APPLIED: 'applied',
+  UNDER_REVIEW: 'under_review',
   SHORTLISTED: 'shortlisted',
-  INTERVIEWED: 'interviewed',
+  INTERVIEW_SCHEDULED: 'interview_scheduled',
+  INTERVIEW_COMPLETED: 'interview_completed',
+  TECHNICAL_ROUND: 'technical_round',
+  HR_ROUND: 'hr_round',
+  SELECTED: 'selected',
+  OFFER_SENT: 'offer_sent',
   HIRED: 'hired',
   REJECTED: 'rejected',
+  WITHDRAWN: 'withdrawn',
+};
+
+export const INTERVIEW_MODE = {
+  ONLINE: 'online',
+  ON_SITE: 'on_site',
+  PHONE: 'phone',
+  HYBRID: 'hybrid',
+};
+
+export const APPLICANT_GENDER = {
+  MALE: 'male',
+  FEMALE: 'female',
+  OTHER: 'other',
+  PREFER_NOT_TO_SAY: 'prefer_not_to_say',
 };
 
 export const EMPLOYMENT_TYPE = {
@@ -110,6 +400,36 @@ export const EMPLOYMENT_TYPE = {
   CONTRACT: 'contract',
   INTERNSHIP: 'internship',
   REMOTE: 'remote',
+};
+
+/** Vacancy employment types (careers module) */
+export const VACANCY_EMPLOYMENT_TYPE = {
+  FULL_TIME: 'full_time',
+  PART_TIME: 'part_time',
+  INTERNSHIP: 'internship',
+  CONTRACT: 'contract',
+  FREELANCE: 'freelance',
+  TEMPORARY: 'temporary',
+};
+
+export const VACANCY_WORK_MODE = {
+  REMOTE: 'remote',
+  HYBRID: 'hybrid',
+  ON_SITE: 'on_site',
+};
+
+export const VACANCY_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  CLOSED: 'closed',
+  ARCHIVED: 'archived',
+};
+
+export const VACANCY_SALARY_TYPE = {
+  FIXED: 'fixed',
+  RANGE: 'range',
+  NEGOTIABLE: 'negotiable',
+  CONFIDENTIAL: 'confidential',
 };
 
 export const SETTING_TYPE = {
@@ -125,14 +445,19 @@ export const UPLOAD_FOLDERS = {
   IMAGES: 'images',
   SERVICES: 'services',
   PRODUCTS: 'products',
+  CASE_STUDIES: 'case-studies',
   BLOGS: 'blogs',
   EVENTS: 'events',
   TEAM: 'team',
   TESTIMONIALS: 'testimonials',
   FOUNDERS: 'founders',
+  DIRECTORS: 'directors',
+  AWARDS: 'awards',
+  PARTNERS: 'partners',
   LOGOS: 'logos',
   DOCUMENTS: 'documents',
   RESUMES: 'resumes',
+  ENQUIRIES: 'enquiries',
   QUOTATIONS: 'quotations',
   SRS: 'srs',
   TEMP: 'temp',
@@ -142,11 +467,15 @@ export const IMAGE_FOLDERS = [
   UPLOAD_FOLDERS.IMAGES,
   UPLOAD_FOLDERS.SERVICES,
   UPLOAD_FOLDERS.PRODUCTS,
+  UPLOAD_FOLDERS.CASE_STUDIES,
   UPLOAD_FOLDERS.BLOGS,
   UPLOAD_FOLDERS.EVENTS,
   UPLOAD_FOLDERS.TEAM,
   UPLOAD_FOLDERS.TESTIMONIALS,
   UPLOAD_FOLDERS.FOUNDERS,
+  UPLOAD_FOLDERS.DIRECTORS,
+  UPLOAD_FOLDERS.AWARDS,
+  UPLOAD_FOLDERS.PARTNERS,
   UPLOAD_FOLDERS.LOGOS,
 ];
 
@@ -154,6 +483,7 @@ export const UPLOAD_LIMITS = {
   IMAGE: 5 * 1024 * 1024,
   DOCUMENT: 20 * 1024 * 1024,
   RESUME: 10 * 1024 * 1024,
+  ENQUIRY: 10 * 1024 * 1024,
   SRS: 20 * 1024 * 1024,
 };
 
@@ -178,9 +508,48 @@ export default {
   USER_STATUS,
   PUBLISH_STATUS,
   SERVICE_STATUS,
+  PRODUCT_STATUS,
+  CASE_STUDY_STATUS,
+  TEAM_STATUS,
+  BLOG_STATUS,
+  BLOG_CATEGORY_STATUS,
+  EVENT_TYPE,
+  EVENT_MODE,
+  EVENT_STATUS,
+  EVENT_REGISTRATION_STATUS,
+  TESTIMONIAL_STATUS,
+  TESTIMONIAL_TYPE,
+  FAQ_SECTION,
+  FAQ_STATUS,
+  DIRECTOR_STATUS,
+  AWARD_STATUS,
+  PARTNER_STATUS,
   FORM_STATUS,
+  ENQUIRY_STATUS,
+  ENQUIRY_PRIORITY,
+  ENQUIRY_SOURCE,
+  PREFERRED_CONTACT_METHOD,
+  QUOTATION_STATUS,
+  QUOTATION_PRIORITY,
+  PROJECT_CATEGORY,
+  CONSULTATION_TYPE,
+  MEETING_PLATFORM,
+  CONSULTATION_STATUS,
+  CALENDAR_SYNC_STATUS,
+  NOTIFICATION_TYPE,
+  NEWSLETTER_SUBSCRIBER_STATUS,
+  NEWSLETTER_SOURCE,
+  NEWSLETTER_CAMPAIGN_STATUS,
+  NEWSLETTER_EMAIL_TEMPLATE,
+  NEWSLETTER_DELIVERY_STATUS,
   APPLICATION_STATUS,
+  INTERVIEW_MODE,
+  APPLICANT_GENDER,
   EMPLOYMENT_TYPE,
+  VACANCY_EMPLOYMENT_TYPE,
+  VACANCY_WORK_MODE,
+  VACANCY_STATUS,
+  VACANCY_SALARY_TYPE,
   SETTING_TYPE,
   UPLOAD_FOLDERS,
   IMAGE_FOLDERS,

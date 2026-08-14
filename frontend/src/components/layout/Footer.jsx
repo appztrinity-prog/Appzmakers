@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram, FaPaperPlane } from 'react-icons/fa6';
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt } from 'react-icons/fa';
-import { publicApi } from '../../api/services';
+import { publicApi, homeApi } from '../../api/services';
 import Logo from '../ui/Logo';
 
 const quickLinks = [
@@ -40,16 +41,52 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+
+  const settings = settingsRes?.data?.data || settingsRes?.data || {};
+  const address = settings.address || '';
+  const city = settings.city || '';
+  const state = settings.state || '';
+  const country = settings.country || '';
+  const postalCode = settings.postalCode || settings.postal_code || '';
+  const phone =
+    settings.phoneNumber || settings.phone || settings.phone_number || '';
+  const contactEmail =
+    settings.contactEmail || settings.email || settings.contact_email || '';
+
+  const formattedAddress = [
+    address,
+    city,
+    state,
+    country,
+    postalCode ? String(postalCode) : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
+    .replace(/,\s*,/g, ', ');
+
+  const normalizedPhone = phone
+    ? String(phone).replace(/[^\d+]/g, '')
+    : '';
+
   const subscribe = async (e) => {
     e.preventDefault();
     if (!email) return;
     setLoading(true);
     try {
-      await publicApi.submitNewsletter({ email });
-      toast.success('Subscribed successfully!');
+      await publicApi.submitNewsletter({ email, source: 'footer' });
+      toast.success('Thank you for subscribing to our newsletter!');
       setEmail('');
-    } catch {
-      toast.error('You may already be subscribed.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || '';
+      if (err?.response?.status === 409 || /already subscribed/i.test(msg)) {
+        toast.error('You are already subscribed to our newsletter.');
+      } else {
+        toast.error(msg || 'Unable to subscribe right now. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -118,15 +155,33 @@ export default function Footer() {
             <ul className="space-y-4 text-sm">
               <li className="flex items-start gap-3">
                 <FaMapMarkerAlt className="mt-1 shrink-0 text-accent-400" />
-                <span>123 Tech Park, Silicon Valley, CA 94025</span>
+                <span>{formattedAddress || 'Address not set'}</span>
               </li>
               <li className="flex items-center gap-3">
                 <FaPhoneAlt className="shrink-0 text-accent-400" />
-                <a href="tel:+15551234567" className="hover:text-accent-400">+1 (555) 123-4567</a>
+                {normalizedPhone ? (
+                  <a
+                    href={`tel:${normalizedPhone}`}
+                    className="hover:text-accent-400"
+                  >
+                    {phone}
+                  </a>
+                ) : (
+                  <span className="text-slate-400">{phone || 'Phone not set'}</span>
+                )}
               </li>
               <li className="flex items-center gap-3">
                 <FaEnvelope className="shrink-0 text-accent-400" />
-                <a href="mailto:info@appzmakers.com" className="hover:text-accent-400">info@appzmakers.com</a>
+                {contactEmail ? (
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="hover:text-accent-400"
+                  >
+                    {contactEmail}
+                  </a>
+                ) : (
+                  <span className="text-slate-400">Email not set</span>
+                )}
               </li>
             </ul>
 

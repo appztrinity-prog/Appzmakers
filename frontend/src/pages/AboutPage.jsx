@@ -15,7 +15,6 @@ import {
   AboutAwards,
   AboutGlobalPresence,
   AboutTechStack,
-  AboutTestimonials,
   AboutGallery,
   AboutCTA,
   AboutBoardOfDirectors,
@@ -40,7 +39,6 @@ export default function AboutPage() {
     partners,
     awards,
     gallery,
-    testimonials,
     boardOfDirectors,
     branches,
   } = data?.data || {};

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaStar, FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 export default function AboutTestimonials({ testimonials = [] }) {
   const [index, setIndex] = useState(0);
@@ -9,6 +10,9 @@ export default function AboutTestimonials({ testimonials = [] }) {
   const item = testimonials[index % testimonials.length];
   const prev = () => setIndex((i) => (i - 1 + testimonials.length) % testimonials.length);
   const next = () => setIndex((i) => (i + 1) % testimonials.length);
+  const photo = resolveMediaUrl(item.photo || item.avatar || item.clientPhoto);
+  const review = item.review || item.text || item.testimonial || '';
+  const name = item.name || item.clientName || 'Client';
 
   return (
     <section className="section-padding bg-white">
@@ -33,17 +37,27 @@ export default function AboutTestimonials({ testimonials = [] }) {
                   <FaStar key={i} />
                 ))}
               </div>
-              <p className="text-lg leading-relaxed text-slate-700">&ldquo;{item.review}&rdquo;</p>
+              <p className="text-lg leading-relaxed text-slate-700">&ldquo;{review}&rdquo;</p>
               <div className="mt-6 flex items-center gap-4">
-                <img
-                  src={item.photo}
-                  alt={item.name}
-                  loading="lazy"
-                  className="h-14 w-14 rounded-full object-cover"
-                />
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={name}
+                    loading="lazy"
+                    className="h-14 w-14 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-lg font-bold text-primary-700">
+                    {name.charAt(0)}
+                  </div>
+                )}
                 <div>
-                  <p className="font-bold text-[#0A1F44]">{item.name}</p>
-                  <p className="text-sm text-slate-500">{item.position} · {item.company}</p>
+                  <p className="font-bold text-[#0A1F44]">{name}</p>
+                  <p className="text-sm text-slate-500">
+                    {[item.position || item.role || item.designation, item.company || item.companyName]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
                 </div>
               </div>
             </motion.article>

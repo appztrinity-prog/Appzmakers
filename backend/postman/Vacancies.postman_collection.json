@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "AppZ Makers — Vacancies",
+    "description": "Careers & Vacancies Management Module API collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "vacancyId", "value": "1" },
+    { "key": "vacancySlug", "value": "senior-nodejs-engineer" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@appzmakers.com\",\n  \"password\": \"Admin@12345\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Admin — Create Vacancy",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobTitle\": \"Senior Node.js Engineer\",\n  \"department\": \"Engineering\",\n  \"employmentType\": \"full_time\",\n  \"experienceLevel\": \"senior\",\n  \"experienceRequired\": \"5+ years\",\n  \"education\": \"Bachelor's Degree\",\n  \"vacancyCount\": 2,\n  \"location\": \"Colombo\",\n  \"workMode\": \"hybrid\",\n  \"salaryType\": \"range\",\n  \"minimumSalary\": 200000,\n  \"maximumSalary\": 350000,\n  \"currency\": \"LKR\",\n  \"shortDescription\": \"Build scalable APIs for AppZ Makers clients.\",\n  \"jobDescription\": \"We are looking for a Senior Node.js Engineer.\",\n  \"responsibilities\": [\"Develop scalable applications\", \"Collaborate with designers\"],\n  \"requirements\": [\"Bachelor's Degree\", \"3+ Years Experience\"],\n  \"benefits\": [\"Medical Insurance\", \"Paid Leave\"],\n  \"skills\": [\"JavaScript\", \"Node.js\", \"React\"],\n  \"technologies\": [\"Docker\", \"AWS\", \"Redis\"],\n  \"applicationDeadline\": \"2026-12-31\",\n  \"joiningDate\": \"2027-01-15\",\n  \"status\": \"published\",\n  \"isFeatured\": true,\n  \"seoTitle\": \"Senior Node.js Engineer | AppZ Makers\",\n  \"canonicalUrl\": \"https://appzmakers.com/careers/senior-nodejs-engineer\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/vacancies"
+      }
+    },
+    {
+      "name": "Admin — List Vacancies",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/vacancies?search=Node&department=Engineering&page=1&limit=10&sort=newest"
+      }
+    },
+    {
+      "name": "Admin — Get Vacancy",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/vacancies/{{vacancyId}}"
+      }
+    },
+    {
+      "name": "Admin — Update Vacancy",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shortDescription\": \"Updated short description\",\n  \"displayOrder\": 1\n}"
+        },
+        "url": "{{baseUrl}}/admin/vacancies/{{vacancyId}}"
+      }
+    },
+    {
+      "name": "Admin — Change Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"published\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/vacancies/{{vacancyId}}/status"
+      }
+    },
+    {
+      "name": "Admin — Toggle Featured",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isFeatured\": true\n}"
+        },
+        "url": "{{baseUrl}}/admin/vacancies/{{vacancyId}}/featured"
+      }
+    },
+    {
+      "name": "Admin — Reorder",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"id\": 1, \"displayOrder\": 1 },\n    { \"id\": 2, \"displayOrder\": 2 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/admin/vacancies/reorder"
+      }
+    },
+    {
+      "name": "Admin — Duplicate Vacancy",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/vacancies/{{vacancyId}}/duplicate"
+      }
+    },
+    {
+      "name": "Admin — Soft Delete Vacancy",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/vacancies/{{vacancyId}}"
+      }
+    },
+    {
+      "name": "Public — List Vacancies",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vacancies?search=Node&employmentType=full_time&sort=featured&page=1&limit=10"
+      }
+    },
+    {
+      "name": "Public — Featured",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vacancies/featured"
+      }
+    },
+    {
+      "name": "Public — Latest",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vacancies/latest?limit=5"
+      }
+    },
+    {
+      "name": "Public — Get by Slug",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vacancies/{{vacancySlug}}"
+      }
+    }
+  ]
+}

@@ -14,15 +14,30 @@ const startServer = async () => {
   try {
     await connectDatabase();
 
-    // Sync models — alter only in development, never force
+    // Schema changes are handled by migrations (npm run db:migrate).
+    // Avoid sequelize.sync({ alter: true }) — it can fail on stale FK names.
     if (env.isDevelopment) {
-      await syncDatabase({ alter: true });
+      try {
+        await syncDatabase({ alter: false });
+      } catch (err) {
+        logger.warn('Database sync skipped:', err.message);
+      }
     }
 
     const server = app.listen(env.port, () => {
       logger.info(`Server running in ${env.nodeEnv} mode on port ${env.port}`);
       logger.info(`Health check: http://localhost:${env.port}/api/health`);
     });
+
+    // Process due newsletter campaigns every 60s
+    try {
+      const { default: campaignService } = await import(
+        './src/services/campaignService.js'
+      );
+      campaignService.startScheduler(60000);
+    } catch (err) {
+      logger.warn('Newsletter scheduler not started:', err.message);
+    }
 
     const shutdown = (signal) => {
       logger.info(`${signal} received. Shutting down gracefully...`);

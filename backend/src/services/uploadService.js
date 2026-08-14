@@ -13,6 +13,7 @@ import {
   validateImage,
   validateDocument,
   validateResume,
+  validateEnquiryAttachment,
   validateSrs,
   validateFolder,
   sanitizeFilename,
@@ -166,6 +167,40 @@ class UploadService {
       result = formatUploadResult(
         await saveDocumentFile(file, {
           prefix: options.prefix || 'resume',
+          folder,
+        })
+      );
+    }
+
+    if (options.replaceFile) {
+      await deleteFile(folder, path.basename(options.replaceFile));
+    }
+
+    return result;
+  }
+
+  /**
+   * Upload a contact enquiry attachment.
+   */
+  async uploadEnquiryAttachment(file, options = {}) {
+    if (!file) {
+      throw new AppError(UPLOAD_MESSAGES.NO_FILE, HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const validation = validateEnquiryAttachment(file);
+    if (!validation.valid) {
+      throw new AppError(validation.message, HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const folder = UPLOAD_FOLDERS.ENQUIRIES;
+    let result;
+
+    if (file.path && file.filename) {
+      result = this.#fromDiskFile(file, folder);
+    } else {
+      result = formatUploadResult(
+        await saveDocumentFile(file, {
+          prefix: options.prefix || 'enquiry',
           folder,
         })
       );

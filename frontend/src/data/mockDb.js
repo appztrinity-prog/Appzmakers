@@ -16,6 +16,7 @@ export const seed = {
     company_tagline: 'Innovating Digital Excellence',
     company_logo: '',
     favicon: '',
+    home_banner: img(1200, 600, 'AppZ Makers'),
     primary_color: '#1E40AF',
     accent_color: '#10B981',
     font_family: 'Inter',
@@ -436,8 +437,41 @@ export const seed = {
   ],
 
   board_of_directors: [
-    { id: 1, name: 'Robert Fox', designation: 'Chairman', image: img(300, 300, 'RF'), description: 'Experienced leader in the tech industry.', linkedin: '#', display_order: 1, status: 'active' },
-    { id: 2, name: 'Jane Doe', designation: 'Board Member', image: img(300, 300, 'JD'), description: 'Expert in strategic partnerships.', linkedin: '#', display_order: 2, status: 'active' },
+    {
+      id: 1,
+      name: 'Robert Fox',
+      designation: 'Director',
+      tagline: 'Building future-ready digital enterprises',
+      image: img(400, 400, 'RF'),
+      banner_image: img(1600, 600, 'Director Banner', '0A1F44'),
+      description: 'Experienced leader in the tech industry.',
+      biography:
+        'A visionary technology leader with a proven record of scaling software products, mentoring high-performing teams, and partnering with global enterprises.',
+      quote: 'Great software is built by people who care about outcomes, not just output.',
+      email: 'director@appzmakers.com',
+      phone: '+1 (555) 123-4567',
+      location: 'Silicon Valley, CA',
+      website: 'https://appzmakers.com',
+      linkedin: 'https://linkedin.com',
+      twitter: '',
+      facebook: '',
+      instagram: '',
+      youtube: '',
+      experience_years: 18,
+      education: [
+        { degree: 'MBA, Strategy & Leadership', institution: 'Stanford GSB', year: '2012', description: '' },
+        { degree: 'BSc Computer Science', institution: 'UC Berkeley', year: '2006', description: '' },
+      ],
+      experience: [
+        { title: 'Director', company: 'AppZ Makers', period: '2018 — Present', description: 'Leads company strategy and enterprise delivery.' },
+      ],
+      achievements: [
+        { title: '250+ enterprise projects delivered', year: '2024', description: '' },
+      ],
+      specialties: ['Digital Transformation', 'Product Strategy', 'Team Leadership'],
+      display_order: 1,
+      status: 'active',
+    },
   ],
 
   footer: {

@@ -14,7 +14,14 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token');
     if (token) {
       authApi.getProfile()
-        .then((res) => { setUser(res.data); localStorage.setItem('user', JSON.stringify(res.data)); })
+        .then((res) => {
+          const admin = res.data;
+          const normalized = admin
+            ? { ...admin, name: admin.fullName || admin.name, role: admin.role || admin.userRole }
+            : admin;
+          setUser(normalized);
+          localStorage.setItem('user', JSON.stringify(normalized));
+        })
         .catch(() => { localStorage.removeItem('token'); localStorage.removeItem('user'); setUser(null); })
         .finally(() => setLoading(false));
     } else {
@@ -24,9 +31,13 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     const res = await authApi.login(credentials);
+    const user = res.data?.user || res.data?.admin;
+    const normalized = user
+      ? { ...user, name: user.fullName || user.name, role: user.role || user.userRole }
+      : user;
     localStorage.setItem('token', res.data.token);
-    localStorage.setItem('user', JSON.stringify(res.data.user));
-    setUser(res.data.user);
+    localStorage.setItem('user', JSON.stringify(normalized));
+    setUser(normalized);
     return res;
   };
 

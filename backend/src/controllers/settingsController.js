@@ -65,10 +65,24 @@ export const updateFavicon = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * PATCH /api/admin/settings/home-banner — upload home page banner image
+ */
+export const updateHomeBanner = asyncHandler(async (req, res) => {
+  const data = await settingsService.updateHomeBanner(req.file);
+
+  return successResponse(res, {
+    message: 'Home page banner updated successfully',
+    statusCode: HTTP_STATUS.OK,
+    data,
+  });
+});
+
 export default {
   getSettings,
   getAdminSettings,
   updateSettings,
   updateLogo,
   updateFavicon,
+  updateHomeBanner,
 };

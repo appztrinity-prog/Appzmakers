@@ -10,14 +10,28 @@ import {
 } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
+import heroImage from '../assets/hero.png';
 import {
   careersHeroStats, whyJoinReasons, lifeGallery, values, benefits, hiringProcess,
-  internships, employeeTestimonials, careersFaqs, fallbackJobs,
+  internships, employeeTestimonials as fallbackEmployeeTestimonials, careersFaqs,
 } from '../data/careersPageData';
 
 export function CareersPage({ hideHero = false }) {
   const { data, isLoading } = useQuery({ queryKey: ['jobs'], queryFn: () => publicApi.getJobs({ limit: 100 }) });
+  const { data: faqsData } = useQuery({
+    queryKey: ['faqs', 'careers'],
+    queryFn: () => publicApi.getFaqs({ section: 'careers', limit: 20 }),
+  });
+  const { data: employeeTestimonialsData } = useQuery({
+    queryKey: ['employee-testimonials', 'public'],
+    queryFn: () => publicApi.getTestimonials({ testimonialType: 'employee', limit: 20 }),
+  });
+  const faqItems = faqsData?.data?.length ? faqsData.data : careersFaqs;
+  const employeeTestimonials = employeeTestimonialsData?.data?.length
+    ? employeeTestimonialsData.data
+    : fallbackEmployeeTestimonials;
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [query, setQuery] = useState('');
@@ -31,16 +45,20 @@ export function CareersPage({ hideHero = false }) {
     register, handleSubmit, reset, formState: { isSubmitting },
   } = useForm();
 
-  const jobs = useMemo(() => (data?.data?.length ? data.data : fallbackJobs).map((job) => ({
+  const apiJobs = data?.data;
+  const jobs = useMemo(() => (Array.isArray(apiJobs) ? apiJobs : []).map((job) => ({
     ...job,
     department: job.department || 'Engineering',
     location: job.location || 'Remote',
-    employment_type: job.employment_type || 'Full-time',
-    experience: job.experience || '2-4 years',
-    salary: job.salary || '$1,000 - $2,000',
+    employment_type: job.employment_type || 'Full Time',
+    experience: job.experience || 'Not specified',
+    salary: job.salary || 'Not specified',
     short_description: job.short_description || job.description || 'Build impactful products with a high-performing team.',
-    skills: job.skills || ['Communication', 'Problem Solving', 'Teamwork'],
-  })), [data]);
+    skills: Array.isArray(job.skills) && job.skills.length
+      ? job.skills
+      : ['Communication', 'Problem Solving', 'Teamwork'],
+    slug: job.slug || String(job.id),
+  })), [apiJobs]);
 
   const departments = useMemo(() => ['All', ...new Set(jobs.map((j) => j.department))], [jobs]);
   const experiences = useMemo(() => ['All', ...new Set(jobs.map((j) => j.experience))], [jobs]);
@@ -49,7 +67,7 @@ export function CareersPage({ hideHero = false }) {
 
   const filteredJobs = useMemo(() => jobs.filter((job) => {
     const q = query.toLowerCase();
-    const byQuery = !q || job.title.toLowerCase().includes(q) || job.short_description.toLowerCase().includes(q);
+    const byQuery = !q || job.title?.toLowerCase().includes(q) || job.short_description?.toLowerCase().includes(q);
     const byDepartment = department === 'All' || job.department === department;
     const byExperience = experience === 'All' || job.experience === experience;
     const byLocation = location === 'All' || job.location === location;
@@ -67,19 +85,35 @@ export function CareersPage({ hideHero = false }) {
   if (isLoading) return <PageLoader />;
 
   const submitApplication = async (values) => {
-    const fd = new FormData();
-    fd.append('name', values.name);
-    fd.append('email', values.email);
-    fd.append('phone', values.phone || '');
-    fd.append('linkedin', values.linkedin || '');
-    fd.append('portfolio', values.portfolio || '');
-    fd.append('cover_letter', values.cover_letter || '');
-    fd.append('job_id', applyJob?.id || '');
-    if (values.resume?.[0]) fd.append('resume', values.resume[0]);
-    await publicApi.submitJobApplication(fd);
-    toast.success('Application submitted successfully!');
-    reset();
-    setApplyJob(null);
+    try {
+      if (!applyJob?.id || applyJob.id === 'general') {
+        toast.error('Please choose an open position to apply.');
+        return;
+      }
+      if (!values.resume?.[0]) {
+        toast.error('Please upload your resume (PDF/DOC).');
+        return;
+      }
+      const fd = new FormData();
+      fd.append('name', values.name);
+      fd.append('email', values.email);
+      fd.append('phone', values.phone || '');
+      fd.append('linkedin', values.linkedin || '');
+      fd.append('portfolio', values.portfolio || '');
+      fd.append('cover_letter', values.cover_letter || '');
+      fd.append('job_id', applyJob.id);
+      fd.append('resume', values.resume[0]);
+      await publicApi.submitJobApplication(fd);
+      toast.success('Application submitted successfully!');
+      reset();
+      setApplyJob(null);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.response?.data?.errors?.[0]?.msg ||
+          'Failed to submit application. Please try again.'
+      );
+    }
   };
 
   return (
@@ -104,20 +138,19 @@ export function CareersPage({ hideHero = false }) {
               </motion.p>
               <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-4">
                 <a href="#open-positions" className="btn-accent">View Open Positions</a>
-                <button
-                  type="button"
-                  onClick={() => setApplyJob({ id: 'general', title: 'General Application' })}
+                <a
+                  href="#open-positions"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-primary-600 bg-white px-6 py-3.5 font-semibold text-primary-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-600 hover:text-white hover:shadow-lg"
                 >
                   Apply Now
-                </button>
+                </a>
               </motion.div>
             </motion.div>
 
             <motion.div variants={fadeRight} initial="hidden" animate="show" className="relative">
               <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary-200/40 to-accent-200/30 blur-2xl" />
               <div className="overflow-hidden rounded-[28px] border border-[#E8EEF8] shadow-2xl shadow-primary-900/10">
-                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1000&q=80&auto=format&fit=crop" alt="AppZ Makers team" className="aspect-[16/10] w-full object-cover" />
+                <img src={heroImage} alt="AppZ Makers team" className="aspect-[16/10] w-full object-cover" />
               </div>
               {careersHeroStats.map((s, i) => (
                 <div key={s.label} className={`glass absolute rounded-2xl border border-[#E8EEF8] px-4 py-3 shadow-xl ${i === 0 ? '-left-3 top-6' : i === 1 ? '-right-3 top-1/2 -translate-y-1/2' : '-left-2 bottom-6'}`}>
@@ -204,25 +237,36 @@ export function CareersPage({ hideHero = false }) {
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {paginatedJobs.map((job) => (
-              <div key={job.id} className="rounded-2xl border border-[#E8EEF8] bg-white p-6 shadow-md shadow-primary-900/5">
-                <h3 className="text-xl font-extrabold text-primary-900">{job.title}</h3>
-                <div className="mt-3 grid gap-2 text-xs font-semibold text-slate-600 sm:grid-cols-2">
-                  <span className="inline-flex items-center gap-2"><FaBuilding /> {job.department}</span>
-                  <span className="inline-flex items-center gap-2"><FaLocationDot /> {job.location}</span>
-                  <span className="inline-flex items-center gap-2"><FaBriefcase /> {job.employment_type}</span>
-                  <span className="inline-flex items-center gap-2"><FaGraduationCap /> {job.experience}</span>
-                  <span className="inline-flex items-center gap-2 sm:col-span-2"><FaMoneyBillWave /> {job.salary}</span>
-                </div>
-                <p className="mt-3 text-sm text-muted">{job.short_description}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {job.skills.map((s) => <span key={s} className="rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary-700">{s}</span>)}
-                </div>
-                <button type="button" onClick={() => setApplyJob(job)} className="btn-primary mt-5 !py-2.5 text-sm">
-                  Apply Now <FaArrowRight className="text-xs" />
-                </button>
+            {paginatedJobs.length === 0 ? (
+              <div className="md:col-span-2 rounded-2xl border border-[#E8EEF8] bg-white p-10 text-center text-muted">
+                No open positions right now. Check back soon, or contact HR.
               </div>
-            ))}
+            ) : (
+              paginatedJobs.map((job) => (
+                <div key={job.id} className="rounded-2xl border border-[#E8EEF8] bg-white p-6 shadow-md shadow-primary-900/5">
+                  <h3 className="text-xl font-extrabold text-primary-900">{job.title}</h3>
+                  <div className="mt-3 grid gap-2 text-xs font-semibold text-slate-600 sm:grid-cols-2">
+                    <span className="inline-flex items-center gap-2"><FaBuilding /> {job.department}</span>
+                    <span className="inline-flex items-center gap-2"><FaLocationDot /> {job.location}</span>
+                    <span className="inline-flex items-center gap-2"><FaBriefcase /> {job.employment_type}</span>
+                    <span className="inline-flex items-center gap-2"><FaGraduationCap /> {job.experience}</span>
+                    <span className="inline-flex items-center gap-2 sm:col-span-2"><FaMoneyBillWave /> {job.salary}</span>
+                  </div>
+                  <p className="mt-3 text-sm text-muted">{job.short_description}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {job.skills.map((s) => <span key={s} className="rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary-700">{s}</span>)}
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <Link to={`/careers/${job.slug}`} className="btn-outline !py-2.5 text-sm">
+                      View details
+                    </Link>
+                    <button type="button" onClick={() => setApplyJob(job)} className="btn-primary !py-2.5 text-sm">
+                      Apply Now <FaArrowRight className="text-xs" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
 
           <div className="mt-8 flex items-center justify-center gap-3">
@@ -241,40 +285,56 @@ export function CareersPage({ hideHero = false }) {
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {internships.map((item) => <span key={item} className="rounded-xl bg-canvas px-3 py-2 text-sm font-semibold text-primary-900">{item}</span>)}
             </div>
-            <button type="button" onClick={() => setApplyJob({ id: 'internship', title: 'Internship Program' })} className="btn-primary mt-6">
-              Apply Internship <FaArrowRight className="text-xs" />
+            <button type="button" onClick={() => document.getElementById('open-positions')?.scrollIntoView({ behavior: 'smooth' })} className="btn-primary mt-6">
+              View Internship Roles <FaArrowRight className="text-xs" />
             </button>
           </div>
 
           <div className="rounded-2xl border border-[#E8EEF8] bg-white p-6 shadow-sm">
             <h3 className="text-2xl font-extrabold text-primary-900">Employee Testimonials</h3>
+            {employeeTestimonials.length > 0 ? (
             <div className="mt-5">
               <div className="flex items-center gap-4">
-                <img src={employeeTestimonials[activeTestimonial].image} alt={employeeTestimonials[activeTestimonial].name} className="h-16 w-16 rounded-full object-cover" />
+                <img
+                  src={resolveMediaUrl(employeeTestimonials[activeTestimonial].photo || employeeTestimonials[activeTestimonial].image)}
+                  alt={employeeTestimonials[activeTestimonial].name}
+                  className="h-16 w-16 rounded-full object-cover"
+                />
                 <div>
                   <div className="font-bold text-primary-900">{employeeTestimonials[activeTestimonial].name}</div>
-                  <div className="text-sm text-muted">{employeeTestimonials[activeTestimonial].role} • {employeeTestimonials[activeTestimonial].experience}</div>
+                  <div className="text-sm text-muted">
+                    {employeeTestimonials[activeTestimonial].role || employeeTestimonials[activeTestimonial].position}
+                    {employeeTestimonials[activeTestimonial].experience
+                      ? ` • ${employeeTestimonials[activeTestimonial].experience}`
+                      : ''}
+                  </div>
                 </div>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-muted">{employeeTestimonials[activeTestimonial].text}</p>
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                {employeeTestimonials[activeTestimonial].text || employeeTestimonials[activeTestimonial].review}
+              </p>
               <div className="mt-4 flex gap-2">
                 {employeeTestimonials.map((_, i) => (
                   <button key={i} type="button" onClick={() => setActiveTestimonial(i)} className={`h-2.5 w-8 rounded-full ${i === activeTestimonial ? 'bg-primary-600' : 'bg-slate-200'}`} />
                 ))}
               </div>
             </div>
+            ) : (
+              <p className="mt-4 text-sm text-muted">Employee stories will appear here once published in the admin dashboard.</p>
+            )}
           </div>
         </div>
       </section>
 
+      {faqItems.length > 0 && (
       <section className="section-padding bg-white" id="careers-faq">
         <div className="container-custom max-w-4xl">
           <h2 className="section-title text-center">Frequently Asked Questions</h2>
           <div className="mt-10 space-y-3">
-            {careersFaqs.map((faq, i) => {
+            {faqItems.map((faq, i) => {
               const isOpen = i === openFaq;
               return (
-                <div key={faq.question} className="overflow-hidden rounded-2xl border border-[#E8EEF8] bg-canvas">
+                <div key={faq.id || faq.question} className="overflow-hidden rounded-2xl border border-[#E8EEF8] bg-canvas">
                   <button type="button" onClick={() => setOpenFaq(isOpen ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left">
                     <span className="font-bold text-primary-900">{faq.question}</span>
                     <FaChevronDown className={`text-xs text-primary-600 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -292,6 +352,7 @@ export function CareersPage({ hideHero = false }) {
           </div>
         </div>
       </section>
+      )}
 
       <section className="section-padding bg-white">
         <div className="container-custom">
@@ -299,7 +360,7 @@ export function CareersPage({ hideHero = false }) {
             <div className="pointer-events-none absolute -left-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
             <h2 className="relative text-3xl font-extrabold text-white sm:text-4xl">Ready To Join AppZ Makers?</h2>
             <div className="relative mt-8 flex flex-wrap justify-center gap-4">
-              <button type="button" onClick={() => setApplyJob({ id: 'general', title: 'General Application' })} className="btn-accent">Apply Now</button>
+              <button type="button" onClick={() => document.getElementById('open-positions')?.scrollIntoView({ behavior: 'smooth' })} className="btn-accent">Apply Now</button>
               <Link to="/contact" className="btn-ghost-light">Contact HR</Link>
             </div>
           </div>
@@ -322,7 +383,8 @@ export function CareersPage({ hideHero = false }) {
                   <input className="input-field" placeholder="Phone" {...register('phone')} />
                   <input className="input-field" placeholder="LinkedIn" {...register('linkedin')} />
                   <input className="input-field sm:col-span-2" placeholder="Portfolio" {...register('portfolio')} />
-                  <input type="file" className="input-field sm:col-span-2" accept=".pdf,.doc,.docx" {...register('resume')} />
+                  <input type="file" className="input-field sm:col-span-2" accept=".pdf,.doc,.docx" {...register('resume', { required: true })} />
+                  <p className="sm:col-span-2 -mt-2 text-xs text-muted">Resume required (PDF, DOC, or DOCX).</p>
                   <textarea rows={4} className="input-field resize-none sm:col-span-2" placeholder="Cover Letter" {...register('cover_letter')} />
                   <button type="submit" disabled={isSubmitting} className="btn-primary sm:col-span-2">{isSubmitting ? 'Submitting...' : 'Submit Application'}</button>
                 </form>
@@ -341,35 +403,74 @@ export function CareerDetailPage() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', cover_letter: '' });
   const [resume, setResume] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   if (isLoading) return <PageLoader />;
   const job = data?.data;
   if (!job) return <div className="text-center py-20">Not found</div>;
 
+  const renderSection = (key, title) => {
+    const value = job[key];
+    if (!value || (Array.isArray(value) && !value.length)) return null;
+    return (
+      <div key={key} className="mb-8">
+        <h3 className="text-xl font-bold capitalize mb-3">{title}</h3>
+        {Array.isArray(value) ? (
+          <ul className="list-disc space-y-2 pl-5 text-gray-600">
+            {value.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-gray-600 whitespace-pre-line">{value}</p>
+        )}
+      </div>
+    );
+  };
+
   const handleApply = async (e) => {
     e.preventDefault();
-    const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-    fd.append('job_id', job.id);
-    if (resume) fd.append('resume', resume);
-    await publicApi.submitJobApplication(fd);
-    setSuccess(true);
+    if (!resume) {
+      toast.error('Please upload your resume (PDF/DOC).');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      fd.append('job_id', job.id);
+      fd.append('resume', resume);
+      await publicApi.submitJobApplication(fd);
+      setSuccess(true);
+      toast.success('Application submitted successfully!');
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.response?.data?.errors?.[0]?.msg ||
+          'Failed to submit application. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <section className="section-padding">
       <div className="container-custom grid lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2">
-          <h1 className="text-3xl font-bold mb-4">{job.title}</h1>
+          <Link to="/careers" className="text-sm font-semibold text-primary-700 hover:underline">
+            ← Back to careers
+          </Link>
+          <h1 className="mt-4 text-3xl font-bold mb-4">{job.title}</h1>
           <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-8">
-            <span>{job.location}</span><span>{job.experience}</span><span>{job.employment_type}</span><span>{job.salary}</span>
+            <span>{job.location}</span>
+            <span>{job.experience}</span>
+            <span>{job.employment_type}</span>
+            <span>{job.salary}</span>
           </div>
-          {['description', 'requirements', 'responsibilities'].map((key) => job[key] && (
-            <div key={key} className="mb-8">
-              <h3 className="text-xl font-bold capitalize mb-3">{key}</h3>
-              <p className="text-gray-600 whitespace-pre-line">{job[key]}</p>
-            </div>
-          ))}
+          {renderSection('description', 'Description')}
+          {renderSection('requirements', 'Requirements')}
+          {renderSection('responsibilities', 'Responsibilities')}
         </div>
         <form onSubmit={handleApply} className="card p-6 h-fit">
           <h3 className="font-bold mb-4">Apply for this position</h3>
@@ -380,8 +481,11 @@ export function CareerDetailPage() {
                   className="input-field" value={form[f]} onChange={(e) => setForm({ ...form, [f]: e.target.value })} />
               ))}
               <textarea placeholder="Cover Letter" className="input-field" rows={4} value={form.cover_letter} onChange={(e) => setForm({ ...form, cover_letter: e.target.value })} />
-              <input type="file" accept=".pdf,.doc,.docx" className="input-field" onChange={(e) => setResume(e.target.files[0])} />
-              <button type="submit" className="btn-primary w-full">Submit Application</button>
+              <input type="file" accept=".pdf,.doc,.docx" required className="input-field" onChange={(e) => setResume(e.target.files[0])} />
+              <p className="text-xs text-muted">Resume required (PDF, DOC, or DOCX).</p>
+              <button type="submit" disabled={submitting} className="btn-primary w-full">
+                {submitting ? 'Submitting...' : 'Submit Application'}
+              </button>
             </div>
           )}
         </form>
@@ -393,16 +497,54 @@ export function CareerDetailPage() {
 export function ContactPage({ hideHero = false }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const { data: contactData } = useQuery({ queryKey: ['contact-settings'], queryFn: homeApi.getContactSettings });
   const { data: branchesData } = useQuery({ queryKey: ['branches'], queryFn: publicApi.getBranches });
   const settings = contactData?.data || {};
   const branches = branchesData?.data || [];
 
+  const address = settings.address || '';
+  const city = settings.city || '';
+  const state = settings.state || '';
+  const country = settings.country || '';
+  const postalCode = settings.postalCode || settings.postal_code || '';
+  const formattedAddress = [
+    address,
+    city,
+    state,
+    country,
+    postalCode ? String(postalCode) : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
+    .replace(/,\s*,/g, ', ');
+  const phone =
+    settings.phoneNumber || settings.phone || settings.phone_number || '';
+  const contactEmail =
+    settings.contactEmail || settings.email || settings.contact_email || '';
+  const hasCompanyContact = Boolean(address || phone || contactEmail);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await publicApi.submitContact(form);
-    setSuccess(true);
-    setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+    try {
+      setSubmitting(true);
+      await publicApi.submitContact({
+        ...form,
+        subject: form.subject?.trim() || 'Website enquiry',
+        message: form.message?.trim(),
+      });
+      setSuccess(true);
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      toast.success('Message sent successfully!');
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.response?.data?.errors?.[0]?.msg ||
+          'Failed to send message. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -412,7 +554,7 @@ export function ContactPage({ hideHero = false }) {
           <div className="container-custom text-center"><h1 className="text-4xl font-bold text-white">Contact Us</h1></div>
         </section>
       )}
-      <section className="section-padding">
+      <section className="section-padding" id="contact-form">
         <div className="container-custom grid lg:grid-cols-2 gap-10">
           <div>
             <form onSubmit={handleSubmit} className="card p-8">
@@ -421,29 +563,54 @@ export function ContactPage({ hideHero = false }) {
                   {['name', 'email', 'phone', 'subject'].map((f) => (
                     <div key={f}>
                       <label className="label">{f.charAt(0).toUpperCase() + f.slice(1)}</label>
-                      <input type={f === 'email' ? 'email' : 'text'} required={f === 'name' || f === 'email'}
-                        className="input-field" value={form[f]} onChange={(e) => setForm({ ...form, [f]: e.target.value })} />
+                      <input
+                        type={f === 'email' ? 'email' : 'text'}
+                        required={f === 'name' || f === 'email' || f === 'subject'}
+                        className="input-field"
+                        value={form[f]}
+                        onChange={(e) => setForm({ ...form, [f]: e.target.value })}
+                      />
                     </div>
                   ))}
                   <div>
                     <label className="label">Message</label>
                     <textarea required className="input-field" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
                   </div>
-                  <button type="submit" className="btn-primary w-full">Send Message</button>
+                  <button type="submit" disabled={submitting} className="btn-primary w-full">
+                    {submitting ? 'Sending...' : 'Send Message'}
+                  </button>
                 </div>
               )}
             </form>
           </div>
           <div className="space-y-6">
-            {branches.map((b) => (
-              <div key={b.id} className="card p-6">
-                <h3 className="font-bold text-lg mb-2">{b.name}</h3>
-                <p className="text-gray-600 text-sm">{b.address}</p>
-                {b.phone && <p className="text-sm mt-2">Phone: {b.phone}</p>}
-                {b.email && <p className="text-sm">Email: {b.email}</p>}
-                {b.whatsapp && <a href={`https://wa.me/${b.whatsapp}`} className="text-accent-600 text-sm">WhatsApp</a>}
+            {hasCompanyContact ? (
+              <div className="card p-6">
+                <h3 className="font-bold text-lg mb-2">Company</h3>
+                {formattedAddress && (
+                  <p className="text-gray-600 text-sm">{formattedAddress}</p>
+                )}
+                {phone && <p className="text-sm mt-2">Phone: {phone}</p>}
+                {contactEmail && <p className="text-sm">Email: {contactEmail}</p>}
               </div>
-            ))}
+            ) : (
+              branches.map((b) => (
+                <div key={b.id} className="card p-6">
+                  <h3 className="font-bold text-lg mb-2">{b.name}</h3>
+                  <p className="text-gray-600 text-sm">{b.address}</p>
+                  {b.phone && <p className="text-sm mt-2">Phone: {b.phone}</p>}
+                  {b.email && <p className="text-sm">Email: {b.email}</p>}
+                  {b.whatsapp && (
+                    <a
+                      href={`https://wa.me/${b.whatsapp}`}
+                      className="text-accent-600 text-sm"
+                    >
+                      WhatsApp
+                    </a>
+                  )}
+                </div>
+              ))
+            )}
             {settings.map_embed && (
               <div className="card overflow-hidden">
                 <iframe src={settings.map_embed} className="w-full h-64 border-0" loading="lazy" title="Map" />
@@ -502,17 +669,47 @@ export function ProjectEnquiryPage() {
 }
 
 export function QuotationPage() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', project_budget: '', timeline: '', requirements: '' });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    project_title: '',
+    project_budget: '',
+    timeline: '',
+    requirements: '',
+  });
   const [file, setFile] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-    if (file) fd.append('srs_file', file);
-    await publicApi.submitQuotation(fd);
-    setSuccess(true);
+    const requirements = String(form.requirements || '').trim();
+    if (requirements.length < 10) {
+      toast.error('Please describe your requirements in at least 10 characters.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      if (!form.project_title?.trim()) {
+        fd.set('project_title', 'Project quotation request');
+      }
+      if (file) fd.append('srs_file', file);
+      await publicApi.submitQuotation(fd);
+      setSuccess(true);
+      toast.success('Quotation request submitted!');
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.response?.data?.errors?.[0]?.msg ||
+          'Failed to submit quotation request. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -520,24 +717,54 @@ export function QuotationPage() {
       <div className="container-custom max-w-2xl">
         <h1 className="text-3xl font-bold text-center mb-8">Request Quotation</h1>
         <form onSubmit={handleSubmit} className="card p-8">
-          {success ? <p className="text-accent-600 font-semibold text-center py-8">Request submitted! We will review and get back to you.</p> : (
+          {success ? (
+            <p className="text-accent-600 font-semibold text-center py-8">
+              Request submitted! We will review and get back to you.
+            </p>
+          ) : (
             <div className="space-y-4">
-              {Object.entries({ name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', project_budget: 'Project Budget', timeline: 'Timeline' }).map(([key, label]) => (
+              {Object.entries({
+                name: 'Name',
+                email: 'Email',
+                phone: 'Phone',
+                company: 'Company',
+                project_title: 'Project Title',
+                project_budget: 'Project Budget',
+                timeline: 'Timeline',
+              }).map(([key, label]) => (
                 <div key={key}>
                   <label className="label">{label}</label>
-                  <input type={key === 'email' ? 'email' : 'text'} required={key === 'name' || key === 'email'} className="input-field"
-                    value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+                  <input
+                    type={key === 'email' ? 'email' : 'text'}
+                    required={key === 'name' || key === 'email' || key === 'phone'}
+                    className="input-field"
+                    value={form[key]}
+                    onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  />
                 </div>
               ))}
               <div>
                 <label className="label">Requirements</label>
-                <textarea className="input-field" rows={4} value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} />
+                <textarea
+                  required
+                  className="input-field"
+                  rows={4}
+                  value={form.requirements}
+                  onChange={(e) => setForm({ ...form, requirements: e.target.value })}
+                />
               </div>
               <div>
                 <label className="label">Upload SRS (PDF)</label>
-                <input type="file" accept=".pdf" className="input-field" onChange={(e) => setFile(e.target.files[0])} />
+                <input
+                  type="file"
+                  accept=".pdf"
+                  className="input-field"
+                  onChange={(e) => setFile(e.target.files[0])}
+                />
               </div>
-              <button type="submit" className="btn-primary w-full">Submit Request</button>
+              <button type="submit" disabled={submitting} className="btn-primary w-full">
+                {submitting ? 'Submitting...' : 'Submit Request'}
+              </button>
             </div>
           )}
         </form>

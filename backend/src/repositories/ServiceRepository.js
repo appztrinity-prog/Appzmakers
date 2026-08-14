@@ -21,7 +21,7 @@ class ServiceRepository extends BaseRepository {
     if (excludeId) {
       where.id = { [Op.ne]: excludeId };
     }
-    const count = await this.count({ where });
+    const count = await this.count({ where, paranoid: false });
     return count > 0;
   }
 
@@ -58,8 +58,6 @@ class ServiceRepository extends BaseRepository {
         { title: { [Op.like]: term } },
         { shortDescription: { [Op.like]: term } },
         { description: { [Op.like]: term } },
-        { seoKeywords: { [Op.like]: term } },
-        { seoTitle: { [Op.like]: term } },
       ];
     }
 

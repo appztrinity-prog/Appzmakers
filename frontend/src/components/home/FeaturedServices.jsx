@@ -1,11 +1,29 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 import DynamicIcon from '../ui/DynamicIcon';
 import { fadeUp, stagger, viewport } from './motion';
-import { featuredServices } from '../../data/homeData';
+import { featuredServices as fallbackServices } from '../../data/homeData';
+import { publicApi } from '../../api/services';
 
 export default function FeaturedServices() {
+  const { data } = useQuery({
+    queryKey: ['home-featured-services'],
+    queryFn: () => publicApi.getServices({ limit: 6, isFeatured: true, status: 'active' }),
+  });
+
+  const apiServices = (data?.data || [])
+    .filter((s) => s.isFeatured || s.is_featured)
+    .map((s) => ({
+      icon: s.icon || 'FaCode',
+      title: s.title,
+      desc: s.shortDescription || s.short_description || s.description || '',
+      slug: s.slug,
+    }));
+
+  const services = apiServices.length ? apiServices : fallbackServices;
+
   return (
     <section className="section-padding bg-section">
       <div className="container-custom">
@@ -36,7 +54,7 @@ export default function FeaturedServices() {
           viewport={viewport}
           className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
         >
-          {featuredServices.map((service) => (
+          {services.map((service) => (
             <motion.div key={service.title} variants={fadeUp}>
               <div className="group card h-full p-8 hover:-translate-y-1.5">
                 <span className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-primary-800 text-white shadow-lg shadow-primary-600/25 transition-all duration-300 group-hover:from-accent-400 group-hover:to-accent-500">

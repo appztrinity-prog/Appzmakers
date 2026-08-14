@@ -1,27 +1,89 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { FaEnvelope, FaLocationDot, FaPhone } from 'react-icons/fa6';
-import { publicApi } from '../../api/services';
+import { publicApi, homeApi } from '../../api/services';
 import { fadeLeft, fadeRight, fadeUp, viewport } from './motion';
 
 export default function ConsultationForm() {
   const [loading, setLoading] = useState(false);
-  const { register, handleSubmit, reset } = useForm();
+  const [countries, setCountries] = useState([]);
+
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+
+  const settings = settingsRes?.data?.data || settingsRes?.data || {};
+  const address = settings.address || '';
+  const city = settings.city || '';
+  const state = settings.state || '';
+  const country = settings.country || '';
+  const postalCode = settings.postalCode || settings.postal_code || '';
+  const phone =
+    settings.phoneNumber || settings.phone || settings.phone_number || '';
+  const contactEmail =
+    settings.contactEmail || settings.email || settings.contact_email || '';
+  const normalizedPhone = phone ? String(phone).replace(/[^\d+]/g, '') : '';
+
+  const formattedAddress = [
+    address,
+    city,
+    state,
+    country,
+    postalCode ? String(postalCode) : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
+    .replace(/,\s*,/g, ', ');
+
+  const { register, handleSubmit, reset } = useForm({
+    defaultValues: {
+      preferredTime: '10:00',
+      preferredLanguage: 'en',
+      countryId: '',
+    },
+  });
+
+  useEffect(() => {
+    publicApi
+      .getCountries({ limit: 100 })
+      .then((res) => setCountries(res.data || []))
+      .catch(() => setCountries([]));
+  }, []);
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
-      await publicApi.submitConsultation(data);
+      await publicApi.submitConsultation({
+        fullName: data.name,
+        email: data.email,
+        phone: data.phone,
+        companyName: data.business,
+        countryId: Number(data.countryId),
+        preferredDate: data.preferredDate,
+        preferredTime: data.preferredTime,
+        preferredLanguage: data.preferredLanguage || 'en',
+        projectDescription: data.message,
+        meetingPlatform: 'google_meet',
+        customerTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      });
       toast.success('Consultation request submitted!');
       reset();
-    } catch {
-      toast.error('Something went wrong. Please try again.');
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors?.[0]?.msg ||
+        'Something went wrong. Please try again.';
+      toast.error(message);
     } finally {
       setLoading(false);
     }
   };
+
+  const minDate = new Date().toISOString().slice(0, 10);
 
   return (
     <section className="section-padding bg-section">
@@ -39,21 +101,39 @@ export default function ConsultationForm() {
               <FaPhone className="mt-1 text-xl text-primary-600" />
               <div>
                 <div className="font-bold text-primary-900">Phone</div>
-                <a href="tel:+15551234567" className="text-muted hover:text-primary-600">+1 (555) 123-4567</a>
+                  {normalizedPhone ? (
+                    <a
+                      href={`tel:${normalizedPhone}`}
+                      className="text-muted hover:text-primary-600"
+                    >
+                      {phone}
+                    </a>
+                  ) : (
+                    <span className="text-muted">{phone || 'Phone not set'}</span>
+                  )}
               </div>
             </div>
             <div className="flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5">
               <FaEnvelope className="mt-1 text-xl text-primary-600" />
               <div>
                 <div className="font-bold text-primary-900">Email</div>
-                <a href="mailto:info@appzmakers.com" className="text-muted hover:text-primary-600">info@appzmakers.com</a>
+                  {contactEmail ? (
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="text-muted hover:text-primary-600"
+                    >
+                      {contactEmail}
+                    </a>
+                  ) : (
+                    <span className="text-muted">{contactEmail || 'Email not set'}</span>
+                  )}
               </div>
             </div>
             <div className="flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5">
               <FaLocationDot className="mt-1 text-xl text-primary-600" />
               <div>
                 <div className="font-bold text-primary-900">Office</div>
-                <p className="text-muted">123 Tech Park, Silicon Valley, CA 94025</p>
+                  <p className="text-muted">{formattedAddress || 'Address not set'}</p>
               </div>
             </div>
           </div>
@@ -72,15 +152,33 @@ export default function ConsultationForm() {
               </div>
               <div>
                 <label className="label" htmlFor="phone">Phone</label>
-                <input id="phone" className="input-field" {...register('phone')} placeholder="+1 (555) 000-0000" />
+                <input id="phone" className="input-field" {...register('phone', { required: true })} placeholder="+1 (555) 000-0000" />
               </div>
               <div>
                 <label className="label" htmlFor="business">Company</label>
                 <input id="business" className="input-field" {...register('business')} placeholder="Company name" />
               </div>
-              <div className="sm:col-span-2">
-                <label className="label" htmlFor="preferred_date">Preferred Date</label>
-                <input id="preferred_date" type="date" className="input-field" {...register('preferred_date')} />
+              <div>
+                <label className="label" htmlFor="countryId">Country</label>
+                <select id="countryId" className="input-field" {...register('countryId', { required: true })}>
+                  <option value="">Select country</option>
+                  {countries.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.countryName || c.name}
+                    </option>
+                  ))}
+                </select>
+                {!countries.length && (
+                  <p className="mt-1 text-xs text-muted">No consultant countries available yet.</p>
+                )}
+              </div>
+              <div>
+                <label className="label" htmlFor="preferredDate">Preferred Date</label>
+                <input id="preferredDate" type="date" min={minDate} className="input-field" {...register('preferredDate', { required: true })} />
+              </div>
+              <div>
+                <label className="label" htmlFor="preferredTime">Preferred Time</label>
+                <input id="preferredTime" type="time" className="input-field" {...register('preferredTime', { required: true })} />
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="message">Message</label>

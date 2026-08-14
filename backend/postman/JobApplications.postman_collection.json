@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "AppZ Makers — Job Applications",
+    "description": "Job Applications Management Module API collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "vacancyId", "value": "1" },
+    { "key": "applicationId", "value": "1" },
+    { "key": "applicationNumber", "value": "APP-2026-000001" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@appzmakers.com\",\n  \"password\": \"Admin@12345\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Public — Apply (JSON + resumeUrl)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vacancyId\": {{vacancyId}},\n  \"firstName\": \"Nimal\",\n  \"lastName\": \"Perera\",\n  \"email\": \"nimal@example.com\",\n  \"phone\": \"+94771234567\",\n  \"experienceYears\": 4.5,\n  \"currentLocation\": \"Colombo\",\n  \"skills\": [\"JavaScript\", \"Node.js\"],\n  \"technologies\": [\"Docker\", \"MySQL\"],\n  \"languages\": [\"English\", \"Sinhala\"],\n  \"coverLetter\": \"I am excited to join AppZ Makers.\",\n  \"resumeUrl\": \"/uploads/resumes/sample.pdf\",\n  \"linkedinUrl\": \"https://linkedin.com/in/nimal\",\n  \"expectedSalary\": 180000,\n  \"currency\": \"LKR\"\n}"
+        },
+        "url": "{{baseUrl}}/jobs/apply"
+      }
+    },
+    {
+      "name": "Public — Apply (multipart resume)",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "vacancyId", "value": "{{vacancyId}}", "type": "text" },
+            { "key": "firstName", "value": "Nimal", "type": "text" },
+            { "key": "lastName", "value": "Perera", "type": "text" },
+            { "key": "email", "value": "nimal2@example.com", "type": "text" },
+            { "key": "phone", "value": "+94771234567", "type": "text" },
+            { "key": "file", "type": "file", "src": [] }
+          ]
+        },
+        "url": "{{baseUrl}}/jobs/apply"
+      }
+    },
+    {
+      "name": "Public — Check Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/jobs/application/{{applicationNumber}}"
+      }
+    },
+    {
+      "name": "Admin — List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/job-applications?search=Nimal&status=applied&page=1&limit=10&sort=newest"
+      }
+    },
+    {
+      "name": "Admin — Get One",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/job-applications/{{applicationId}}"
+      }
+    },
+    {
+      "name": "Admin — Change Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"shortlisted\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/job-applications/{{applicationId}}/status"
+      }
+    },
+    {
+      "name": "Admin — Schedule Interview",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"interviewDate\": \"2026-08-01T10:00:00.000Z\",\n  \"interviewMode\": \"online\",\n  \"meetingLink\": \"https://meet.example.com/appz\",\n  \"interviewer\": \"HR Manager\",\n  \"interviewerNotes\": \"Technical screening\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/job-applications/{{applicationId}}/interview"
+      }
+    },
+    {
+      "name": "Admin — Remarks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"adminRemarks\": \"Strong backend portfolio\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/job-applications/{{applicationId}}/remarks"
+      }
+    },
+    {
+      "name": "Admin — Analytics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/job-applications/analytics"
+      }
+    },
+    {
+      "name": "Admin — Export CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/job-applications/export"
+      }
+    },
+    {
+      "name": "Admin — Soft Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/job-applications/{{applicationId}}"
+      }
+    }
+  ]
+}

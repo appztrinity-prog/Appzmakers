@@ -111,17 +111,47 @@ class Admin extends BaseModel {
    */
   static associate(models) {
     Admin.hasMany(models.Blog, {
-      foreignKey: 'author_id',
+      foreignKey: 'authorId',
       as: 'blogs',
     });
-    Admin.hasMany(models.Consultation, {
-      foreignKey: 'assigned_admin_id',
-      as: 'assignedConsultations',
+    Admin.hasMany(models.Blog, {
+      foreignKey: 'createdBy',
+      as: 'createdBlogs',
     });
-    Admin.hasMany(models.Quotation, {
-      foreignKey: 'assigned_admin_id',
+    Admin.hasMany(models.Blog, {
+      foreignKey: 'updatedBy',
+      as: 'updatedBlogs',
+    });
+    Admin.hasMany(models.Event, {
+      foreignKey: 'createdBy',
+      as: 'createdEvents',
+    });
+    Admin.hasMany(models.Event, {
+      foreignKey: 'updatedBy',
+      as: 'updatedEvents',
+    });
+    Admin.hasMany(models.Testimonial, {
+      foreignKey: 'createdBy',
+      as: 'createdTestimonials',
+    });
+    Admin.hasMany(models.Testimonial, {
+      foreignKey: 'updatedBy',
+      as: 'updatedTestimonials',
+    });
+    Admin.hasMany(models.Testimonial, {
+      foreignKey: 'approvedBy',
+      as: 'approvedTestimonials',
+    });
+    Admin.hasMany(models.QuotationRequest, {
+      foreignKey: 'assignedTo',
       as: 'assignedQuotations',
     });
+    if (models.NewsletterCampaign) {
+      Admin.hasMany(models.NewsletterCampaign, {
+        foreignKey: 'createdBy',
+        as: 'newsletterCampaigns',
+      });
+    }
     Admin.hasMany(models.ActivityLog, {
       foreignKey: 'admin_id',
       as: 'activityLogs',
@@ -133,6 +163,34 @@ class Admin extends BaseModel {
     Admin.hasMany(models.Service, {
       foreignKey: 'updatedBy',
       as: 'updatedServices',
+    });
+    Admin.hasMany(models.Product, {
+      foreignKey: 'createdBy',
+      as: 'createdProducts',
+    });
+    Admin.hasMany(models.Product, {
+      foreignKey: 'updatedBy',
+      as: 'updatedProducts',
+    });
+    Admin.hasMany(models.CaseStudy, {
+      foreignKey: 'createdBy',
+      as: 'createdCaseStudies',
+    });
+    Admin.hasMany(models.CaseStudy, {
+      foreignKey: 'updatedBy',
+      as: 'updatedCaseStudies',
+    });
+    Admin.hasMany(models.Vacancy, {
+      foreignKey: 'createdBy',
+      as: 'createdVacancies',
+    });
+    Admin.hasMany(models.Vacancy, {
+      foreignKey: 'updatedBy',
+      as: 'updatedVacancies',
+    });
+    Admin.hasMany(models.ContactEnquiry, {
+      foreignKey: 'assignedTo',
+      as: 'assignedEnquiries',
     });
   }
 }

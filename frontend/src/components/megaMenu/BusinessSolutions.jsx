@@ -32,22 +32,28 @@ export default function BusinessSolutions({ category }) {
           </Link>
         </div>
 
-        <ul className="space-y-3">
-          {items.map((item) => (
-            <li key={item.title}>
-              <div className="group cursor-default">
-                <p className="text-[14px] font-semibold leading-snug text-slate-800 transition-colors group-hover:text-[#22C55E]">
-                  {item.title}
-                </p>
-                {item.desc && (
-                  <p className="mt-0.5 text-[12px] leading-snug text-slate-500 line-clamp-1">
-                    {item.desc}
+        {items.length === 0 ? (
+          <p className="text-[13px] text-slate-500">
+            See how this service delivers measurable business outcomes.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {items.map((item) => (
+              <li key={item.title}>
+                <Link to={portfolioHref} className="group block">
+                  <p className="text-[14px] font-semibold leading-snug text-slate-800 transition-colors group-hover:text-[#22C55E]">
+                    {item.title}
                   </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+                  {item.desc && (
+                    <p className="mt-0.5 text-[12px] leading-snug text-slate-500 line-clamp-1">
+                      {item.desc}
+                    </p>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </motion.div>
     </AnimatePresence>
   );

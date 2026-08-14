@@ -1,16 +1,25 @@
 import { Router } from 'express';
-import { successResponse } from '../helpers/responseHelper.js';
+import {
+  getPublicProducts,
+  getProductBySlug,
+} from '../controllers/productController.js';
+import { validate } from '../middlewares/validationMiddleware.js';
+import {
+  listProductsValidator,
+  slugParamValidator,
+} from '../validators/productValidator.js';
 
 const router = Router();
 
-router.get('/', (_req, res) => {
-  return successResponse(res, {
-    message: 'Products API ready',
-    data: {
-      module: 'products',
-      status: 'pending_implementation',
-    },
-  });
-});
+/**
+ * GET /api/products
+ * Public — PUBLISHED products only
+ */
+router.get('/', listProductsValidator, validate, getPublicProducts);
+
+/**
+ * GET /api/products/:slug
+ */
+router.get('/:slug', slugParamValidator, validate, getProductBySlug);
 
 export default router;

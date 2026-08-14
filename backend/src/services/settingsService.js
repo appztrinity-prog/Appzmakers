@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS = {
     'AppZ Makers delivers custom software development, web & mobile apps, cloud solutions, and IT consulting.',
   companyLogo: null,
   favicon: null,
+  homeBanner: null,
   contactEmail: 'info@appzmakers.com',
   supportEmail: 'support@appzmakers.com',
   phoneNumber: '+91 9876543210',
@@ -60,6 +61,7 @@ const UPDATABLE_FIELDS = [
   'companyName',
   'companyTagline',
   'companyDescription',
+  'homeBanner',
   'contactEmail',
   'supportEmail',
   'phoneNumber',
@@ -78,8 +80,6 @@ const UPDATABLE_FIELDS = [
   'x',
   'github',
   'website',
-  'primaryColor',
-  'secondaryColor',
   'copyrightText',
   'privacyPolicyUrl',
   'termsUrl',
@@ -254,6 +254,40 @@ class SettingsService {
     }
 
     await settings.update({ favicon: uploaded.url });
+    await settings.reload();
+
+    settingsCache = formatSettings(settings);
+    return {
+      settings: settingsCache,
+      upload: uploaded,
+    };
+  }
+
+  /**
+   * Upload home page banner (hero landscape) via existing upload module.
+   */
+  async updateHomeBanner(file) {
+    if (!file) {
+      throw new AppError('No home banner file uploaded', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const settings = await this.ensureSettings();
+    const previous = settings.homeBanner;
+
+    const uploaded = await uploadImage(file, {
+      folder: 'images',
+      prefix: 'home-banner',
+      replaceFile: previous ? path.basename(previous) : undefined,
+    });
+
+    if (previous && previous !== uploaded.url) {
+      const parts = extractUploadParts(previous);
+      if (parts && parts.folder !== 'images') {
+        await deleteFile(parts.folder, parts.fileName);
+      }
+    }
+
+    await settings.update({ homeBanner: uploaded.url });
     await settings.reload();
 
     settingsCache = formatSettings(settings);

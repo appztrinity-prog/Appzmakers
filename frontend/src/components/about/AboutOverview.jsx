@@ -4,6 +4,7 @@ import {
   FaBolt, FaUsers, FaChartSimple, FaGlobe, FaBullseye, FaEye
 } from 'react-icons/fa6';
 import { aboutCoreValues } from '../../data/aboutPageData';
+import { DEFAULT_HERO } from '../../utils/defaultImages';
 
 const valueIcons = { 
   FaLightbulb, FaShieldHalved, FaStar, FaUserGroup, FaRocket, FaArrowTrendUp 
@@ -27,7 +28,7 @@ export default function AboutOverview({ sections }) {
           >
             {/* Image side */}
             <div className="md:w-5/12 h-64 md:h-auto relative">
-              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&q=80" alt="Mission" className="w-full h-full object-cover" />
+              <img src={DEFAULT_HERO} alt="Mission" className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-[#122E8D]/30 mix-blend-multiply" />
               <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[#122E8D] to-transparent opacity-90" />
               {/* Blue angle decoration */}
@@ -74,7 +75,7 @@ export default function AboutOverview({ sections }) {
           >
              {/* Image side */}
              <div className="md:w-5/12 h-64 md:h-auto relative">
-              <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&q=80" alt="Vision" className="w-full h-full object-cover" />
+              <img src={DEFAULT_HERO} alt="Vision" className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-[#48D0B3]/30 mix-blend-multiply" />
               <div className="absolute bottom-0 right-0 w-full h-1/2 bg-gradient-to-t from-[#48D0B3] to-transparent opacity-90" />
                {/* Green angle decoration */}

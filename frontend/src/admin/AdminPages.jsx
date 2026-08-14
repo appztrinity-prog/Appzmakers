@@ -3,91 +3,760 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../api/services';
 import toast from 'react-hot-toast';
 import { DataTable } from './components/DataTable';
-import { FaPlus, FaEdit, FaTrash, FaSearch, FaStar, FaRegStar, FaSync } from 'react-icons/fa';
-import Modal from './components/Modal';
+import { SETTINGS_UI_MAP } from '../api/mappers';
+import { FaPlus, FaEdit, FaTrash, FaSearch, FaStar, FaRegStar, FaSync, FaEye } from 'react-icons/fa';
 import ConfirmDialog from './components/ConfirmDialog';
+import Modal from './components/Modal';
+import ServiceFormModal from './components/ServiceFormModal';
+import ProductFormModal from './components/ProductFormModal';
+import CaseStudyFormModal from './components/CaseStudyFormModal';
+import TeamFormModal from './components/TeamFormModal';
+import ConsultationDetailPanel, {
+  formatLabel as formatConsultationLabel,
+  STATUS_STYLES as CONSULTATION_STATUS_STYLES,
+  CALENDAR_STYLES as CONSULTATION_CALENDAR_STYLES,
+} from './components/ConsultationDetailPanel';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 const statusOptions = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
 ];
 
+const serviceStatusOptions = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'draft', label: 'Draft' },
+];
+
 export function AdminServices() {
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [initialForm, setInitialForm] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const queryClient = useQueryClient();
+  const api = adminApi.crud('services');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['services', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        search,
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const { data: allServicesData } = useQuery({
+    queryKey: ['services-title-options'],
+    queryFn: () => api.getAll({ page: 1, limit: 100 }),
+  });
+
+  const existingServices = allServicesData?.data || [];
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['services'] });
+    queryClient.invalidateQueries({ queryKey: ['services-title-options'] });
+    queryClient.invalidateQueries({ queryKey: ['services-mega-menu'] });
+    queryClient.invalidateQueries({ queryKey: ['services-explorer'] });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (payload) => api.create(payload),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Service created');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to create service'
+      );
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data: payload }) => api.update(id, payload),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Service updated');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to update service'
+      );
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Service deleted');
+      setDeleteId(null);
+    },
+    onError: () => toast.error('Failed to delete service'),
+  });
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditItem(null);
+    setInitialForm(null);
+  };
+
+  const openCreate = () => {
+    setEditItem(null);
+    setInitialForm({
+      title: '',
+      slug: '',
+      heading: '',
+      short_description: '',
+      description: '',
+      icon: 'FaCode',
+      image: '',
+      banner_image: '',
+      key_benefits: '',
+      features: '',
+      technologies: '',
+      ideal_for: '',
+      business_benefits: '',
+      related_services: '',
+      starting_price: '',
+      is_featured: false,
+      status: 'active',
+      display_order: 0,
+    });
+    setShowForm(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setInitialForm({
+      title: item.title || '',
+      slug: item.slug || '',
+      heading: item.heading || '',
+      short_description: item.short_description || item.shortDescription || '',
+      description: item.description || '',
+      icon: item.icon || 'FaCode',
+      image: item.image || item.featuredImage || item.featured_image || '',
+      banner_image: item.banner_image || item.bannerImage || '',
+      key_benefits: item.key_benefits || '',
+      features: item.features || '',
+      technologies: item.technologies || '',
+      ideal_for: item.ideal_for || '',
+      business_benefits: item.business_benefits || '',
+      related_services: item.related_services || '',
+      starting_price: item.starting_price ?? item.startingPrice ?? '',
+      is_featured: !!(item.is_featured ?? item.isFeatured),
+      status: item.status || 'active',
+      display_order: item.display_order ?? item.displayOrder ?? 0,
+    });
+    setShowForm(true);
+  };
+
+  const handleSubmit = (form) => {
+    if (editItem) updateMutation.mutate({ id: editItem.id, data: form });
+    else createMutation.mutate(form);
+  };
+
+  const toggleStatus = (row) => {
+    const next = row.status === 'active' ? 'inactive' : 'active';
+    api
+      .patchStatus(row.id, next)
+      .then(() => {
+        invalidate();
+        toast.success('Status updated');
+      })
+      .catch(() => toast.error('Failed to update status'));
+  };
+
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
   return (
-    <DataTable
-      endpoint="services"
-      title="Services"
-      filters={[{ name: 'status', label: 'All Status', options: statusOptions }]}
-      columns={[
-        { key: 'image', label: 'Image', type: 'image' },
-        { key: 'title', label: 'Title' },
-        { key: 'slug', label: 'Slug' },
-        { key: 'status', label: 'Status', type: 'status' },
-        { key: 'display_order', label: 'Order' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'short_description', label: 'Short Description', type: 'textarea' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'icon', label: 'Icon (FaCode)' },
-        { name: 'image', label: 'Image URL' },
-        { name: 'is_featured', label: 'Featured', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Display Order', type: 'number' },
-      ]}
-    />
+    <div>
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">Services</h1>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+            Manage offerings shown on the site, mega menu, and homepage.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm"
+        >
+          <FaPlus /> Add Service
+        </button>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search services…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[180px]"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All Status</option>
+          {serviceStatusOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card flex flex-col items-center px-6 py-14 text-center dark:bg-gray-800">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/40">
+            <FaPlus />
+          </div>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white">No services yet</h2>
+          <p className="mt-1 max-w-sm text-sm text-gray-500">
+            Add your first service to populate the public Services page and navigation mega menu.
+          </p>
+          <button type="button" onClick={openCreate} className="btn-primary mt-5 !px-4 !py-2 text-sm">
+            Add Service
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="card hidden overflow-hidden dark:border-gray-700 dark:bg-gray-800 md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Service</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Slug</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Order</th>
+                    <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {rows.map((row) => {
+                    const img = row.image || row.featuredImage || row.featured_image;
+                    const active = row.status === 'active';
+                    return (
+                      <tr key={row.id} className="hover:bg-slate-50/80 dark:hover:bg-gray-900/30">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-700">
+                              {img ? (
+                                <img src={resolveMediaUrl(img)} alt="" className="h-full w-full object-cover" />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-[10px] text-gray-400">
+                                  —
+                                </div>
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-gray-900 dark:text-white">{row.title}</p>
+                              <p className="truncate text-xs text-gray-500">
+                                {row.short_description || row.shortDescription || 'No summary'}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-gray-500">{row.slug}</td>
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleStatus(row)}
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              active
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                            }`}
+                          >
+                            {row.status}
+                          </button>
+                        </td>
+                        <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
+                          {row.display_order ?? row.displayOrder ?? 0}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(row)}
+                              className="rounded-lg p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+                              aria-label="Edit"
+                            >
+                              <FaEdit />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteId(row.id)}
+                              className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                              aria-label="Delete"
+                            >
+                              <FaTrash />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-3 md:hidden">
+            {rows.map((row) => {
+              const img = row.image || row.featuredImage || row.featured_image;
+              return (
+                <div key={row.id} className="card p-4 dark:border-gray-700 dark:bg-gray-800">
+                  <div className="flex gap-3">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-700">
+                      {img ? (
+                        <img src={resolveMediaUrl(img)} alt="" className="h-full w-full object-cover" />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-gray-900 dark:text-white">{row.title}</p>
+                      <p className="text-xs text-gray-500">{row.slug}</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                            row.status === 'active'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {row.status}
+                        </span>
+                        <span className="text-[11px] text-gray-400">Order {row.display_order ?? 0}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" onClick={() => openEdit(row)} className="btn-outline flex-1 !py-1.5 text-sm">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(row.id)}
+                      className="btn-outline flex-1 !py-1.5 text-sm !text-rose-600"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={!pagination.hasPrev}
+            onClick={() => setPage(page - 1)}
+            className="btn-outline text-sm !px-3 !py-1.5 disabled:opacity-40"
+          >
+            Prev
+          </button>
+          <span className="py-2 text-sm text-gray-500">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={!pagination.hasNext}
+            onClick={() => setPage(page + 1)}
+            className="btn-outline text-sm !px-3 !py-1.5 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <ServiceFormModal
+        open={showForm}
+        onClose={closeForm}
+        editItem={editItem}
+        initialForm={initialForm}
+        existingServices={existingServices}
+        onSelectExisting={openEdit}
+        onSubmit={handleSubmit}
+        isPending={createMutation.isPending || updateMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+      />
+    </div>
   );
 }
 
 export function AdminProducts() {
-  return (
-    <DataTable
-      endpoint="products"
-      title="Products"
-      filters={[{ name: 'status', label: 'All Status', options: statusOptions }]}
-      columns={[
-        { key: 'logo', label: 'Logo', type: 'image' },
-        { key: 'name', label: 'Name' },
-        { key: 'slug', label: 'Slug' },
-        { key: 'status', label: 'Status', type: 'status' },
-      ]}
-      formFields={[
-        { name: 'name', label: 'Name' },
-        { name: 'short_description', label: 'Short Description', type: 'textarea' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'logo', label: 'Logo URL' },
-        { name: 'demo_link', label: 'Demo Link' },
-        { name: 'is_featured', label: 'Featured', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [initialForm, setInitialForm] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const queryClient = useQueryClient();
+  const api = adminApi.crud('products');
 
-export function AdminPortfolio() {
+  const productStatusOptions = [
+    { value: 'published', label: 'Published' },
+    { value: 'draft', label: 'Draft' },
+    { value: 'archived', label: 'Archived' },
+  ];
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['products', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        search,
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['products'] });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (payload) => api.create(payload),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Product created');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to create product'
+      );
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data: payload }) => api.update(id, payload),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Product updated');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to update product'
+      );
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Product deleted');
+      setDeleteId(null);
+    },
+    onError: () => toast.error('Failed to delete product'),
+  });
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditItem(null);
+    setInitialForm(null);
+  };
+
+  const openCreate = () => {
+    setEditItem(null);
+    setInitialForm({
+      title: '',
+      slug: '',
+      short_description: '',
+      description: '',
+      logo: '',
+      screenshot: '',
+      gallery_images: '',
+      demo_link: '',
+      clients: '',
+      related_services: '',
+      is_featured: false,
+      status: 'published',
+      display_order: 0,
+    });
+    setShowForm(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setInitialForm({
+      title: item.title || item.name || '',
+      slug: item.slug || '',
+      short_description: item.short_description || item.shortDescription || '',
+      description: item.description || '',
+      logo: item.logo || '',
+      screenshot: item.screenshot || item.thumbnail || '',
+      gallery_images: item.gallery_images || '',
+      demo_link: item.demo_link || item.liveDemoUrl || '',
+      clients: item.clients || '',
+      related_services: item.related_services || '',
+      is_featured: !!(item.is_featured ?? item.isFeatured),
+      status: item.status || 'published',
+      display_order: item.display_order ?? item.displayOrder ?? 0,
+    });
+    setShowForm(true);
+  };
+
+  const handleSubmit = (form) => {
+    if (editItem) updateMutation.mutate({ id: editItem.id, data: form });
+    else createMutation.mutate(form);
+  };
+
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
   return (
-    <DataTable
-      endpoint="portfolio"
-      title="Portfolio"
-      columns={[
-        { key: 'title', label: 'Title' },
-        { key: 'technology', label: 'Technology' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'thumbnail', label: 'Thumbnail URL' },
-        { name: 'technology', label: 'Technology' },
-        { name: 'client_name', label: 'Client' },
-        { name: 'project_url', label: 'Project URL' },
-        { name: 'category_id', label: 'Category ID', type: 'number' },
-        { name: 'is_featured', label: 'Featured', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
+    <div>
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">Products</h1>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+            Manage product name, media, clients, demo link, and related services.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm"
+        >
+          <FaPlus /> Add Product
+        </button>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search products…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[180px]"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All Status</option>
+          {productStatusOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card flex flex-col items-center px-6 py-14 text-center dark:bg-gray-800">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white">No products yet</h2>
+          <p className="mt-1 max-w-sm text-sm text-gray-500">
+            Add your first product with logo, screenshot, clients, and related services.
+          </p>
+          <button type="button" onClick={openCreate} className="btn-primary mt-5 !px-4 !py-2 text-sm">
+            Add Product
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="card hidden overflow-hidden dark:border-gray-700 dark:bg-gray-800 md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Product</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Clients</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {rows.map((row) => {
+                    const logo = row.logo;
+                    const name = row.title || row.name;
+                    const clients = Array.isArray(row.clients)
+                      ? row.clients.join(', ')
+                      : String(row.clients || '').replace(/,/g, ', ');
+                    return (
+                      <tr key={row.id} className="hover:bg-slate-50/80 dark:hover:bg-gray-900/30">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-700">
+                              {logo ? (
+                                <img src={resolveMediaUrl(logo)} alt="" className="h-full w-full object-contain p-1" />
+                              ) : (
+                                <span className="text-[10px] text-gray-400">—</span>
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-gray-900 dark:text-white">{name}</p>
+                              <p className="truncate text-xs text-gray-500">{row.slug}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-gray-500">{clients || '—'}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              row.status === 'published'
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                            }`}
+                          >
+                            {row.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(row)}
+                              className="rounded-lg p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+                              aria-label="Edit"
+                            >
+                              <FaEdit />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteId(row.id)}
+                              className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                              aria-label="Delete"
+                            >
+                              <FaTrash />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-3 md:hidden">
+            {rows.map((row) => (
+              <div key={row.id} className="card p-4 dark:border-gray-700 dark:bg-gray-800">
+                <p className="font-semibold text-gray-900 dark:text-white">{row.title || row.name}</p>
+                <p className="text-xs text-gray-500">{row.slug}</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => openEdit(row)} className="btn-outline flex-1 !py-1.5 text-sm">
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(row.id)}
+                    className="btn-outline flex-1 !py-1.5 text-sm !text-rose-600"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={!pagination.hasPrev}
+            onClick={() => setPage(page - 1)}
+            className="btn-outline text-sm !px-3 !py-1.5 disabled:opacity-40"
+          >
+            Prev
+          </button>
+          <span className="py-2 text-sm text-gray-500">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={!pagination.hasNext}
+            onClick={() => setPage(page + 1)}
+            className="btn-outline text-sm !px-3 !py-1.5 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <ProductFormModal
+        open={showForm}
+        onClose={closeForm}
+        editItem={editItem}
+        initialForm={initialForm}
+        onSubmit={handleSubmit}
+        isPending={createMutation.isPending || updateMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+      />
+    </div>
   );
 }
 
@@ -98,49 +767,172 @@ export function AdminCaseStudies() {
   const [filterStatus, setFilterStatus] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
+  const [initialForm, setInitialForm] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
-  const [activeTab, setActiveTab] = useState('general');
-
-  // Form state
-  const [form, setForm] = useState({});
-
-  // Dynamic business metrics state helper
-  const [metrics, setMetrics] = useState([
-    { value: '', label: '' },
-    { value: '', label: '' },
-    { value: '', label: '' }
-  ]);
 
   const queryClient = useQueryClient();
   const api = adminApi.crud('case-studies');
 
   const { data, isLoading } = useQuery({
     queryKey: ['case-studies', page, search, filterIndustry, filterStatus],
-    queryFn: () => api.getAll({ page, limit: 10, search, industry: filterIndustry, status: filterStatus }),
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        ...(search ? { search } : {}),
+        ...(filterIndustry ? { industry: filterIndustry } : {}),
+        ...(filterStatus ? { status: filterStatus } : {}),
+      }),
   });
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['case-studies'] });
+    queryClient.invalidateQueries({ queryKey: ['case-studies-filtered'] });
+    queryClient.invalidateQueries({ queryKey: ['case-study-featured'] });
+    queryClient.invalidateQueries({ queryKey: ['case-study-details'] });
     queryClient.invalidateQueries({ queryKey: ['admin-settings'] });
   };
 
   const createMutation = useMutation({
     mutationFn: (payload) => api.create(payload),
-    onSuccess: () => { invalidate(); toast.success('Created successfully'); closeForm(); },
-    onError: () => toast.error('Failed to create'),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Case study created');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to create case study'
+      );
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data: payload }) => api.update(id, payload),
-    onSuccess: () => { invalidate(); toast.success('Updated successfully'); closeForm(); },
-    onError: () => toast.error('Failed to update'),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Case study updated');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to update case study'
+      );
+    },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(id),
-    onSuccess: () => { invalidate(); toast.success('Deleted successfully'); setDeleteId(null); },
-    onError: () => toast.error('Failed to delete'),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Deleted successfully');
+      setDeleteId(null);
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to delete case study'
+      );
+    },
   });
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditItem(null);
+    setInitialForm(null);
+  };
+
+  const openCreate = () => {
+    setEditItem(null);
+    setInitialForm({
+      title: '',
+      slug: '',
+      project_name: '',
+      industry: '',
+      service: '',
+      country: '',
+      duration: '',
+      completion_date: '',
+      team_size: '',
+      short_description: '',
+      challenge: '',
+      solution: '',
+      outcome: '',
+      process: '',
+      challenges_list: '',
+      solutions_list: '',
+      key_features: '',
+      before_list: '',
+      after_list: '',
+      architecture: '',
+      gallery_images: '',
+      hero_image: '',
+      thumbnail: '',
+      client_logo: '',
+      client_name: '',
+      client_position: '',
+      client_review: '',
+      project_url: '',
+      github_url: '',
+      technology: '',
+      business_metrics: '',
+      is_featured: false,
+      status: 'published',
+      display_order: 0,
+    });
+    setShowForm(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setInitialForm({
+      title: item.title || '',
+      slug: item.slug || '',
+      project_name: item.project_name || '',
+      industry: item.industry || '',
+      service: item.service || '',
+      country: item.country || '',
+      duration: item.duration || '',
+      completion_date: item.completion_date || '',
+      team_size: item.team_size || '',
+      short_description: item.short_description || '',
+      challenge: item.challenge || '',
+      solution: item.solution || '',
+      outcome: item.outcome || '',
+      process: item.process || item.implementation || '',
+      challenges_list: item.challenges_list || '',
+      solutions_list: item.solutions_list || '',
+      key_features: item.key_features || '',
+      before_list: item.before_list || '',
+      after_list: item.after_list || '',
+      architecture: item.architecture || '',
+      gallery_images: item.gallery_images || '',
+      hero_image: item.hero_image || item.bannerImage || '',
+      thumbnail: item.thumbnail || item.coverImage || '',
+      client_logo: item.client_logo || '',
+      client_name: item.client_name || '',
+      client_position: item.client_position || '',
+      client_review: item.client_review || '',
+      project_url: item.project_url || '',
+      github_url: item.github_url || '',
+      technology: item.technology || '',
+      business_metrics: item.business_metrics || '',
+      is_featured: !!(item.is_featured ?? item.isFeatured),
+      status: item.status || 'draft',
+      display_order: item.display_order ?? item.displayOrder ?? 0,
+    });
+    setShowForm(true);
+  };
+
+  const handleSubmit = (form) => {
+    if (editItem) updateMutation.mutate({ id: editItem.id, data: form });
+    else createMutation.mutate(form);
+  };
 
   const handleResetSeed = () => {
     if (window.confirm('Are you sure you want to reset the mock database? This will restore original seed data.')) {
@@ -149,77 +941,6 @@ export function AdminCaseStudies() {
         invalidate();
         toast.success('Database reset successfully!');
       });
-    }
-  };
-
-  const openCreate = () => {
-    setEditItem(null);
-    setForm({
-      title: '', slug: '', project_name: '', status: 'draft', is_featured: 0,
-      industry: '', service: '', country: '', duration: '', completion_date: '',
-      team_size: '', challenge: '', solution: '', outcome: '', process: '',
-      challenges_list: '', solutions_list: '', key_features: '', before_list: '', after_list: '',
-      architecture: '', gallery_images: '', hero_image: '', thumbnail: '',
-      client_logo: '', client_name: '', client_position: '', client_review: '',
-      project_url: '', github_url: '', seo_title: '', meta_description: '', og_image: '',
-      display_order: 10
-    });
-    setMetrics([
-      { value: '', label: '' },
-      { value: '', label: '' },
-      { value: '', label: '' }
-    ]);
-    setActiveTab('general');
-    setShowForm(true);
-  };
-
-  const openEdit = (item) => {
-    setEditItem(item);
-    setForm({ ...item });
-    
-    // Parse business metrics JSON if present
-    let parsedMetrics = [
-      { value: '', label: '' },
-      { value: '', label: '' },
-      { value: '', label: '' }
-    ];
-    if (item.business_metrics) {
-      try {
-        const mList = typeof item.business_metrics === 'string' ? JSON.parse(item.business_metrics) : item.business_metrics;
-        mList.forEach((m, idx) => {
-          if (idx < 3) parsedMetrics[idx] = { value: m.value || '', label: m.label || '' };
-        });
-      } catch (e) {
-        console.error('Error parsing metrics JSON', e);
-      }
-    }
-    setMetrics(parsedMetrics);
-    setActiveTab('general');
-    setShowForm(true);
-  };
-
-  const closeForm = () => {
-    setShowForm(false);
-    setEditItem(null);
-  };
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    
-    // Serialize business metrics
-    const filteredMetrics = metrics.filter(m => m.value || m.label);
-    const serializedMetrics = JSON.stringify(filteredMetrics);
-    
-    const payload = {
-      ...form,
-      business_metrics: serializedMetrics,
-      slug: form.slug || form.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-    };
-
-    if (editItem) {
-      updateMutation.mutate({ id: editItem.id, data: payload });
-    } else {
-      createMutation.mutate(payload);
     }
   };
 
@@ -238,30 +959,29 @@ export function AdminCaseStudies() {
 
   return (
     <div>
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Case Studies</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Manage case studies, metrics, SEO settings, and client reviews.</p>
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Case Studies</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Manage case studies, project details, and client reviews.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={handleResetSeed} className="btn-outline !py-2 !px-4 flex items-center gap-2 text-sm text-amber-600 border-amber-500 hover:bg-amber-50 cursor-pointer">
-            <FaSync /> Reset Seed Data
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          <button onClick={handleResetSeed} className="btn-outline !py-2 !px-4 flex items-center justify-center gap-2 text-sm text-amber-600 border-amber-500 hover:bg-amber-50 cursor-pointer">
+            <FaSync /> <span className="hidden sm:inline">Reset Seed Data</span><span className="sm:hidden">Reset Seed</span>
           </button>
-          <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center gap-2 cursor-pointer">
+          <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 cursor-pointer">
             <FaPlus /> Add Case Study
           </button>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-4">
+        <div className="relative flex-1 min-w-0 sm:min-w-[200px] sm:max-w-xs">
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
           <input type="text" placeholder="Search title, tech, challenge..." className="input-field !pl-9" value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
-        
-        <select className="input-field max-w-[180px]" value={filterIndustry}
+
+        <select className="input-field w-full sm:w-auto sm:max-w-[180px]" value={filterIndustry}
           onChange={(e) => { setFilterIndustry(e.target.value); setPage(1); }}>
           <option value="">All Industries</option>
           <option value="Finance">Finance</option>
@@ -270,7 +990,7 @@ export function AdminCaseStudies() {
           <option value="Technology">Technology</option>
         </select>
 
-        <select className="input-field max-w-[180px]" value={filterStatus}
+        <select className="input-field w-full sm:w-auto sm:max-w-[180px]" value={filterStatus}
           onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}>
           <option value="">All Status</option>
           <option value="published">Published</option>
@@ -278,7 +998,6 @@ export function AdminCaseStudies() {
         </select>
       </div>
 
-      {/* Grid or Table */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-48 animate-pulse bg-gray-200 dark:bg-gray-700 rounded-xl" />)}
@@ -286,60 +1005,92 @@ export function AdminCaseStudies() {
       ) : rows.length === 0 ? (
         <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">No case studies found</div>
       ) : (
-        <div className="card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 dark:bg-gray-900/50">
-                <tr>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Thumbnail</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Title</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Industry & Service</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Featured</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
-                  <th className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                    <td className="px-4 py-3">
-                      {row.thumbnail ? (
-                        <img src={row.thumbnail} alt="" className="w-14 h-10 object-cover rounded" />
-                      ) : (
-                        <div className="w-14 h-10 bg-slate-100 flex items-center justify-center text-xs text-gray-400 rounded">No Image</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-gray-900 dark:text-white">{row.title}</div>
-                      <div className="text-xs text-gray-400 truncate max-w-[200px]">{row.project_name} • {row.slug}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-gray-700 dark:text-gray-200">{row.industry}</div>
-                      <div className="text-xs text-gray-400">{row.service || '—'}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button onClick={() => toggleFeatured(row)} title="Toggle Featured" className="p-1 hover:text-amber-500 transition-colors cursor-pointer">
-                        {row.is_featured ? <FaStar className="text-amber-400 text-lg" /> : <FaRegStar className="text-gray-300 text-lg hover:text-amber-300" />}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
-                        row.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                      }`}>{row.status || 'draft'}</span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <button onClick={() => toggleStatus(row)} title="Toggle Status" className="p-2 text-gray-400 hover:text-primary-600 cursor-pointer">
-                        <span className="text-xs font-medium underline select-none">{row.status === 'published' ? 'Set Draft' : 'Publish'}</span>
-                      </button>
-                      <button onClick={() => openEdit(row)} className="p-2 text-primary-600 hover:bg-primary-50 rounded ml-2 cursor-pointer" title="Edit"><FaEdit /></button>
-                      <button onClick={() => setDeleteId(row.id)} className="p-2 text-red-500 hover:bg-red-50 rounded ml-1 cursor-pointer" title="Delete"><FaTrash /></button>
-                    </td>
+        <>
+          <div className="hidden md:block card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Thumbnail</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Title</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Industry & Service</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Featured</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                      <td className="px-4 py-3">
+                        {row.thumbnail ? (
+                          <img src={resolveMediaUrl(row.thumbnail)} alt="" className="w-14 h-10 object-cover rounded" />
+                        ) : (
+                          <div className="w-14 h-10 bg-slate-100 flex items-center justify-center text-xs text-gray-400 rounded">No Image</div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-gray-900 dark:text-white">{row.title}</div>
+                        <div className="text-xs text-gray-400 truncate max-w-[200px]">{row.project_name} • {row.slug}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="text-gray-700 dark:text-gray-200">{row.industry}</div>
+                        <div className="text-xs text-gray-400">{row.service || '—'}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <button type="button" onClick={() => toggleFeatured(row)} title="Toggle Featured" className="p-1 hover:text-amber-500 transition-colors cursor-pointer">
+                          {row.is_featured ? <FaStar className="text-amber-400 text-lg" /> : <FaRegStar className="text-gray-300 text-lg hover:text-amber-300" />}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
+                          row.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                        }`}>{row.status || 'draft'}</span>
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button type="button" onClick={() => toggleStatus(row)} title="Toggle Status" className="p-2 text-gray-400 hover:text-primary-600 cursor-pointer">
+                          <span className="text-xs font-medium underline select-none">{row.status === 'published' ? 'Set Draft' : 'Publish'}</span>
+                        </button>
+                        <button type="button" onClick={() => openEdit(row)} className="p-2 text-primary-600 hover:bg-primary-50 rounded ml-2 cursor-pointer" title="Edit"><FaEdit /></button>
+                        <button type="button" onClick={() => setDeleteId(row.id)} className="p-2 text-red-500 hover:bg-red-50 rounded ml-1 cursor-pointer" title="Delete"><FaTrash /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+
+          <div className="md:hidden space-y-3">
+            {rows.map((row) => (
+              <div key={row.id} className="card p-4 dark:bg-gray-800 dark:border-gray-700">
+                {row.thumbnail ? (
+                  <img src={resolveMediaUrl(row.thumbnail)} alt="" className="w-full h-36 object-cover rounded-lg mb-3" />
+                ) : (
+                  <div className="w-full h-24 bg-slate-100 dark:bg-gray-700 rounded-lg mb-3 flex items-center justify-center text-xs text-gray-400">No Image</div>
+                )}
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-gray-900 dark:text-white truncate">{row.title}</div>
+                    <div className="text-xs text-gray-400 truncate">{row.project_name}</div>
+                  </div>
+                  <button type="button" onClick={() => toggleFeatured(row)} className="p-1 shrink-0">
+                    {row.is_featured ? <FaStar className="text-amber-400 text-lg" /> : <FaRegStar className="text-gray-300 text-lg" />}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs mb-3">
+                  <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded">{row.industry}</span>
+                  <span className={`px-2 py-0.5 rounded-full font-semibold uppercase ${row.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{row.status || 'draft'}</span>
+                </div>
+                <div className="flex gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+                  <button type="button" onClick={() => toggleStatus(row)} className="text-xs text-primary-600 underline py-2">{row.status === 'published' ? 'Set Draft' : 'Publish'}</button>
+                  <button type="button" onClick={() => openEdit(row)} className="p-2 text-primary-600 hover:bg-primary-50 rounded ml-auto"><FaEdit /></button>
+                  <button type="button" onClick={() => setDeleteId(row.id)} className="p-2 text-red-500 hover:bg-red-50 rounded"><FaTrash /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {pagination && pagination.totalPages > 1 && (
@@ -350,551 +1101,1706 @@ export function AdminCaseStudies() {
         </div>
       )}
 
-      {/* Form Modal */}
-      <Modal open={showForm} onClose={closeForm} title={`${editItem ? 'Edit' : 'Create'} Case Study`} size="lg">
-        <form onSubmit={handleFormSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto px-1">
-          {/* Tab Navigation */}
-          <div className="flex border-b border-gray-200 dark:border-gray-700 mb-4 sticky top-0 bg-white dark:bg-gray-800 z-10 py-1">
-            {['general', 'content', 'metrics', 'client_seo'].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`py-2 px-4 text-sm font-semibold capitalize border-b-2 transition-colors cursor-pointer ${
-                  activeTab === tab
-                    ? 'border-primary-600 text-primary-700 dark:text-primary-400'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                {tab.replace('_', ' & ')}
-              </button>
-            ))}
-          </div>
+      <CaseStudyFormModal
+        open={showForm}
+        onClose={closeForm}
+        editItem={editItem}
+        initialForm={initialForm}
+        onSubmit={handleSubmit}
+        isPending={createMutation.isPending || updateMutation.isPending}
+      />
 
-          {/* Tab 1: General Info */}
-          {activeTab === 'general' && (
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="label">Title</label>
-                <input required type="text" className="input-field" value={form.title || ''}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Scaling a FinTech Startup" />
-              </div>
-              <div>
-                <label className="label">Slug (leave empty for auto-generation)</label>
-                <input type="text" className="input-field" value={form.slug || ''}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="e.g. scaling-fintech-startup" />
-              </div>
-              <div>
-                <label className="label">Project Name</label>
-                <input required type="text" className="input-field" value={form.project_name || ''}
-                  onChange={(e) => setForm({ ...form, project_name: e.target.value })} placeholder="e.g. FinCorp Platform" />
-              </div>
-              <div>
-                <label className="label">Industry</label>
-                <input required type="text" className="input-field" value={form.industry || ''}
-                  onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="e.g. Finance, Healthcare, Retail" />
-              </div>
-              <div>
-                <label className="label">Service Focus</label>
-                <input required type="text" className="input-field" value={form.service || ''}
-                  onChange={(e) => setForm({ ...form, service: e.target.value })} placeholder="e.g. Web Application Development" />
-              </div>
-              <div>
-                <label className="label">Country</label>
-                <input type="text" className="input-field" value={form.country || ''}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })} placeholder="e.g. United States" />
-              </div>
-              <div>
-                <label className="label">Duration</label>
-                <input type="text" className="input-field" value={form.duration || ''}
-                  onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="e.g. 6 Months" />
-              </div>
-              <div>
-                <label className="label">Completion Date</label>
-                <input type="date" className="input-field" value={form.completion_date || ''}
-                  onChange={(e) => setForm({ ...form, completion_date: e.target.value })} />
-              </div>
-              <div>
-                <label className="label">Team Size</label>
-                <input type="number" className="input-field" value={form.team_size || ''}
-                  onChange={(e) => setForm({ ...form, team_size: e.target.value })} placeholder="e.g. 8" />
-              </div>
-              <div>
-                <label className="label">Display Order</label>
-                <input type="number" className="input-field" value={form.display_order || ''}
-                  onChange={(e) => setForm({ ...form, display_order: parseInt(e.target.value, 10) || 0 })} />
-              </div>
-              <div>
-                <label className="label">Project URL</label>
-                <input type="url" className="input-field" value={form.project_url || ''}
-                  onChange={(e) => setForm({ ...form, project_url: e.target.value })} placeholder="https://..." />
-              </div>
-              <div>
-                <label className="label">GitHub URL</label>
-                <input type="url" className="input-field" value={form.github_url || ''}
-                  onChange={(e) => setForm({ ...form, github_url: e.target.value })} placeholder="https://..." />
-              </div>
-              <div className="flex gap-6 mt-3 md:col-span-2">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" checked={!!form.is_featured}
-                    onChange={(e) => setForm({ ...form, is_featured: e.target.checked ? 1 : 0 })} />
-                  <span className="text-sm font-semibold text-slate-700">Set as Featured Case Study</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" checked={form.status === 'published'}
-                    onChange={(e) => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })} />
-                  <span className="text-sm font-semibold text-slate-700">Publish Immediately</span>
-                </label>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Content, Process & Architecture */}
-          {activeTab === 'content' && (
-            <div className="space-y-4">
-              <div>
-                <label className="label">Short Description / Outcome summary</label>
-                <input type="text" className="input-field" value={form.outcome || ''}
-                  onChange={(e) => setForm({ ...form, outcome: e.target.value })} placeholder="e.g. Cut infrastructure costs by 35% and eliminated timeouts." />
-              </div>
-              <div>
-                <label className="label">The Challenge</label>
-                <textarea className="input-field animate-none" rows={4} value={form.challenge || ''}
-                  onChange={(e) => setForm({ ...form, challenge: e.target.value })} placeholder="Describe the problem, current bottleneck, and limitations." />
-              </div>
-              <div>
-                <label className="label">The Solution</label>
-                <textarea className="input-field animate-none" rows={4} value={form.solution || ''}
-                  onChange={(e) => setForm({ ...form, solution: e.target.value })} placeholder="Explain the technical solution, steps taken, and tools integrated." />
-              </div>
-              <div>
-                <label className="label">Challenges List (comma-separated)</label>
-                <input type="text" className="input-field" value={form.challenges_list || ''}
-                  onChange={(e) => setForm({ ...form, challenges_list: e.target.value })} placeholder="e.g. Manual process, slow latency, security risks" />
-              </div>
-              <div>
-                <label className="label">Solutions List (comma-separated)</label>
-                <input type="text" className="input-field" value={form.solutions_list || ''}
-                  onChange={(e) => setForm({ ...form, solutions_list: e.target.value })} placeholder="e.g. Automated flow, low latency database, biometric login" />
-              </div>
-              <div>
-                <label className="label">Key Features Delivered (comma-separated)</label>
-                <input type="text" className="input-field" value={form.key_features || ''}
-                  onChange={(e) => setForm({ ...form, key_features: e.target.value })} placeholder="e.g. Dashboard, Push notifications, QR Payments" />
-              </div>
-              <div>
-                <label className="label">Before Conditions (comma-separated)</label>
-                <input type="text" className="input-field" value={form.before_list || ''}
-                  onChange={(e) => setForm({ ...form, before_list: e.target.value })} placeholder="e.g. Slow speed, paper documents, high friction" />
-              </div>
-              <div>
-                <label className="label">After Conditions (comma-separated)</label>
-                <input type="text" className="input-field" value={form.after_list || ''}
-                  onChange={(e) => setForm({ ...form, after_list: e.target.value })} placeholder="e.g. 200% faster, secure uploads, instant message" />
-              </div>
-              <div>
-                <label className="label">System Architecture Description</label>
-                <textarea className="input-field animate-none" rows={3} value={form.architecture || ''}
-                  onChange={(e) => setForm({ ...form, architecture: e.target.value })} placeholder="Describe database architecture, AWS topology, caching layer..." />
-              </div>
-            </div>
-          )}
-
-          {/* Tab 3: Metrics, Technologies & Images */}
-          {activeTab === 'metrics' && (
-            <div className="space-y-4">
-              <div>
-                <label className="label">Technologies Used (comma-separated list)</label>
-                <input type="text" className="input-field" value={form.technology || ''}
-                  onChange={(e) => setForm({ ...form, technology: e.target.value })} placeholder="e.g. React, Next.js, Node.js, AWS, Redis" />
-              </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-slate-700 mb-2">Business Impact Metrics (Animate Counters)</h3>
-                <p className="text-xs text-gray-500 mb-3">Define up to 3 stats (e.g. Value: "45%", Label: "Increase in Efficiency")</p>
-                <div className="grid md:grid-cols-3 gap-4">
-                  {metrics.map((metric, idx) => (
-                    <div key={idx} className="border border-slate-200 p-3 rounded-lg bg-slate-50/50">
-                      <div className="text-xs font-bold text-gray-400 mb-2">Metric #{idx + 1}</div>
-                      <div className="space-y-2">
-                        <input type="text" placeholder="Value (e.g. 45% or 99.9%)" className="input-field !py-2 text-sm" value={metric.value}
-                          onChange={(e) => {
-                            const newMetrics = [...metrics];
-                            newMetrics[idx].value = e.target.value;
-                            setMetrics(newMetrics);
-                          }} />
-                        <input type="text" placeholder="Label (e.g. Cost Reduction)" className="input-field !py-2 text-sm" value={metric.label}
-                          onChange={(e) => {
-                            const newMetrics = [...metrics];
-                            newMetrics[idx].label = e.target.value;
-                            setMetrics(newMetrics);
-                          }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="label">Thumbnail Image URL</label>
-                  <input type="text" className="input-field" value={form.thumbnail || ''}
-                    onChange={(e) => setForm({ ...form, thumbnail: e.target.value })} placeholder="https://..." />
-                </div>
-                <div>
-                  <label className="label">Hero Banner Image URL</label>
-                  <input type="text" className="input-field" value={form.hero_image || ''}
-                    onChange={(e) => setForm({ ...form, hero_image: e.target.value })} placeholder="https://..." />
-                </div>
-              </div>
-
-              <div>
-                <label className="label">Project Gallery Image URLs (comma-separated list)</label>
-                <textarea className="input-field animate-none" rows={3} value={form.gallery_images || ''}
-                  onChange={(e) => setForm({ ...form, gallery_images: e.target.value })} placeholder="https://img1.png, https://img2.png" />
-              </div>
-            </div>
-          )}
-
-          {/* Tab 4: Client, Testimonial & SEO */}
-          {activeTab === 'client_seo' && (
-            <div className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="label">Client Name</label>
-                  <input type="text" className="input-field" value={form.client_name || ''}
-                    onChange={(e) => setForm({ ...form, client_name: e.target.value })} placeholder="e.g. Sarah Lee" />
-                </div>
-                <div>
-                  <label className="label">Client Designation / Position</label>
-                  <input type="text" className="input-field" value={form.client_position || ''}
-                    onChange={(e) => setForm({ ...form, client_position: e.target.value })} placeholder="e.g. CTO, MediCare" />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="label">Client Logo URL</label>
-                  <input type="text" className="input-field" value={form.client_logo || ''}
-                    onChange={(e) => setForm({ ...form, client_logo: e.target.value })} placeholder="https://..." />
-                </div>
-              </div>
-
-              <div>
-                <label className="label">Client Testimonial Review</label>
-                <textarea className="input-field animate-none" rows={3} value={form.client_review || ''}
-                  onChange={(e) => setForm({ ...form, client_review: e.target.value })} placeholder="Paste the review testimonial quote here." />
-              </div>
-
-              <div className="border-t border-slate-200 dark:border-slate-700 pt-4 mt-4">
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-3">SEO Configuration</h3>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="label text-xs">SEO Meta Title</label>
-                    <input type="text" className="input-field text-sm" value={form.seo_title || ''}
-                      onChange={(e) => setForm({ ...form, seo_title: e.target.value })} placeholder="Title for search engines" />
-                  </div>
-                  <div>
-                    <label className="label text-xs">OG Image (Social Share Image Card)</label>
-                    <input type="text" className="input-field text-sm" value={form.og_image || ''}
-                      onChange={(e) => setForm({ ...form, og_image: e.target.value })} placeholder="URL of og:image share card" />
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="label text-xs">SEO Meta Description</label>
-                    <textarea className="input-field text-sm animate-none" rows={2} value={form.meta_description || ''}
-                      onChange={(e) => setForm({ ...form, meta_description: e.target.value })} placeholder="Summary for Google search snippets (150-160 characters)" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="flex gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
-            <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="btn-primary flex-1 cursor-pointer">
-              {editItem ? 'Update Case Study' : 'Create Case Study'}
-            </button>
-            <button type="button" onClick={closeForm} className="btn-outline flex-1 cursor-pointer">Cancel</button>
-          </div>
-        </form>
-      </Modal>
-
-      <ConfirmDialog open={!!deleteId} onClose={() => setDeleteId(null)} onConfirm={() => deleteMutation.mutate(deleteId)} />
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+      />
     </div>
   );
 }
 
 export function AdminTeam() {
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [initialForm, setInitialForm] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+
+  const queryClient = useQueryClient();
+  const api = adminApi.crud('teams');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-teams', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        ...(search ? { search } : {}),
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-teams'] });
+    queryClient.invalidateQueries({ queryKey: ['teams'] });
+    queryClient.invalidateQueries({ queryKey: ['about'] });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (payload) => api.create(payload),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Team created');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to create team'
+      );
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data: payload }) => api.update(id, payload),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Team updated');
+      closeForm();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to update team'
+      );
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Team deleted');
+      setDeleteId(null);
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to delete team'
+      );
+    },
+  });
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditItem(null);
+    setInitialForm(null);
+  };
+
+  const openCreate = () => {
+    setEditItem(null);
+    setInitialForm({
+      name: '',
+      slug: '',
+      logo: '',
+      lead_name: '',
+      lead_position: '',
+      lead_image: '',
+      description: '',
+      members: [{ name: '', position: '', image: '' }],
+      case_study_ids: [],
+      service_ids: [],
+      status: 'active',
+      display_order: 0,
+    });
+    setShowForm(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setInitialForm({
+      name: item.name || '',
+      slug: item.slug || '',
+      logo: item.logo || '',
+      lead_name: item.lead_name || '',
+      lead_position: item.lead_position || '',
+      lead_image: item.lead_image || '',
+      description: item.description || '',
+      members:
+        Array.isArray(item.members) && item.members.length
+          ? item.members.map((m) => ({
+              id: m.id || null,
+              name: m.name || '',
+              position: m.position || '',
+              image: m.image || '',
+            }))
+          : [{ name: '', position: '', image: '' }],
+      case_study_ids: item.case_study_ids || [],
+      service_ids: item.service_ids || [],
+      status: item.status || 'active',
+      display_order: item.display_order ?? 0,
+    });
+    setShowForm(true);
+  };
+
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }) => api.patchStatus(id, status),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Status updated');
+    },
+    onError: () => toast.error('Failed to update status'),
+  });
+
+  const handleSubmit = (form) => {
+    if (editItem) updateMutation.mutate({ id: editItem.id, data: form });
+    else createMutation.mutate(form);
+  };
+
+  const toggleStatus = (row) => {
+    const next = row.status === 'active' ? 'inactive' : 'active';
+    statusMutation.mutate({ id: row.id, status: next });
+  };
+
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
   return (
-    <DataTable
-      endpoint="team"
-      title="Leadership / Team"
-      columns={[
-        { key: 'name', label: 'Name' },
-        { key: 'position', label: 'Position' },
-        { key: 'department', label: 'Department' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'name', label: 'Name' },
-        { name: 'position', label: 'Position' },
-        { name: 'department', label: 'Department' },
-        { name: 'photo', label: 'Photo URL' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'email', label: 'Email' },
-        { name: 'linkedin', label: 'LinkedIn' },
-        { name: 'is_featured', label: 'Featured', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
+    <div>
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Teams</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            Manage teams, leads, members, case studies, and services.
+          </p>
+        </div>
+        <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 cursor-pointer">
+          <FaPlus /> Add Team
+        </button>
+      </div>
+
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-4">
+        <div className="relative flex-1 min-w-0 sm:min-w-[200px] sm:max-w-xs">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+          <input
+            type="text"
+            placeholder="Search teams, leads…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[180px]"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-40 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">No teams found</div>
+      ) : (
+        <>
+          <div className="hidden md:block card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Logo</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Team</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Lead</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Members</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                      <td className="px-4 py-3">
+                        {row.logo ? (
+                          <img src={resolveMediaUrl(row.logo)} alt="" className="h-10 w-10 rounded object-cover" />
+                        ) : (
+                          <div className="flex h-10 w-10 items-center justify-center rounded bg-slate-100 text-xs text-gray-400">—</div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-gray-900 dark:text-white">{row.name}</div>
+                        <div className="max-w-[200px] truncate text-xs text-gray-400">{row.slug}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="text-gray-700 dark:text-gray-200">{row.lead_name || '—'}</div>
+                        <div className="text-xs text-gray-400">{row.lead_position || ''}</div>
+                      </td>
+                      <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                        {row.member_count ?? row.members?.length ?? 0}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${
+                            row.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {row.status || 'active'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(row)}
+                          className="cursor-pointer p-2 text-gray-400 hover:text-primary-600"
+                        >
+                          <span className="text-xs font-medium underline select-none">
+                            {row.status === 'active' ? 'Deactivate' : 'Activate'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEdit(row)}
+                          className="ml-2 cursor-pointer rounded p-2 text-primary-600 hover:bg-primary-50"
+                          title="Edit"
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteId(row.id)}
+                          className="ml-1 cursor-pointer rounded p-2 text-red-500 hover:bg-red-50"
+                          title="Delete"
+                        >
+                          <FaTrash />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-3 md:hidden">
+            {rows.map((row) => (
+              <div key={row.id} className="card p-4 dark:border-gray-700 dark:bg-gray-800">
+                <div className="mb-3 flex items-start gap-3">
+                  {row.logo ? (
+                    <img src={resolveMediaUrl(row.logo)} alt="" className="h-12 w-12 rounded object-cover" />
+                  ) : (
+                    <div className="flex h-12 w-12 items-center justify-center rounded bg-slate-100 text-xs text-gray-400">—</div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold text-gray-900 dark:text-white">{row.name}</div>
+                    <div className="text-xs text-gray-400">
+                      {row.lead_name || 'No lead'} {row.lead_position ? `· ${row.lead_position}` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-3 flex flex-wrap gap-2 text-xs">
+                  <span className="rounded bg-gray-100 px-2 py-0.5 dark:bg-gray-700">
+                    {(row.member_count ?? row.members?.length ?? 0)} members
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-semibold uppercase ${
+                      row.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                    }`}
+                  >
+                    {row.status || 'active'}
+                  </span>
+                </div>
+                <div className="flex gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
+                  <button type="button" onClick={() => toggleStatus(row)} className="py-2 text-xs text-primary-600 underline">
+                    {row.status === 'active' ? 'Deactivate' : 'Activate'}
+                  </button>
+                  <button type="button" onClick={() => openEdit(row)} className="ml-auto rounded p-2 text-primary-600 hover:bg-primary-50">
+                    <FaEdit />
+                  </button>
+                  <button type="button" onClick={() => setDeleteId(row.id)} className="rounded p-2 text-red-500 hover:bg-red-50">
+                    <FaTrash />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button
+            disabled={!pagination.hasPrev}
+            onClick={() => setPage(page - 1)}
+            className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40"
+          >
+            Prev
+          </button>
+          <span className="py-2 text-sm text-gray-500 dark:text-gray-400">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <button
+            disabled={!pagination.hasNext}
+            onClick={() => setPage(page + 1)}
+            className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <TeamFormModal
+        open={showForm}
+        onClose={closeForm}
+        editItem={editItem}
+        initialForm={initialForm}
+        onSubmit={handleSubmit}
+        isPending={createMutation.isPending || updateMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+        message="Delete this team and its members? This cannot be undone."
+      />
+    </div>
   );
 }
 
-export function AdminAboutPartners() {
-  return (
-    <DataTable
-      endpoint="about_partners"
-      title="About Partners"
-      columns={[
-        { key: 'name', label: 'Name' },
-        { key: 'category', label: 'Category' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'name', label: 'Partner Name' },
-        { name: 'category', label: 'Category', type: 'select', options: [
-          { value: 'Technology Partner', label: 'Technology Partner' },
-          { value: 'Cloud Partner', label: 'Cloud Partner' },
-          { value: 'Business Partner', label: 'Business Partner' },
-        ]},
-        { name: 'logo', label: 'Logo URL' },
-        { name: 'website', label: 'Website' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
+export { default as AdminEvents } from './AdminEvents';
+export { default as AdminBlogs } from './AdminBlogs';
 
-export function AdminAboutAwards() {
-  return (
-    <DataTable
-      endpoint="about_awards"
-      title="Awards & Certifications"
-      columns={[
-        { key: 'title', label: 'Title' },
-        { key: 'organization', label: 'Organization' },
-        { key: 'year', label: 'Year' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Award Title' },
-        { name: 'organization', label: 'Organization' },
-        { name: 'year', label: 'Year' },
-        { name: 'image', label: 'Image URL' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
-
-export function AdminAboutGallery() {
-  return (
-    <DataTable
-      endpoint="about_gallery"
-      title="Company Culture Gallery"
-      columns={[
-        { key: 'title', label: 'Title' },
-        { key: 'category', label: 'Category' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'category', label: 'Category', type: 'select', options: [
-          { value: 'Office', label: 'Office' },
-          { value: 'Team', label: 'Team' },
-          { value: 'Meetings', label: 'Meetings' },
-          { value: 'Events', label: 'Events' },
-          { value: 'Celebrations', label: 'Celebrations' },
-        ]},
-        { name: 'image', label: 'Image URL' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
-
-export function AdminEvents() {
-  return (
-    <DataTable
-      endpoint="events"
-      title="Events"
-      columns={[
-        { key: 'title', label: 'Title' },
-        { key: 'event_date', label: 'Date' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'banner', label: 'Banner URL' },
-        { name: 'venue', label: 'Venue' },
-        { name: 'event_date', label: 'Date', type: 'date' },
-        { name: 'event_time', label: 'Time', type: 'time' },
-        { name: 'register_button_text', label: 'Button Text' },
-        { name: 'status', label: 'Status', type: 'select', options: [
-          { value: 'upcoming', label: 'Upcoming' },
-          { value: 'past', label: 'Past' },
-          { value: 'cancelled', label: 'Cancelled' },
-        ]},
-      ]}
-    />
-  );
-}
-
-export function AdminBlogs() {
-  return (
-    <DataTable
-      endpoint="blogs"
-      title="Blogs"
-      filters={[{ name: 'status', label: 'All Status', options: [
-        { value: 'draft', label: 'Draft' },
-        { value: 'published', label: 'Published' },
-      ]}]}
-      columns={[
-        { key: 'thumbnail', label: 'Thumb', type: 'image' },
-        { key: 'title', label: 'Title' },
-        { key: 'status', label: 'Status', type: 'status' },
-        { key: 'published_at', label: 'Published', type: 'date' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'content', label: 'Content', type: 'textarea' },
-        { name: 'thumbnail', label: 'Thumbnail URL' },
-        { name: 'category_id', label: 'Category ID', type: 'number' },
-        { name: 'read_time', label: 'Read Time (min)', type: 'number' },
-        { name: 'is_featured', label: 'Featured', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: [
-          { value: 'draft', label: 'Draft' },
-          { value: 'published', label: 'Published' },
-        ]},
-      ]}
-    />
-  );
-}
-
-export function AdminTestimonials() {
-  return (
-    <DataTable
-      endpoint="testimonials"
-      title="Testimonials"
-      columns={[
-        { key: 'name', label: 'Name' },
-        { key: 'company', label: 'Company' },
-        { key: 'rating', label: 'Rating' },
-      ]}
-      formFields={[
-        { name: 'name', label: 'Name' },
-        { name: 'company', label: 'Company' },
-        { name: 'position', label: 'Position' },
-        { name: 'photo', label: 'Photo URL' },
-        { name: 'rating', label: 'Rating', type: 'number' },
-        { name: 'review', label: 'Review', type: 'textarea' },
-        { name: 'is_featured', label: 'Featured', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
-
-export function AdminFaqs() {
-  return (
-    <DataTable
-      endpoint="faqs"
-      title="FAQs"
-      columns={[
-        { key: 'question', label: 'Question', render: (r) => r.question?.slice(0, 60) + '...' },
-        { key: 'category', label: 'Category' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'question', label: 'Question', type: 'textarea' },
-        { name: 'answer', label: 'Answer', type: 'textarea' },
-        { name: 'category', label: 'Category' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
+export { default as AdminTestimonials } from './AdminTestimonials';
 
 export function AdminJobs() {
+  const defaultDeadline = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 30);
+    return d.toISOString().slice(0, 10);
+  };
+
   return (
     <DataTable
       endpoint="jobs"
-      title="Jobs"
-      filters={[
-        { name: 'status', label: 'All Status', options: [
-          { value: 'active', label: 'Active' },
-          { value: 'inactive', label: 'Inactive' },
-          { value: 'closed', label: 'Closed' },
-        ]},
-      ]}
+      title="Career / Jobs"
+      searchable
+      modalSize="lg"
+      filters={[{ name: 'status', label: 'All Status', options: [
+        { value: 'draft', label: 'Draft' },
+        { value: 'published', label: 'Published' },
+        { value: 'closed', label: 'Closed' },
+        { value: 'archived', label: 'Archived' },
+      ]}]}
       columns={[
         { key: 'title', label: 'Title' },
+        { key: 'department', label: 'Department' },
         { key: 'location', label: 'Location' },
         { key: 'employment_type', label: 'Type' },
+        {
+          key: 'applicationDeadline',
+          label: 'Deadline',
+          render: (row) =>
+            row.applicationDeadline || row.application_deadline
+              ? String(row.applicationDeadline || row.application_deadline).slice(0, 10)
+              : '—',
+        },
         { key: 'status', label: 'Status', type: 'status' },
       ]}
       formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'location', label: 'Location' },
-        { name: 'experience', label: 'Experience' },
-        { name: 'employment_type', label: 'Type', type: 'select', options: [
-          { value: 'full-time', label: 'Full Time' },
-          { value: 'part-time', label: 'Part Time' },
+        { name: 'title', label: 'Job Title' },
+        { name: 'department', label: 'Department', defaultValue: 'Engineering' },
+        { name: 'location', label: 'Location', defaultValue: 'Remote' },
+        { name: 'experience', label: 'Experience Required', defaultValue: '2+ years' },
+        { name: 'employment_type', label: 'Employment Type', type: 'select', options: [
+          { value: 'full_time', label: 'Full Time' },
+          { value: 'part_time', label: 'Part Time' },
           { value: 'contract', label: 'Contract' },
           { value: 'internship', label: 'Internship' },
-        ]},
-        { name: 'salary', label: 'Salary' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'requirements', label: 'Requirements', type: 'textarea' },
-        { name: 'responsibilities', label: 'Responsibilities', type: 'textarea' },
+          { value: 'freelance', label: 'Freelance' },
+        ], defaultValue: 'full_time' },
+        { name: 'work_mode', label: 'Work Mode', type: 'select', options: [
+          { value: 'remote', label: 'Remote' },
+          { value: 'hybrid', label: 'Hybrid' },
+          { value: 'on_site', label: 'On Site' },
+        ], defaultValue: 'remote' },
+        { name: 'salary', label: 'Salary (e.g. 1000 - 2000 or Negotiable)' },
+        { name: 'applicationDeadline', label: 'Application Deadline', type: 'date', defaultValue: defaultDeadline() },
+        { name: 'short_description', label: 'Short Description', type: 'textarea' },
+        { name: 'description', label: 'Job Description', type: 'textarea' },
+        { name: 'requirements', label: 'Requirements (one per line)', type: 'textarea' },
+        { name: 'responsibilities', label: 'Responsibilities (one per line)', type: 'textarea' },
+        { name: 'skills', label: 'Skills (comma or line separated)', type: 'textarea' },
         { name: 'status', label: 'Status', type: 'select', options: [
-          { value: 'active', label: 'Active' },
-          { value: 'inactive', label: 'Inactive' },
+          { value: 'draft', label: 'Draft (hidden on website)' },
+          { value: 'published', label: 'Published (visible on website)' },
           { value: 'closed', label: 'Closed' },
-        ]},
+        ], defaultValue: 'draft' },
       ]}
     />
   );
 }
 
-export function AdminSubmissions({ endpoint, title, columns }) {
-  return <DataTable endpoint={endpoint} title={title} columns={columns} formFields={[]} searchable />;
+const APPLICATION_STATUS_OPTIONS = [
+  'applied',
+  'under_review',
+  'shortlisted',
+  'interview_scheduled',
+  'interview_completed',
+  'technical_round',
+  'hr_round',
+  'selected',
+  'offer_sent',
+  'hired',
+  'rejected',
+  'withdrawn',
+];
+
+const formatAppStatus = (value) =>
+  String(value || '')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+export function AdminJobApplications() {
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
+  const api = adminApi.crud('job-applications');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['job-applications', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        ...(search ? { search } : {}),
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const { data: detailRes, isLoading: detailLoading } = useQuery({
+    queryKey: ['job-application-detail', selectedId],
+    queryFn: () => adminApi.getJobApplication(selectedId),
+    enabled: !!selectedId,
+  });
+
+  const detail = detailRes?.data || null;
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+    if (selectedId) {
+      queryClient.invalidateQueries({ queryKey: ['job-application-detail', selectedId] });
+    }
+  };
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      toast.success('Application deleted');
+      if (selectedId === deleteId) setSelectedId(null);
+      setDeleteId(null);
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to delete application'
+      );
+    },
+  });
+
+  const updateStatus = async (status) => {
+    if (!selectedId) return;
+    try {
+      setStatusUpdating(true);
+      await adminApi.updateJobApplicationStatus(selectedId, status);
+      toast.success('Status updated');
+      invalidate();
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to update status'
+      );
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+          Job Applications
+        </h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Review candidates who applied to published career openings.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative flex-1 min-w-0 sm:min-w-[220px] sm:max-w-sm">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search name, email, role…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[220px]"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All statuses</option>
+          {APPLICATION_STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {formatAppStatus(s)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">
+          No job applications found
+        </div>
+      ) : (
+        <>
+          <div className="hidden md:block card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Applicant</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Role</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Applied</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-gray-900 dark:text-white">{row.name}</div>
+                        <div className="text-xs text-gray-500">{row.email}</div>
+                        {row.phone && <div className="text-xs text-gray-400">{row.phone}</div>}
+                      </td>
+                      <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                        {row.job_title || '—'}
+                        {row.application_number && (
+                          <div className="font-mono text-xs text-gray-400">{row.application_number}</div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
+                        {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                          {formatAppStatus(row.status)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(row.id)}
+                          className="mr-1 inline-flex items-center gap-1 rounded border border-primary-200 px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50"
+                        >
+                          <FaEye /> View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteId(row.id)}
+                          className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                        >
+                          <FaTrash /> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="md:hidden space-y-3">
+            {rows.map((row) => (
+              <div key={row.id} className="card p-4 dark:bg-gray-800 dark:border-gray-700">
+                <div className="font-semibold text-gray-900 dark:text-white">{row.name}</div>
+                <div className="text-xs text-gray-500">{row.email}</div>
+                <div className="mt-2 text-sm text-gray-700 dark:text-gray-200">{row.job_title || '—'}</div>
+                <div className="mt-2 text-xs text-gray-400">{formatAppStatus(row.status)}</div>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setSelectedId(row.id)} className="btn-primary flex-1 !py-2 text-sm">
+                    View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(row.id)}
+                    className="rounded-lg border border-red-200 px-3 text-red-600 hover:bg-red-50"
+                  >
+                    <FaTrash />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button type="button" disabled={!pagination.hasPrev} onClick={() => setPage(page - 1)} className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40">
+            Prev
+          </button>
+          <span className="py-2 text-sm text-gray-500">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <button type="button" disabled={!pagination.hasNext} onClick={() => setPage(page + 1)} className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40">
+            Next
+          </button>
+        </div>
+      )}
+
+      <Modal
+        open={!!selectedId}
+        onClose={() => setSelectedId(null)}
+        title="Application details"
+        subtitle={detail?.application_number || (selectedId ? `Application #${selectedId}` : '')}
+        size="lg"
+      >
+        {detailLoading && !detail ? (
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-20 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-700" />
+            ))}
+          </div>
+        ) : detail ? (
+          <div className="space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{detail.name}</h3>
+                <p className="text-sm text-gray-500">{detail.job_title || 'Role not linked'}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  className="input-field !w-auto !py-1.5 text-sm"
+                  value={detail.status || 'applied'}
+                  disabled={statusUpdating}
+                  onChange={(e) => updateStatus(e.target.value)}
+                >
+                  {APPLICATION_STATUS_OPTIONS.map((s) => (
+                    <option key={s} value={s}>
+                      {formatAppStatus(s)}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setDeleteId(selectedId)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                >
+                  <FaTrash /> Delete
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-900/40">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Email</div>
+                <a href={`mailto:${detail.email}`} className="mt-1 block text-sm text-primary-700 hover:underline">{detail.email}</a>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Phone</div>
+                <div className="mt-1 text-sm text-gray-800 dark:text-gray-100">{detail.phone || '—'}</div>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">LinkedIn</div>
+                {detail.linkedin_url ? (
+                  <a href={detail.linkedin_url} target="_blank" rel="noreferrer" className="mt-1 block break-all text-sm text-primary-700 hover:underline">
+                    {detail.linkedin_url}
+                  </a>
+                ) : (
+                  <div className="mt-1 text-sm text-gray-400">—</div>
+                )}
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Portfolio</div>
+                {detail.portfolio_url ? (
+                  <a href={detail.portfolio_url} target="_blank" rel="noreferrer" className="mt-1 block break-all text-sm text-primary-700 hover:underline">
+                    {detail.portfolio_url}
+                  </a>
+                ) : (
+                  <div className="mt-1 text-sm text-gray-400">—</div>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Resume</div>
+                {detail.resume_url ? (
+                  <a
+                    href={resolveMediaUrl(detail.resume_url)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-flex text-sm font-semibold text-primary-700 hover:underline"
+                  >
+                    Open resume
+                  </a>
+                ) : (
+                  <div className="mt-1 text-sm text-gray-400">No resume on file</div>
+                )}
+              </div>
+            </div>
+
+            {detail.cover_letter && (
+              <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Cover letter</div>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-100">
+                  {detail.cover_letter}
+                </p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="py-8 text-center text-sm text-gray-400">Application details unavailable.</p>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+        title="Delete application"
+        message="Delete this job application permanently? This cannot be undone."
+      />
+    </div>
+  );
 }
 
-export function AdminHero() {
+const ENQUIRY_STATUS_OPTIONS = [
+  'new',
+  'open',
+  'in_progress',
+  'waiting_for_customer',
+  'resolved',
+  'closed',
+  'archived',
+];
+
+const QUOTATION_STATUS_OPTIONS = [
+  'submitted',
+  'under_review',
+  'need_more_information',
+  'quotation_prepared',
+  'quotation_sent',
+  'negotiation',
+  'approved',
+  'rejected',
+  'closed',
+];
+
+const formatLeadStatus = (value) =>
+  String(value || '')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+export function AdminEnquiries() {
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
+  const api = adminApi.crud('enquiries');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['enquiries', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        ...(search ? { search } : {}),
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const { data: detailRes, isLoading: detailLoading } = useQuery({
+    queryKey: ['enquiry-detail', selectedId],
+    queryFn: () => adminApi.getEnquiry(selectedId),
+    enabled: !!selectedId,
+  });
+
+  const detail = detailRes?.data || null;
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['enquiries'] });
+    if (selectedId) queryClient.invalidateQueries({ queryKey: ['enquiry-detail', selectedId] });
+  };
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      toast.success('Enquiry deleted');
+      if (selectedId === deleteId) setSelectedId(null);
+      setDeleteId(null);
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'Failed to delete enquiry');
+    },
+  });
+
+  const updateStatus = async (status) => {
+    if (!selectedId) return;
+    try {
+      setStatusUpdating(true);
+      await adminApi.updateEnquiryStatus(selectedId, status);
+      toast.success('Status updated');
+      invalidate();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update status');
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Enquiries</h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Messages submitted from the Contact Us form.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative flex-1 min-w-0 sm:min-w-[220px] sm:max-w-sm">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search name, email, subject…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[220px]"
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+        >
+          <option value="">All statuses</option>
+          {ENQUIRY_STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>{formatLeadStatus(s)}</option>
+          ))}
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">No enquiries found</div>
+      ) : (
+        <div className="card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 dark:bg-gray-900/50">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Contact</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Subject</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Received</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-gray-900 dark:text-white">{row.name}</div>
+                      <div className="text-xs text-gray-500">{row.email}</div>
+                    </td>
+                    <td className="px-4 py-3 text-gray-700 dark:text-gray-200">{row.subject || '—'}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                        {formatLeadStatus(row.status)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <button type="button" onClick={() => setSelectedId(row.id)} className="mr-1 inline-flex items-center gap-1 rounded border border-primary-200 px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50">
+                        <FaEye /> View
+                      </button>
+                      <button type="button" onClick={() => setDeleteId(row.id)} className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
+                        <FaTrash /> Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button type="button" disabled={!pagination.hasPrev} onClick={() => setPage(page - 1)} className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40">Prev</button>
+          <span className="py-2 text-sm text-gray-500">Page {pagination.page} of {pagination.totalPages}</span>
+          <button type="button" disabled={!pagination.hasNext} onClick={() => setPage(page + 1)} className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40">Next</button>
+        </div>
+      )}
+
+      <Modal
+        open={!!selectedId}
+        onClose={() => setSelectedId(null)}
+        title="Enquiry details"
+        subtitle={detail?.enquiry_number || (selectedId ? `Enquiry #${selectedId}` : '')}
+        size="lg"
+      >
+        {detailLoading && !detail ? (
+          <div className="h-32 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-700" />
+        ) : detail ? (
+          <div className="space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{detail.name}</h3>
+                <p className="text-sm text-gray-500">{detail.subject || 'No subject'}</p>
+              </div>
+              <select
+                className="input-field !w-auto !py-1.5 text-sm"
+                value={detail.status || 'new'}
+                disabled={statusUpdating}
+                onChange={(e) => updateStatus(e.target.value)}
+              >
+                {ENQUIRY_STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>{formatLeadStatus(s)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-900/40">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Email</div>
+                <a href={`mailto:${detail.email}`} className="mt-1 block text-sm text-primary-700 hover:underline">{detail.email}</a>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Phone</div>
+                <div className="mt-1 text-sm">{detail.phone || '—'}</div>
+              </div>
+              <div className="sm:col-span-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Message</div>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-100">{detail.message || '—'}</p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className="py-8 text-center text-sm text-gray-400">Enquiry details unavailable.</p>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+        title="Delete enquiry"
+        message="Delete this enquiry permanently? This cannot be undone."
+      />
+    </div>
+  );
+}
+
+export function AdminQuotations() {
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
+  const api = adminApi.crud('quotation-requests');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['quotation-requests', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        ...(search ? { search } : {}),
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const { data: detailRes, isLoading: detailLoading } = useQuery({
+    queryKey: ['quotation-detail', selectedId],
+    queryFn: () => adminApi.getQuotation(selectedId),
+    enabled: !!selectedId,
+  });
+
+  const detail = detailRes?.data || null;
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['quotation-requests'] });
+    if (selectedId) queryClient.invalidateQueries({ queryKey: ['quotation-detail', selectedId] });
+  };
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      toast.success('Quotation request deleted');
+      if (selectedId === deleteId) setSelectedId(null);
+      setDeleteId(null);
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'Failed to delete quotation request');
+    },
+  });
+
+  const updateStatus = async (status) => {
+    if (!selectedId) return;
+    try {
+      setStatusUpdating(true);
+      await adminApi.updateQuotationStatus(selectedId, status);
+      toast.success('Status updated');
+      invalidate();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update status');
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Quotation Requests</h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Requests submitted from the home page Request Quote form.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative flex-1 min-w-0 sm:min-w-[220px] sm:max-w-sm">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search name, email, project…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[220px]"
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+        >
+          <option value="">All statuses</option>
+          {QUOTATION_STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>{formatLeadStatus(s)}</option>
+          ))}
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">No quotation requests found</div>
+      ) : (
+        <div className="card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 dark:bg-gray-900/50">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Client</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Project</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Received</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-gray-900 dark:text-white">{row.name}</div>
+                      <div className="text-xs text-gray-500">{row.email}</div>
+                      {row.company_name && <div className="text-xs text-gray-400">{row.company_name}</div>}
+                    </td>
+                    <td className="px-4 py-3 text-gray-700 dark:text-gray-200">{row.project_title || '—'}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                        {formatLeadStatus(row.status)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <button type="button" onClick={() => setSelectedId(row.id)} className="mr-1 inline-flex items-center gap-1 rounded border border-primary-200 px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50">
+                        <FaEye /> View
+                      </button>
+                      <button type="button" onClick={() => setDeleteId(row.id)} className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
+                        <FaTrash /> Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button type="button" disabled={!pagination.hasPrev} onClick={() => setPage(page - 1)} className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40">Prev</button>
+          <span className="py-2 text-sm text-gray-500">Page {pagination.page} of {pagination.totalPages}</span>
+          <button type="button" disabled={!pagination.hasNext} onClick={() => setPage(page + 1)} className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40">Next</button>
+        </div>
+      )}
+
+      <Modal
+        open={!!selectedId}
+        onClose={() => setSelectedId(null)}
+        title="Quotation request details"
+        subtitle={detail?.quotation_number || (selectedId ? `Quote #${selectedId}` : '')}
+        size="lg"
+      >
+        {detailLoading && !detail ? (
+          <div className="h-32 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-700" />
+        ) : detail ? (
+          <div className="space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{detail.name}</h3>
+                <p className="text-sm text-gray-500">{detail.project_title || 'Quotation request'}</p>
+              </div>
+              <select
+                className="input-field !w-auto !py-1.5 text-sm"
+                value={detail.status || 'submitted'}
+                disabled={statusUpdating}
+                onChange={(e) => updateStatus(e.target.value)}
+              >
+                {QUOTATION_STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>{formatLeadStatus(s)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-900/40">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Email</div>
+                <a href={`mailto:${detail.email}`} className="mt-1 block text-sm text-primary-700 hover:underline">{detail.email}</a>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Phone</div>
+                <div className="mt-1 text-sm">{detail.phone || '—'}</div>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Company</div>
+                <div className="mt-1 text-sm">{detail.company_name || '—'}</div>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Budget / Timeline</div>
+                <div className="mt-1 text-sm">
+                  {[detail.budget != null ? `${detail.budget} ${detail.currency || ''}`.trim() : null, detail.timeline]
+                    .filter(Boolean)
+                    .join(' · ') || '—'}
+                </div>
+              </div>
+              <div className="sm:col-span-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Requirements</div>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-100">
+                  {detail.project_description || '—'}
+                </p>
+              </div>
+              {detail.srs_document && (
+                <div className="sm:col-span-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">SRS document</div>
+                  <a href={resolveMediaUrl(detail.srs_document)} target="_blank" rel="noreferrer" className="mt-1 inline-flex text-sm font-semibold text-primary-700 hover:underline">
+                    Open attachment
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="py-8 text-center text-sm text-gray-400">Quotation details unavailable.</p>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+        title="Delete quotation request"
+        message="Delete this quotation request permanently? This cannot be undone."
+      />
+    </div>
+  );
+}
+
+export function AdminConsultations() {
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [syncingId, setSyncingId] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+  const api = adminApi.crud('consultations');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['consultations', page, search, statusFilter],
+    queryFn: () =>
+      api.getAll({
+        page,
+        limit: 10,
+        ...(search ? { search } : {}),
+        ...(statusFilter ? { status: statusFilter } : {}),
+      }),
+  });
+
+  const {
+    data: detailRes,
+    isLoading: detailLoading,
+  } = useQuery({
+    queryKey: ['consultation-detail', selectedId],
+    queryFn: () => adminApi.getConsultation(selectedId),
+    enabled: !!selectedId,
+  });
+
+  const detail = detailRes?.data || null;
+  const rows = data?.data || [];
+  const pagination = data?.pagination;
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['consultations'] });
+    if (selectedId) {
+      queryClient.invalidateQueries({ queryKey: ['consultation-detail', selectedId] });
+    }
+  };
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      toast.success('Consultation deleted');
+      if (selectedId === deleteId) setSelectedId(null);
+      setDeleteId(null);
+      invalidate();
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to delete consultation'
+      );
+    },
+  });
+
+  const syncCalendar = async (id) => {
+    try {
+      setSyncingId(id);
+      await adminApi.syncConsultationCalendar(id);
+      toast.success('Synced to Google Calendar');
+      invalidate();
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Calendar sync failed. Booking was kept.'
+      );
+      invalidate();
+    } finally {
+      setSyncingId(null);
+    }
+  };
+
+  const updateStatus = async (status) => {
+    if (!selectedId) return;
+    try {
+      setStatusUpdating(true);
+      await adminApi.updateConsultationStatus(selectedId, status);
+      toast.success('Status updated');
+      invalidate();
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Failed to update status'
+      );
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  const statusBadge = (status) => (
+    <span
+      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+        CONSULTATION_STATUS_STYLES[status] || CONSULTATION_STATUS_STYLES.pending
+      }`}
+    >
+      {formatConsultationLabel(status || 'pending')}
+    </span>
+  );
+
+  const calendarBadge = (row) => {
+    const status =
+      row.calendar_sync_status || (row.google_calendar_event_id ? 'synced' : 'pending');
+    return (
+      <span
+        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+          CONSULTATION_CALENDAR_STYLES[status] || CONSULTATION_CALENDAR_STYLES.pending
+        }`}
+      >
+        {formatConsultationLabel(status)}
+      </span>
+    );
+  };
+
+  return (
+    <div>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+          Consultation Management
+        </h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Review booking requests, assignment, schedule, and calendar sync status.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative flex-1 min-w-0 sm:min-w-[220px] sm:max-w-sm">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search booking, name, email, country…"
+            className="input-field !pl-9"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[200px]"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All statuses</option>
+          {['pending', 'assigned', 'confirmed', 'rescheduled', 'completed', 'cancelled', 'no_show'].map(
+            (s) => (
+              <option key={s} value={s}>
+                {formatConsultationLabel(s)}
+              </option>
+            )
+          )}
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">
+          No consultation bookings found
+        </div>
+      ) : (
+        <>
+          <div className="hidden md:block card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Booking</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Client</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Country</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Schedule</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Calendar</th>
+                    <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="font-mono text-xs font-semibold text-primary-700">
+                          {row.booking_number || `#${row.id}`}
+                        </div>
+                        <div className="mt-0.5 text-xs text-gray-400">
+                          {row.created_at
+                            ? new Date(row.created_at).toLocaleDateString()
+                            : '—'}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-gray-900 dark:text-white">{row.name}</div>
+                        <div className="text-xs text-gray-500">{row.email}</div>
+                        {row.phone && <div className="text-xs text-gray-400">{row.phone}</div>}
+                      </td>
+                      <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                        {row.country_name || '—'}
+                        {row.manager_name && (
+                          <div className="text-xs text-gray-400">{row.manager_name}</div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                        <div>{row.preferredDate || '—'}</div>
+                        <div className="text-xs text-gray-400">
+                          {row.preferredTime || ''}
+                          {row.customerTimezone ? ` · ${row.customerTimezone}` : ''}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">{statusBadge(row.status)}</td>
+                      <td className="px-4 py-3">{calendarBadge(row)}</td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(row.id)}
+                          className="mr-1 inline-flex items-center gap-1 rounded border border-primary-200 px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50"
+                        >
+                          <FaEye /> View
+                        </button>
+                        {(row.calendar_sync_status || 'pending') !== 'synced' &&
+                          !row.google_calendar_event_id && (
+                            <button
+                              type="button"
+                              onClick={() => syncCalendar(row.id)}
+                              disabled={syncingId === row.id}
+                              className="mr-1 inline-flex items-center gap-1 rounded border border-amber-300 px-2 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+                            >
+                              <FaSync className={syncingId === row.id ? 'animate-spin' : ''} />
+                              {syncingId === row.id ? 'Syncing…' : 'Sync'}
+                            </button>
+                          )}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteId(row.id)}
+                          className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                          title="Delete consultation"
+                        >
+                          <FaTrash /> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="md:hidden space-y-3">
+            {rows.map((row) => (
+              <div key={row.id} className="card p-4 dark:bg-gray-800 dark:border-gray-700">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-xs font-semibold text-primary-700">
+                      {row.booking_number || `#${row.id}`}
+                    </div>
+                    <div className="mt-1 font-semibold text-gray-900 dark:text-white">{row.name}</div>
+                    <div className="text-xs text-gray-500">{row.email}</div>
+                  </div>
+                  {statusBadge(row.status)}
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
+                  <div>
+                    <span className="text-gray-400">Country</span>
+                    <div>{row.country_name || '—'}</div>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Schedule</span>
+                    <div>
+                      {row.preferredDate || '—'} {row.preferredTime || ''}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Calendar</span>
+                    <div className="mt-0.5">{calendarBadge(row)}</div>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Consultant</span>
+                    <div>{row.manager_name || '—'}</div>
+                  </div>
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(row.id)}
+                    className="btn-primary flex-1 !py-2 text-sm"
+                  >
+                    View details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(row.id)}
+                    className="rounded-lg border border-red-200 px-3 text-red-600 hover:bg-red-50"
+                    title="Delete"
+                  >
+                    <FaTrash />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={!pagination.hasPrev}
+            onClick={() => setPage(page - 1)}
+            className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40"
+          >
+            Prev
+          </button>
+          <span className="py-2 text-sm text-gray-500 dark:text-gray-400">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={!pagination.hasNext}
+            onClick={() => setPage(page + 1)}
+            className="btn-outline text-sm !py-1.5 !px-3 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <Modal
+        open={!!selectedId}
+        onClose={() => setSelectedId(null)}
+        title="Consultation details"
+        subtitle={detail?.booking_number || (selectedId ? `Booking #${selectedId}` : '')}
+        size="lg"
+      >
+        <ConsultationDetailPanel
+          booking={detail}
+          loading={detailLoading && !detail}
+          syncing={syncingId === selectedId}
+          statusUpdating={statusUpdating}
+          onSyncCalendar={() => syncCalendar(selectedId)}
+          onStatusChange={updateStatus}
+          onDelete={() => setDeleteId(selectedId)}
+        />
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+        title="Delete consultation"
+        message="Delete this consultation booking permanently? This cannot be undone."
+      />
+    </div>
+  );
+}
+
+export function AdminConsultants() {
   return (
     <DataTable
-      endpoint="hero"
-      title="Hero Section"
+      endpoint="consultants"
+      title="Consultants"
+      searchable
+      statusField="status"
       columns={[
-        { key: 'heading', label: 'Heading', render: (r) => r.heading?.slice(0, 50) },
-        { key: 'is_active', label: 'Active' },
+        { key: 'manager_name', label: 'Name' },
+        { key: 'country_name', label: 'Country' },
+        { key: 'email', label: 'Email' },
+        { key: 'designation', label: 'Designation' },
+        { key: 'status', label: 'Status', type: 'status' },
       ]}
       formFields={[
-        { name: 'heading', label: 'Heading' },
-        { name: 'sub_heading', label: 'Sub Heading' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'background_image', label: 'Background Image URL' },
-        { name: 'hero_image', label: 'Hero Image URL' },
-        { name: 'button1_text', label: 'Button 1 Text' },
-        { name: 'button1_link', label: 'Button 1 Link' },
-        { name: 'button2_text', label: 'Button 2 Text' },
-        { name: 'button2_link', label: 'Button 2 Link' },
-        { name: 'is_active', label: 'Active', type: 'checkbox', defaultValue: 1 },
+        { name: 'countryName', label: 'Country' },
+        { name: 'managerName', label: 'Consultant Name' },
+        { name: 'designation', label: 'Designation' },
+        { name: 'email', label: 'Email', type: 'email' },
+        { name: 'phone', label: 'Phone' },
+        { name: 'whatsappNumber', label: 'WhatsApp Number' },
+        { name: 'googleCalendarEmail', label: 'Google Calendar Email', type: 'email' },
+        {
+          name: 'isActive',
+          label: 'Status',
+          type: 'select',
+          defaultValue: 'true',
+          options: [
+            { value: 'true', label: 'Active' },
+            { value: 'false', label: 'Inactive' },
+          ],
+        },
       ]}
     />
   );
@@ -904,6 +2810,8 @@ export function AdminSettings() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['admin-settings'], queryFn: adminApi.getSettings });
   const [form, setForm] = useState({});
+  const [homeBannerFile, setHomeBannerFile] = useState(null);
+  const [logoFile, setLogoFile] = useState(null);
 
   const settings = data?.data || {};
 
@@ -912,243 +2820,157 @@ export function AdminSettings() {
     onSuccess: () => { toast.success('Settings saved'); queryClient.invalidateQueries(['admin-settings']); },
   });
 
-  const handleSave = () => mutation.mutate({ ...settings, ...form });
+  const logoMutation = useMutation({
+    mutationFn: (fd) => adminApi.updateLogo(fd),
+    onSuccess: () => {
+      toast.success('Company logo updated');
+      queryClient.invalidateQueries(['admin-settings']);
+      queryClient.invalidateQueries(['public-settings']);
+      setLogoFile(null);
+    },
+    onError: () => toast.error('Failed to update logo'),
+  });
+
+  const homeBannerMutation = useMutation({
+    mutationFn: (fd) => adminApi.updateHomeBanner(fd),
+    onSuccess: () => {
+      toast.success('Home page banner updated');
+      queryClient.invalidateQueries(['admin-settings']);
+      queryClient.invalidateQueries(['public-settings']);
+      setHomeBannerFile(null);
+    },
+    onError: () => toast.error('Failed to update banner'),
+  });
+
+  const handleSave = () => {
+    const {
+      primary_color: _primaryColor,
+      accent_color: _accentColor,
+      primaryColor: _primaryColorCamel,
+      secondaryColor: _secondaryColor,
+      secondary_color: _secondaryColorSnake,
+      home_banner: _homeBanner,
+      company_logo: _companyLogo,
+      ...safeSettings
+    } = settings || {};
+    mutation.mutate({ ...safeSettings, ...form });
+  };
 
   if (isLoading) return <div>Loading...</div>;
 
-  const fields = [
-    { key: 'company_name', label: 'Company Name' },
-    { key: 'company_tagline', label: 'Tagline' },
-    { key: 'company_logo', label: 'Logo URL' },
-    { key: 'favicon', label: 'Favicon URL' },
-    { key: 'primary_color', label: 'Primary Color' },
-    { key: 'accent_color', label: 'Accent Color' },
-    { key: 'phone', label: 'Phone' },
-    { key: 'email', label: 'Email' },
-    { key: 'whatsapp', label: 'WhatsApp' },
-    { key: 'address', label: 'Address' },
-    { key: 'facebook', label: 'Facebook' },
-    { key: 'twitter', label: 'Twitter' },
-    { key: 'linkedin', label: 'LinkedIn' },
-    { key: 'instagram', label: 'Instagram' },
-    { key: 'google_analytics', label: 'Google Analytics ID' },
-    { key: 'case_studies_projects', label: 'Case Studies: Projects Count (e.g. 250+)' },
-    { key: 'case_studies_satisfaction', label: 'Case Studies: Client Satisfaction (e.g. 98%)' },
-    { key: 'case_studies_experience', label: 'Case Studies: Years Experience (e.g. 12+)' },
-    { key: 'case_studies_industries', label: 'Case Studies: Industries Count (e.g. 20+)' },
-  ];
+  const fields = SETTINGS_UI_MAP.filter(
+    (f) => f.uiKey !== 'home_banner' && f.uiKey !== 'company_logo'
+  );
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Website Settings</h1>
-      <div className="card p-6 max-w-2xl">
-        <div className="space-y-4 font-sans">
+      <h1 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 dark:text-white">Website Settings</h1>
+      <div className="card p-4 sm:p-6 max-w-3xl">
+        <div className="grid sm:grid-cols-2 gap-4 font-sans">
           {fields.map((f) => (
-            <div key={f.key}>
-              <label className="label">{f.label}</label>
-              <input className="input-field" defaultValue={settings[f.key] || ''}
-                onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
+            <div key={f.uiKey} className={f.wide ? 'sm:col-span-2' : ''}>
+              <label className="label dark:text-gray-300">{f.label}</label>
+              <input className="input-field" defaultValue={settings[f.uiKey] || ''}
+                onChange={(e) => setForm({ ...form, [f.uiKey]: e.target.value })} />
             </div>
           ))}
-          <button onClick={handleSave} className="btn-primary cursor-pointer">Save Settings</button>
+
+          {/* Company logo upload */}
+          <div className="sm:col-span-2 border-t border-gray-100 dark:border-gray-700 pt-4 mt-1">
+            <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+              <div className="flex-1 min-w-0">
+                <label className="label dark:text-gray-300">Company Logo</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="input-field w-full"
+                  onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
+                />
+                <div className="flex gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!logoFile) return;
+                      const fd = new FormData();
+                      fd.append('file', logoFile);
+                      logoMutation.mutate(fd);
+                    }}
+                    disabled={!logoFile || logoMutation.isPending}
+                    className="btn-primary flex-1 cursor-pointer disabled:opacity-50"
+                  >
+                    {logoMutation.isPending ? 'Uploading…' : 'Upload Logo'}
+                  </button>
+                </div>
+              </div>
+              <div className="w-full md:w-40">
+                {settings.company_logo ? (
+                  <img
+                    src={resolveMediaUrl(settings.company_logo)}
+                    alt="Company logo preview"
+                    className="w-full h-24 object-contain rounded-xl border border-gray-100 dark:border-gray-700 bg-white p-2"
+                  />
+                ) : (
+                  <div className="w-full h-24 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 flex items-center justify-center text-xs text-gray-400">
+                    No logo uploaded
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Home page banner upload */}
+          <div className="sm:col-span-2 border-t border-gray-100 dark:border-gray-700 pt-4 mt-1">
+            <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+              <div className="flex-1 min-w-0">
+                <label className="label dark:text-gray-300">Home Page Banner</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="input-field w-full"
+                  onChange={(e) => setHomeBannerFile(e.target.files?.[0] || null)}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Recommended: wide landscape banner (e.g. 1600x600).
+                </p>
+                <div className="flex gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!homeBannerFile) return;
+                      const fd = new FormData();
+                      fd.append('file', homeBannerFile);
+                      homeBannerMutation.mutate(fd);
+                    }}
+                    disabled={!homeBannerFile || homeBannerMutation.isPending}
+                    className="btn-primary flex-1 cursor-pointer disabled:opacity-50"
+                  >
+                    {homeBannerMutation.isPending ? 'Uploading…' : 'Upload Banner'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="w-full md:w-64">
+                {settings.home_banner ? (
+                  <img
+                    src={resolveMediaUrl(settings.home_banner)}
+                    alt="Home page banner preview"
+                    className="w-full h-32 md:h-40 object-cover rounded-xl border border-gray-100 dark:border-gray-700"
+                  />
+                ) : (
+                  <div className="w-full h-32 md:h-40 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 flex items-center justify-center text-xs text-gray-400">
+                    No banner uploaded
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="sm:col-span-2 pt-2">
+            <button onClick={handleSave} className="btn-primary cursor-pointer w-full sm:w-auto">Save Settings</button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-export function AdminMedia() {
-  const [file, setFile] = useState(null);
-  const queryClient = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ['media'], queryFn: () => adminApi.getMedia({ limit: 20 }) });
-
-  const uploadMutation = useMutation({
-    mutationFn: (fd) => adminApi.uploadMedia(fd),
-    onSuccess: () => { toast.success('Uploaded'); queryClient.invalidateQueries(['media']); setFile(null); },
-    onError: () => toast.error('Upload failed'),
-  });
-
-  const handleUpload = () => {
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('file', file);
-    uploadMutation.mutate(fd);
-  };
-
-  return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6">Media Library</h1>
-      <div className="card p-6 mb-6 flex gap-4 items-end">
-        <div className="flex-1">
-          <label className="label">Upload File</label>
-          <input type="file" className="input-field" onChange={(e) => setFile(e.target.files[0])} />
-        </div>
-        <button onClick={handleUpload} className="btn-primary">Upload</button>
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        {isLoading ? <p>Loading...</p> : data?.data?.map((m) => (
-          <div key={m.id} className="card p-2">
-            {m.file_type === 'image' ? (
-              <img src={m.file_url} alt={m.alt_text} className="w-full h-24 object-cover rounded" />
-            ) : (
-              <div className="w-full h-24 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-500">{m.file_type}</div>
-            )}
-            <p className="text-xs mt-1 truncate">{m.original_name}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function AdminUsers() {
-  return (
-    <DataTable
-      endpoint="users"
-      title="Users"
-      columns={[
-        { key: 'name', label: 'Name' },
-        { key: 'email', label: 'Email' },
-        { key: 'role', label: 'Role' },
-        { key: 'status', label: 'Status', type: 'status' },
-      ]}
-      filters={[{ name: 'status', label: 'All Status', options: statusOptions }]}
-      formFields={[
-        { name: 'name', label: 'Name' },
-        { name: 'email', label: 'Email', type: 'email' },
-        { name: 'role', label: 'Role', type: 'select', options: [
-          { value: 'admin', label: 'Admin' },
-          { value: 'editor', label: 'Editor' },
-        ]},
-        { name: 'avatar', label: 'Avatar' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-      ]}
-    />
-  );
-}
-
-export function AdminRoles() {
-  return (
-    <DataTable
-      endpoint="roles"
-      title="Roles"
-      columns={[
-        { key: 'name', label: 'Role' },
-        { key: 'permissions', label: 'Permissions', render: (r) => (Array.isArray(r.permissions) ? r.permissions.join(', ') : r.permissions) },
-      ]}
-      searchable={false}
-      formFields={[
-        { name: 'name', label: 'Role Name' },
-      ]}
-    />
-  );
-}
-
-export function AdminSeo() {
-  const { data } = useQuery({ queryKey: ['admin-seo'], queryFn: adminApi.getSeo });
-  const pages = data?.data || [];
-  return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6 dark:text-white">SEO Settings</h1>
-      <div className="space-y-4">
-        {pages.map((p) => (
-          <div key={p.id} className="card p-6 dark:bg-gray-800 dark:border-gray-700">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="px-2 py-0.5 bg-primary-100 text-primary-700 rounded text-xs font-semibold uppercase">{p.page_slug}</span>
-            </div>
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="label dark:text-gray-300">Meta Title</label>
-                <input className="input-field" defaultValue={p.meta_title} />
-              </div>
-              <div>
-                <label className="label dark:text-gray-300">Meta Keywords</label>
-                <input className="input-field" defaultValue={p.meta_keywords} />
-              </div>
-              <div className="md:col-span-2">
-                <label className="label dark:text-gray-300">Meta Description</label>
-                <textarea className="input-field" rows={2} defaultValue={p.meta_description} />
-              </div>
-            </div>
-            <button onClick={() => toast.success('SEO saved')} className="btn-primary text-sm mt-4 !py-2 !px-4">Save</button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function AdminBoardOfDirectors() {
-  return (
-    <DataTable
-      endpoint="board_of_directors"
-      title="Board of Directors"
-      columns={[
-        { key: 'name', label: 'Name' },
-        { key: 'designation', label: 'Designation' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'name', label: 'Name' },
-        { name: 'designation', label: 'Designation' },
-        { name: 'image', label: 'Image URL' },
-        { name: 'description', label: 'Description', type: 'textarea' },
-        { name: 'linkedin', label: 'LinkedIn URL' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
-
-export function AdminCompanyStats() {
-  return (
-    <DataTable
-      endpoint="about_achievements"
-      title="Company Statistics"
-      columns={[
-        { key: 'title', label: 'Title' },
-        { key: 'value', label: 'Value' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'title', label: 'Title' },
-        { name: 'description', label: 'Description' },
-        { name: 'value', label: 'Value (String)' },
-        { name: 'numeric_value', label: 'Numeric Value', type: 'number' },
-        { name: 'suffix', label: 'Suffix' },
-        { name: 'icon', label: 'Icon (e.g. FaGlobe)' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}
-
-export function AdminOfficeLocations() {
-  return (
-    <DataTable
-      endpoint="branches"
-      title="Office Locations"
-      columns={[
-        { key: 'name', label: 'Name' },
-        { key: 'country', label: 'Country' },
-        { key: 'city', label: 'City' },
-        { key: 'status', label: 'Status' },
-      ]}
-      formFields={[
-        { name: 'name', label: 'Location Name' },
-        { name: 'country', label: 'Country' },
-        { name: 'city', label: 'City' },
-        { name: 'address', label: 'Address', type: 'textarea' },
-        { name: 'phone', label: 'Contact Number' },
-        { name: 'email', label: 'Email' },
-        { name: 'whatsapp', label: 'WhatsApp' },
-        { name: 'map_embed_url', label: 'Google Map URL' },
-        { name: 'is_primary', label: 'Is Primary', type: 'checkbox' },
-        { name: 'status', label: 'Status', type: 'select', options: statusOptions },
-        { name: 'display_order', label: 'Order', type: 'number' },
-      ]}
-    />
-  );
-}

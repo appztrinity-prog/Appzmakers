@@ -1,6 +1,10 @@
 import { DataTypes } from 'sequelize';
 import BaseModel from './BaseModel.js';
+import { BLOG_CATEGORY_STATUS } from '../../constants/index.js';
 
+/**
+ * BlogCategory — news, tutorials, AI, cloud, insights, etc.
+ */
 class BlogCategory extends BaseModel {
   static initModel(sequelize) {
     BlogCategory.init(
@@ -13,36 +17,57 @@ class BlogCategory extends BaseModel {
         name: {
           type: DataTypes.STRING(150),
           allowNull: false,
+          validate: {
+            notEmpty: { msg: 'Category name is required' },
+          },
         },
         slug: {
           type: DataTypes.STRING(191),
           allowNull: false,
-          unique: true,
+          unique: {
+            name: 'blog_categories_slug_unique',
+            msg: 'Slug must be unique',
+          },
         },
         description: {
           type: DataTypes.TEXT,
           allowNull: true,
         },
-        isActive: {
-          type: DataTypes.BOOLEAN,
+        displayOrder: {
+          type: DataTypes.INTEGER.UNSIGNED,
           allowNull: false,
-          defaultValue: true,
-          field: 'is_active',
+          defaultValue: 0,
+          field: 'display_order',
+        },
+        status: {
+          type: DataTypes.ENUM(...Object.values(BLOG_CATEGORY_STATUS)),
+          allowNull: false,
+          defaultValue: BLOG_CATEGORY_STATUS.ACTIVE,
         },
       },
       {
         sequelize,
         modelName: 'BlogCategory',
         tableName: 'blog_categories',
-        ...BaseModel.baseOptions(),
+        ...BaseModel.baseOptions({ paranoid: true }),
+        indexes: [
+          { fields: ['status'] },
+          { fields: ['display_order'] },
+          {
+            fields: ['slug'],
+            unique: true,
+            name: 'blog_categories_slug_unique',
+          },
+        ],
       }
     );
+
     return BlogCategory;
   }
 
   static associate(models) {
     BlogCategory.hasMany(models.Blog, {
-      foreignKey: 'category_id',
+      foreignKey: 'categoryId',
       as: 'blogs',
     });
   }

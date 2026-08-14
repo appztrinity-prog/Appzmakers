@@ -33,7 +33,9 @@ export default function ServiceContent({ activeService, relatedItems, onSelectRe
 
         <motion.div variants={fadeUp} initial="hidden" animate="show" className="mt-6 rounded-2xl border border-[#E8EEF8] bg-white p-5 shadow-sm">
           <h4 className="text-base font-extrabold text-primary-900">Business Benefits</h4>
-          <p className="mt-2 text-sm text-muted">{activeService.businessBenefits.join(' • ')}</p>
+          <p className="mt-2 text-sm text-muted">
+            {(activeService.businessBenefits || []).join(' • ') || 'Custom solutions tailored to your business goals.'}
+          </p>
           <Link to="/quotation" className="btn-primary mt-4">
             Get Free Quote <FaArrowRight className="text-xs" />
           </Link>

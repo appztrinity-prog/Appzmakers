@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "AppZ Makers — Quotation Requests",
+    "description": "Quotation Request Management Module API collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "quotationId", "value": "1" },
+    { "key": "quotationNumber", "value": "QT-2026-000001" },
+    { "key": "adminId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@appzmakers.com\",\n  \"password\": \"Admin@12345\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Public — Submit Quotation",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Saman Perera\",\n  \"companyName\": \"Ceylon Soft\",\n  \"email\": \"saman@example.com\",\n  \"phone\": \"+94771234567\",\n  \"whatsappNumber\": \"+94771234567\",\n  \"country\": \"Sri Lanka\",\n  \"city\": \"Colombo\",\n  \"projectTitle\": \"Inventory ERP\",\n  \"projectCategory\": \"erp\",\n  \"budget\": 1500000,\n  \"currency\": \"LKR\",\n  \"timeline\": \"3-4 months\",\n  \"preferredContactMethod\": \"whatsapp\",\n  \"projectDescription\": \"Custom ERP for warehouse inventory, billing, and supplier management.\",\n  \"additionalNotes\": \"Prefer Node.js + React\",\n  \"priority\": \"high\"\n}"
+        },
+        "url": "{{baseUrl}}/quotation-request"
+      }
+    },
+    {
+      "name": "Public — Submit with SRS",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "fullName", "value": "Saman Perera", "type": "text" },
+            { "key": "email", "value": "saman2@example.com", "type": "text" },
+            { "key": "phone", "value": "+94771234567", "type": "text" },
+            { "key": "projectTitle", "value": "Mobile Banking App", "type": "text" },
+            { "key": "projectDescription", "value": "Need a secure mobile banking application with biometric login.", "type": "text" },
+            { "key": "preferredContactMethod", "value": "email", "type": "text" },
+            { "key": "projectCategory", "value": "mobile_app", "type": "text" },
+            { "key": "file", "type": "file", "src": [] }
+          ]
+        },
+        "url": "{{baseUrl}}/quotation-request"
+      }
+    },
+    {
+      "name": "Public — Track Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/quotation-request/status/{{quotationNumber}}"
+      }
+    },
+    {
+      "name": "Admin — List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/quotations?search=Saman&status=submitted&sort=newest"
+      }
+    },
+    {
+      "name": "Admin — Get One",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}"
+      }
+    },
+    {
+      "name": "Admin — Assign",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignedTo\": {{adminId}}\n}"
+        },
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}/assign"
+      }
+    },
+    {
+      "name": "Admin — Change Priority",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"priority\": \"urgent\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}/priority"
+      }
+    },
+    {
+      "name": "Admin — Send Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subject\": \"Your Project Quotation\",\n  \"message\": \"Please find our proposed scope and estimated investment.\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}/send-email"
+      }
+    },
+    {
+      "name": "Admin — WhatsApp Link",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}/whatsapp-link"
+      }
+    },
+    {
+      "name": "Admin — Change Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}/status"
+      }
+    },
+    {
+      "name": "Admin — Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/quotations/dashboard"
+      }
+    },
+    {
+      "name": "Admin — Export CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/quotations/export"
+      }
+    },
+    {
+      "name": "Admin — Soft Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/quotations/{{quotationId}}"
+      }
+    }
+  ]
+}

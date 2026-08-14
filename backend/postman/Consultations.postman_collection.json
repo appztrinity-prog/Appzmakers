@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "AppZ Consultations",
+    "description": "Consultation Booking Management — countries, managers, public booking, admin CMS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "countryId", "value": "" },
+    { "key": "managerId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "bookingNumber", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@appzmakers.com\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "List Countries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/countries"
+          }
+        },
+        {
+          "name": "Country Managers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/countries/{{countryId}}/managers"
+          }
+        },
+        {
+          "name": "Submit Consultation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data) {",
+                  "  pm.collectionVariables.set('bookingId', json.data.id);",
+                  "  pm.collectionVariables.set('bookingNumber', json.data.bookingNumber);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aisha Rahman\",\n  \"companyName\": \"Gulf Soft\",\n  \"email\": \"aisha@example.com\",\n  \"phone\": \"+971501234567\",\n  \"countryId\": {{countryId}},\n  \"preferredLanguage\": \"en\",\n  \"consultationType\": \"software_development\",\n  \"meetingPlatform\": \"google_meet\",\n  \"preferredDate\": \"2026-08-20\",\n  \"preferredTime\": \"14:30\",\n  \"customerTimezone\": \"Asia/Dubai\",\n  \"budget\": 15000,\n  \"currency\": \"USD\",\n  \"projectDescription\": \"Enterprise CRM consultation\"\n}"
+            },
+            "url": "{{baseUrl}}/consultations"
+          }
+        },
+        {
+          "name": "Track Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/consultations/status/{{bookingNumber}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Countries",
+      "item": [
+        {
+          "name": "Create Country",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data) pm.collectionVariables.set('countryId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryName\": \"United Arab Emirates\",\n  \"countryCode\": \"AE\",\n  \"isoCode\": \"ARE\",\n  \"timezone\": \"Asia/Dubai\",\n  \"currency\": \"AED\",\n  \"language\": \"en\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/countries"
+          }
+        },
+        {
+          "name": "List Countries",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/countries"
+          }
+        },
+        {
+          "name": "Update Country",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/countries/{{countryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Country Managers",
+      "item": [
+        {
+          "name": "Create Manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data) pm.collectionVariables.set('managerId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryId\": {{countryId}},\n  \"managerName\": \"Fatima Al Mansoori\",\n  \"email\": \"fatima@appzmakers.com\",\n  \"phone\": \"+971501112233\",\n  \"whatsappNumber\": \"+971501112233\",\n  \"googleCalendarEmail\": \"fatima@appzmakers.com\",\n  \"designation\": \"UAE Country Manager\",\n  \"isPrimary\": true,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/country-managers"
+          }
+        },
+        {
+          "name": "List Managers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/country-managers?countryId={{countryId}}"
+          }
+        },
+        {
+          "name": "Change Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/country-managers/{{managerId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Consultations",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/consultations/dashboard"
+          }
+        },
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/consultations?status=assigned"
+          }
+        },
+        {
+          "name": "Get By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/consultations/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Assign Manager",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"managerId\": {{managerId}}\n}"
+            },
+            "url": "{{baseUrl}}/admin/consultations/{{bookingId}}/assign-manager"
+          }
+        },
+        {
+          "name": "Change Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/consultations/{{bookingId}}/status"
+          }
+        },
+        {
+          "name": "Create Calendar",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/consultations/{{bookingId}}/create-calendar"
+          }
+        },
+        {
+          "name": "Send Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Meeting details\",\n  \"message\": \"Looking forward to our consultation.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/consultations/{{bookingId}}/send-email"
+          }
+        },
+        {
+          "name": "WhatsApp Link",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/admin/consultations/{{bookingId}}/whatsapp-link"
+          }
+        }
+      ]
+    }
+  ]
+}

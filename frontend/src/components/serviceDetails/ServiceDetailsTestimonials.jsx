@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaStar, FaQuoteLeft } from 'react-icons/fa';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 export default function ServiceDetailsTestimonials({ testimonials }) {
   const [active, setActive] = useState(0);
@@ -17,6 +18,11 @@ export default function ServiceDetailsTestimonials({ testimonials }) {
   if (!testimonials?.length) return null;
 
   const item = testimonials[active];
+  const name = item.name || item.clientName || 'Client';
+  const review = item.review || item.text || item.testimonial || '';
+  const role = item.role || item.position || item.designation || '';
+  const company = item.company || item.companyName || '';
+  const photo = resolveMediaUrl(item.photo || item.avatar || item.clientPhoto);
 
   return (
     <section className="bg-white py-20 md:py-24">
@@ -47,18 +53,24 @@ export default function ServiceDetailsTestimonials({ testimonials }) {
                 ))}
               </div>
               <p className="mt-5 text-lg leading-relaxed text-slate-700 md:text-xl">
-                “{item.review}”
+                “{review}”
               </p>
               <div className="mt-8 flex flex-col items-center gap-3">
-                <img
-                  src={item.photo}
-                  alt={item.name}
-                  className="h-14 w-14 rounded-full object-cover ring-4 ring-white shadow-md"
-                />
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={name}
+                    className="h-14 w-14 rounded-full object-cover ring-4 ring-white shadow-md"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-lg font-bold text-primary-700 ring-4 ring-white shadow-md">
+                    {name.charAt(0)}
+                  </div>
+                )}
                 <div>
-                  <p className="font-bold text-[#0A1F44]">{item.name}</p>
+                  <p className="font-bold text-[#0A1F44]">{name}</p>
                   <p className="text-sm text-slate-500">
-                    {item.role}, {item.company}
+                    {[role, company].filter(Boolean).join(', ')}
                   </p>
                 </div>
               </div>

@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "AppZ Makers — Contact Enquiries",
+    "description": "Contact Enquiries Management Module API collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "enquiryId", "value": "1" },
+    { "key": "enquiryNumber", "value": "ENQ-2026-000001" },
+    { "key": "adminId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@appzmakers.com\",\n  \"password\": \"Admin@12345\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Public — Submit Enquiry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Tharindu Jayasuriya\",\n  \"companyName\": \"Lanka Tech\",\n  \"email\": \"tharindu@example.com\",\n  \"phone\": \"+94771112233\",\n  \"country\": \"Sri Lanka\",\n  \"subject\": \"Partnership Inquiry\",\n  \"message\": \"We would like to discuss a mobile app project.\",\n  \"source\": \"website\",\n  \"priority\": \"high\",\n  \"preferredContactMethod\": \"email\"\n}"
+        },
+        "url": "{{baseUrl}}/contact"
+      }
+    },
+    {
+      "name": "Public — Submit with Attachment",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "fullName", "value": "Tharindu Jayasuriya", "type": "text" },
+            { "key": "email", "value": "tharindu2@example.com", "type": "text" },
+            { "key": "subject", "value": "RFP Attachment", "type": "text" },
+            { "key": "message", "value": "Please find attached RFP.", "type": "text" },
+            { "key": "file", "type": "file", "src": [] }
+          ]
+        },
+        "url": "{{baseUrl}}/contact"
+      }
+    },
+    {
+      "name": "Public — Check Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/contact/status/{{enquiryNumber}}"
+      }
+    },
+    {
+      "name": "Admin — List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/contact-enquiries?search=Tharindu&status=new&priority=high&sort=newest"
+      }
+    },
+    {
+      "name": "Admin — Get One",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/contact-enquiries/{{enquiryId}}"
+      }
+    },
+    {
+      "name": "Admin — Assign",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignedTo\": {{adminId}}\n}"
+        },
+        "url": "{{baseUrl}}/admin/contact-enquiries/{{enquiryId}}/assign"
+      }
+    },
+    {
+      "name": "Admin — Reply",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reply\": \"Thank you for reaching out. We will schedule a discovery call this week.\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/contact-enquiries/{{enquiryId}}/reply"
+      }
+    },
+    {
+      "name": "Admin — Change Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/contact-enquiries/{{enquiryId}}/status"
+      }
+    },
+    {
+      "name": "Admin — Analytics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/contact-enquiries/analytics"
+      }
+    },
+    {
+      "name": "Admin — Export CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/contact-enquiries/export"
+      }
+    },
+    {
+      "name": "Admin — Soft Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/contact-enquiries/{{enquiryId}}"
+      }
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 import { motion } from 'framer-motion';
 
-export default function TechnologyGrid({ items }) {
+export default function TechnologyGrid({ items = [] }) {
+  if (!items.length) return null;
+
   return (
     <section className="section-padding bg-white">
       <div className="container-custom">
-        <h2 className="section-title text-center">Technologies</h2>
+        <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.16em] text-primary-600">
+          Tech Stack
+        </p>
+        <h2 className="section-title text-center">Technologies We Use</h2>
         <div className="mx-auto mt-10 flex max-w-5xl flex-wrap justify-center gap-3">
           {items.map((tech) => (
             <motion.span

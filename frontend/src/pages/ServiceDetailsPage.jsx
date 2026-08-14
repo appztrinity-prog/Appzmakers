@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
+import { publicApi } from '../api/services';
 import { getServiceDetailsBySlug } from '../data/serviceDetailsData';
+import { mapServiceToDetails, mapServiceToExplorer } from '../utils/serviceMappers';
+import { collectServiceTechnologies } from '../utils/technologyResolver';
+import { PageLoader } from '../components/ui/Skeleton';
 import {
   ServiceDetailsHero,
   ServiceDetailsOverview,
@@ -15,14 +20,64 @@ import {
   ServiceDetailsCTA,
 } from '../components/serviceDetails';
 
-/**
- * Dynamic Service Details / Portfolio showcase.
- * Data today: mock JSON via getServiceDetailsBySlug(slug).
- * Future: replace with API GET /services/:slug/details (Admin CMS managed sections).
- */
 export default function ServiceDetailsPage() {
   const { slug } = useParams();
-  const service = useMemo(() => getServiceDetailsBySlug(slug), [slug]);
+  const staticDetails = useMemo(() => getServiceDetailsBySlug(slug), [slug]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['service-details', slug],
+    queryFn: () => publicApi.getService(slug),
+    enabled: !!slug,
+  });
+
+  const { data: allServicesData } = useQuery({
+    queryKey: ['services-explorer'],
+    queryFn: () => publicApi.getServices({ limit: 50, status: 'active' }),
+  });
+
+  const { data: testimonialsData } = useQuery({
+    queryKey: ['public-testimonials'],
+    queryFn: () => publicApi.getTestimonials({ limit: 20 }),
+  });
+
+  const service = useMemo(
+    () => mapServiceToDetails(data?.data, staticDetails),
+    [data, staticDetails]
+  );
+
+  const liveTestimonials = useMemo(() => {
+    const live = testimonialsData?.data || [];
+    if (!live.length) return service?.testimonials || [];
+    const sid = data?.data?.id;
+    const matched = sid
+      ? live.filter(
+          (t) =>
+            t.serviceId === sid ||
+            t.service?.id === sid ||
+            t.service?.slug === slug
+        )
+      : [];
+    return matched.length ? matched : live;
+  }, [testimonialsData, data, slug, service]);
+
+  const technologyItems = useMemo(() => {
+    const primary = data?.data ? mapServiceToExplorer(data.data) : null;
+    const all = (allServicesData?.data || []).map((s) => mapServiceToExplorer(s));
+
+    const relatedKeys = primary?.related || [];
+    const related = relatedKeys.length
+      ? all.filter(
+          (s) =>
+            relatedKeys.includes(s.id) ||
+            relatedKeys.includes(s.slug) ||
+            relatedKeys.some((r) => s.slug?.includes(String(r)))
+        )
+      : [];
+
+    return collectServiceTechnologies([primary, ...related].filter(Boolean));
+  }, [data, allServicesData]);
+
+  if (isLoading) return <PageLoader />;
 
   if (!service) {
     return (
@@ -52,8 +107,8 @@ export default function ServiceDetailsPage() {
   return (
     <>
       <Helmet>
-        <title>{service.name} | AppZ Makers</title>
-        <meta name="description" content={service.hero?.description} />
+        <title>{`${service.name} | AppZ Makers`}</title>
+        <meta name="description" content={service.hero?.description || ''} />
       </Helmet>
 
       <ServiceDetailsHero hero={service.hero} serviceName={service.name} />
@@ -63,11 +118,11 @@ export default function ServiceDetailsPage() {
         items={service.coreServices}
         portfolioPath={`/services/${service.slug}`}
       />
-      <ServiceDetailsTechnologies />
+      <ServiceDetailsTechnologies items={technologyItems} />
       <ServiceDetailsProcess process={service.process} />
       <ServiceDetailsIndustries industries={service.industries} />
       <ServiceDetailsCaseStudies caseStudies={service.caseStudies} />
-      <ServiceDetailsTestimonials testimonials={service.testimonials} />
+      <ServiceDetailsTestimonials testimonials={liveTestimonials} />
       <ServiceDetailsCTA cta={service.cta} />
     </>
   );

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaArrowRight, FaChevronDown, FaXmark } from 'react-icons/fa6';
 import DynamicIcon from '../ui/DynamicIcon';
-import { megaMenuCategories, megaMenuQuickLinks } from '../../data/megaMenuData';
+import { megaMenuQuickLinks } from '../../data/megaMenuData';
+import { useServicesMegaMenu } from '../../hooks/useServicesMegaMenu';
 
 const MAX_FEATURED = 4;
 
@@ -32,7 +33,7 @@ function CategoryPreview({ cat, onClose }) {
         onClick={onClose}
         className="mt-1 flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-primary-600 hover:text-primary-800"
       >
-        View Portfolio
+        View Service
         <FaArrowRight className="text-[10px]" />
       </Link>
     </div>
@@ -41,11 +42,12 @@ function CategoryPreview({ cat, onClose }) {
 
 /** Tablet accordion — expandable categories */
 export function MegaMenuAccordion({ onClose }) {
+  const { categories, hasMore, total } = useServicesMegaMenu();
   const [expanded, setExpanded] = useState(null);
 
   return (
     <div className="space-y-2">
-      {megaMenuCategories.map((cat) => {
+      {categories.map((cat) => {
         const isOpen = expanded === cat.id;
         return (
           <div key={cat.id} className="overflow-hidden rounded-xl border border-slate-100">
@@ -73,6 +75,16 @@ export function MegaMenuAccordion({ onClose }) {
           </div>
         );
       })}
+
+      <Link
+        to="/services"
+        onClick={onClose}
+        className="mt-2 flex items-center justify-center gap-1.5 rounded-xl bg-primary-50 px-4 py-3 text-sm font-bold text-primary-700"
+      >
+        {hasMore ? `View All Services (${total})` : 'View All Services'}
+        <FaArrowRight className="text-[10px]" />
+      </Link>
+
       <div className="flex flex-wrap gap-3 pt-3">
         {megaMenuQuickLinks.slice(0, 4).map((l) => (
           <Link key={l.label} to={l.path} onClick={onClose} className="text-sm font-semibold text-primary-600">
@@ -86,8 +98,13 @@ export function MegaMenuAccordion({ onClose }) {
 
 /** Mobile side drawer — white panel only, no page dim / backdrop */
 export function MegaMenuMobileDrawer({ open, onClose }) {
-  const [expanded, setExpanded] = useState(megaMenuCategories[0]?.id);
+  const { categories, hasMore, total } = useServicesMegaMenu();
+  const [expanded, setExpanded] = useState(null);
   const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (open && categories[0]?.id) setExpanded(categories[0].id);
+  }, [open, categories]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -123,7 +140,7 @@ export function MegaMenuMobileDrawer({ open, onClose }) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
-            {megaMenuCategories.map((cat) => {
+            {categories.map((cat) => {
               const isOpen = expanded === cat.id;
               return (
                 <div key={cat.id} className="mb-2 overflow-hidden rounded-xl border border-slate-100">
@@ -153,6 +170,15 @@ export function MegaMenuMobileDrawer({ open, onClose }) {
                 </div>
               );
             })}
+
+            <Link
+              to="/services"
+              onClick={onClose}
+              className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-4 py-3 text-sm font-bold text-white"
+            >
+              {hasMore ? `View All Services (${total})` : 'View All Services'}
+              <FaArrowRight className="text-[10px]" />
+            </Link>
 
             <div className="mt-6 grid grid-cols-2 gap-2">
               {megaMenuQuickLinks.map((l) => (

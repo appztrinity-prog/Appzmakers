@@ -33,7 +33,13 @@ const parseJsonArray = (value, fieldName) => {
 
 const formatService = (record) => {
   if (!record) return null;
-  return typeof record.toJSON === 'function' ? record.toJSON() : { ...record };
+  const data = typeof record.toJSON === 'function' ? record.toJSON() : { ...record };
+  delete data.seoTitle;
+  delete data.seoDescription;
+  delete data.seoKeywords;
+  delete data.categoryId;
+  delete data.category;
+  return data;
 };
 
 class ServiceService {
@@ -64,8 +70,15 @@ class ServiceService {
       icon: payload.icon ?? null,
       featuredImage: payload.featuredImage ?? null,
       bannerImage: payload.bannerImage ?? null,
+      heading: payload.heading ?? null,
       features: parseJsonArray(payload.features, 'features') ?? [],
       technologies: parseJsonArray(payload.technologies, 'technologies') ?? [],
+      keyBenefits: parseJsonArray(payload.keyBenefits, 'keyBenefits') ?? [],
+      idealFor: parseJsonArray(payload.idealFor, 'idealFor') ?? [],
+      businessBenefits:
+        parseJsonArray(payload.businessBenefits, 'businessBenefits') ?? [],
+      relatedServices:
+        parseJsonArray(payload.relatedServices, 'relatedServices') ?? [],
       startingPrice:
         payload.startingPrice !== undefined && payload.startingPrice !== ''
           ? payload.startingPrice
@@ -73,10 +86,6 @@ class ServiceService {
       displayOrder: payload.displayOrder ?? 0,
       isFeatured: Boolean(payload.isFeatured),
       status: payload.status || SERVICE_STATUS.DRAFT,
-      seoTitle: payload.seoTitle ?? null,
-      seoDescription: payload.seoDescription ?? null,
-      seoKeywords: payload.seoKeywords ?? null,
-      categoryId: payload.categoryId ?? null,
       createdBy: admin?.id ?? null,
       updatedBy: admin?.id ?? null,
     };
@@ -140,10 +149,7 @@ class ServiceService {
       'icon',
       'featuredImage',
       'bannerImage',
-      'seoTitle',
-      'seoDescription',
-      'seoKeywords',
-      'categoryId',
+      'heading',
     ];
 
     simpleFields.forEach((field) => {
@@ -158,6 +164,21 @@ class ServiceService {
     if (payload.technologies !== undefined) {
       updates.technologies =
         parseJsonArray(payload.technologies, 'technologies') ?? [];
+    }
+    if (payload.keyBenefits !== undefined) {
+      updates.keyBenefits =
+        parseJsonArray(payload.keyBenefits, 'keyBenefits') ?? [];
+    }
+    if (payload.idealFor !== undefined) {
+      updates.idealFor = parseJsonArray(payload.idealFor, 'idealFor') ?? [];
+    }
+    if (payload.businessBenefits !== undefined) {
+      updates.businessBenefits =
+        parseJsonArray(payload.businessBenefits, 'businessBenefits') ?? [];
+    }
+    if (payload.relatedServices !== undefined) {
+      updates.relatedServices =
+        parseJsonArray(payload.relatedServices, 'relatedServices') ?? [];
     }
     if (payload.startingPrice !== undefined) {
       updates.startingPrice =

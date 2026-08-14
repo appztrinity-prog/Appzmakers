@@ -4,6 +4,7 @@ import { FaChevronDown } from 'react-icons/fa6';
 
 export default function FAQ({ items }) {
   const [open, setOpen] = useState(0);
+  if (!items?.length) return null;
 
   return (
     <section className="section-padding bg-section" id="faq">
@@ -13,7 +14,7 @@ export default function FAQ({ items }) {
           {items.map((faq, i) => {
             const isOpen = i === open;
             return (
-              <div key={faq.question} className="overflow-hidden rounded-2xl border border-[#E8EEF8] bg-white shadow-sm">
+              <div key={faq.id || faq.question} className="overflow-hidden rounded-2xl border border-[#E8EEF8] bg-white shadow-sm">
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? -1 : i)}

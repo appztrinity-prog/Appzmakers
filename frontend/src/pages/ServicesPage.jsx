@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { publicApi } from '../api/services';
@@ -9,45 +9,97 @@ import TechnologyGrid from '../components/services/TechnologyGrid';
 import IndustryGrid from '../components/services/IndustryGrid';
 import ConsultationCTA from '../components/services/ConsultationCTA';
 import FAQ from '../components/services/FAQ';
-import { serviceExplorerItems, technologyBadges, industries, whyChoose, servicesFaqs } from '../data/servicesPageData';
+import { serviceExplorerItems, industries, whyChoose, servicesFaqs } from '../data/servicesPageData';
+import { mapServiceToExplorer } from '../utils/serviceMappers';
+import { collectServiceTechnologies } from '../utils/technologyResolver';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
-function mergeWithApi(apiServices = []) {
-  if (!apiServices.length) return serviceExplorerItems;
-  return serviceExplorerItems.map((local) => {
-    const api = apiServices.find((s) => s.slug?.includes(local.id) || s.title?.toLowerCase().includes(local.title.toLowerCase().split(' ')[0]));
-    return api ? { ...local, title: api.title || local.title, description: api.short_description || local.description } : local;
-  });
+function buildServices(apiServices = []) {
+  const activeApi = (apiServices || []).filter(
+    (s) => !s.status || s.status === 'active'
+  );
+
+  if (!activeApi.length) return serviceExplorerItems;
+
+  // Prefer API as source of truth; enrich with static defaults when slug matches.
+  return activeApi
+    .slice()
+    .sort((a, b) => (a.displayOrder ?? a.display_order ?? 0) - (b.displayOrder ?? b.display_order ?? 0))
+    .map((api) => {
+      const local = serviceExplorerItems.find(
+        (item) =>
+          item.slug === api.slug ||
+          api.slug?.includes(item.id) ||
+          api.title?.toLowerCase().includes(String(item.title).toLowerCase().split(' ')[0])
+      );
+      return mapServiceToExplorer(api, local || {});
+    });
 }
 
 export default function ServicesPage() {
-  const [activeServiceId, setActiveServiceId] = useState(serviceExplorerItems[0].id);
   const { data, isLoading } = useQuery({
     queryKey: ['services-explorer'],
-    queryFn: () => publicApi.getServices({ limit: 50 }),
+    queryFn: () => publicApi.getServices({ limit: 50, status: 'active' }),
   });
 
-  const services = useMemo(() => mergeWithApi(data?.data), [data]);
+  const { data: faqsData } = useQuery({
+    queryKey: ['faqs', 'services'],
+    queryFn: () => publicApi.getFaqs({ section: 'services', limit: 20 }),
+  });
+  const faqItems = faqsData?.data?.length ? faqsData.data : servicesFaqs;
+
+  const services = useMemo(() => buildServices(data?.data), [data]);
+  const [activeServiceId, setActiveServiceId] = useState(null);
+
+  useEffect(() => {
+    if (!activeServiceId && services[0]?.id) {
+      setActiveServiceId(services[0].id);
+    }
+  }, [services, activeServiceId]);
+
   const activeService = useMemo(
     () => services.find((s) => s.id === activeServiceId) || services[0],
     [services, activeServiceId],
   );
-  const relatedItems = useMemo(
-    () => services.filter((s) => activeService?.related?.includes(s.id)),
-    [services, activeService],
-  );
 
-  const handleSelect = (id) => {
-    setActiveServiceId(id);
-  };
+  const relatedItems = useMemo(() => {
+    const relatedKeys = activeService?.related || [];
+    if (!relatedKeys.length) return [];
+    return services.filter(
+      (s) =>
+        relatedKeys.includes(s.id) ||
+        relatedKeys.includes(s.slug) ||
+        relatedKeys.some((r) => s.slug?.includes(String(r)))
+    );
+  }, [services, activeService]);
+
+  const technologyItems = useMemo(() => {
+    const fromAdmin = collectServiceTechnologies(
+      [activeService, ...relatedItems].filter(Boolean)
+    );
+    return fromAdmin.map((item) => item.name);
+  }, [activeService, relatedItems]);
+
+  const handleSelect = (id) => setActiveServiceId(id);
 
   if (isLoading) return <PageLoader />;
+
+  const contentService = activeService
+    ? {
+        ...activeService,
+        image: resolveMediaUrl(activeService.image) || activeService.image,
+        businessBenefits: Array.isArray(activeService.businessBenefits)
+          ? activeService.businessBenefits
+          : [],
+      }
+    : null;
 
   return (
     <>
       <section className="section-padding bg-canvas pt-28 md:pt-32">
         <div className="container-custom grid gap-8 lg:grid-cols-[320px_1fr]">
-          <ServiceSidebar items={services} activeId={activeService?.id} onChange={handleSelect} />
-          <ServiceContent activeService={activeService} relatedItems={relatedItems} onSelectRelated={handleSelect} />
+          <ServiceSidebar items={services} activeId={contentService?.id} onChange={handleSelect} />
+          <ServiceContent activeService={contentService} relatedItems={relatedItems} onSelectRelated={handleSelect} />
         </div>
       </section>
 
@@ -64,10 +116,10 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <TechnologyGrid items={technologyBadges} />
+      {technologyItems.length > 0 && <TechnologyGrid items={technologyItems} />}
       <IndustryGrid items={industries} />
       <ConsultationCTA />
-      <FAQ items={servicesFaqs} />
+      <FAQ items={faqItems} />
     </>
   );
 }

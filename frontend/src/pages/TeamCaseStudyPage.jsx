@@ -16,11 +16,11 @@ export function TeamPage() {
       <section className="section-padding">
         <div className="container-custom grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {data?.data?.map((m) => (
-            <Link key={m.id} to={`/team/${m.slug}`} className="card p-6 text-center hover:-translate-y-1">
+            <Link key={m.id} to={`/team/${m.slug || m.id}`} className="card p-6 text-center hover:-translate-y-1">
               {m.photo ? (
                 <img src={m.photo} alt={m.name} className="w-28 h-28 rounded-full mx-auto mb-4 object-cover" />
               ) : (
-                <div className="w-28 h-28 rounded-full mx-auto mb-4 bg-primary-100 flex items-center justify-center text-3xl font-bold text-primary-700">{m.name[0]}</div>
+                <div className="w-28 h-28 rounded-full mx-auto mb-4 bg-primary-100 flex items-center justify-center text-3xl font-bold text-primary-700">{(m.name || '?')[0]}</div>
               )}
               <h3 className="font-bold">{m.name}</h3>
               <p className="text-sm text-accent-600">{m.position}</p>

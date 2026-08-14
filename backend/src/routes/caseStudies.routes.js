@@ -1,16 +1,25 @@
 import { Router } from 'express';
-import { successResponse } from '../helpers/responseHelper.js';
+import {
+  getPublicCaseStudies,
+  getCaseStudyBySlug,
+} from '../controllers/caseStudyController.js';
+import { validate } from '../middlewares/validationMiddleware.js';
+import {
+  listCaseStudiesValidator,
+  slugParamValidator,
+} from '../validators/caseStudyValidator.js';
 
 const router = Router();
 
-router.get('/', (_req, res) => {
-  return successResponse(res, {
-    message: 'Case Studies API ready',
-    data: {
-      module: 'case-studies',
-      status: 'pending_implementation',
-    },
-  });
-});
+/**
+ * GET /api/case-studies
+ * Public — PUBLISHED case studies only
+ */
+router.get('/', listCaseStudiesValidator, validate, getPublicCaseStudies);
+
+/**
+ * GET /api/case-studies/:slug
+ */
+router.get('/:slug', slugParamValidator, validate, getCaseStudyBySlug);
 
 export default router;

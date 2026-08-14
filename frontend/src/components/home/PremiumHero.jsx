@@ -13,6 +13,9 @@ import {
   heroCompanyDescription,
 } from '../../data/homeData';
 import heroImage from '../../assets/hero.png';
+import { useQuery } from '@tanstack/react-query';
+import { homeApi } from '../../api/services';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const highlightIcons = { FaAward, FaRocket, FaUsers, FaFaceSmile, FaGlobe, FaHeadset };
 const statIcons = { FaAward, FaUsers, FaRocket, FaFaceSmile, FaStar };
@@ -25,6 +28,17 @@ const badgePositions = {
 };
 
 export default function PremiumHero() {
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+
+  const homeBannerSrc = resolveMediaUrl(
+    settingsRes?.data?.homeBanner ||
+    settingsRes?.data?.home_banner ||
+    ''
+  ) || heroImage;
+
   return (
     <section className="relative min-h-[90vh] overflow-hidden bg-gradient-to-br from-section via-white to-canvas">
       <div className="pointer-events-none absolute -left-24 top-16 h-80 w-80 animate-blob rounded-full bg-primary-200/40 blur-3xl" />
@@ -112,7 +126,7 @@ export default function PremiumHero() {
             <div className="relative">
               <div className="relative h-[320px] w-full overflow-hidden rounded-[28px] border border-white/80 shadow-[0_28px_70px_rgba(15,61,222,0.2)] sm:h-[480px] lg:h-[620px]">
                 <img
-                  src={heroImage}
+                  src={homeBannerSrc || heroImage}
                   alt="AppZ Makers professionals discussing a project"
                   className="h-full w-full object-cover object-center"
                   style={{ aspectRatio: '16 / 10' }}

@@ -12,6 +12,7 @@ import {
   DOCUMENT_MIME_TYPES,
   RESUME_MIME_TYPES,
   SRS_MIME_TYPES,
+  ENQUIRY_ATTACHMENT_MIME_TYPES,
   validateFileType,
   generateUniqueFilename,
   sanitizeFilename,
@@ -102,6 +103,15 @@ export const resumeUpload = multer({
 });
 
 /**
+ * Contact enquiry attachment uploader — PDF/DOC/DOCX/images, 10MB.
+ */
+export const enquiryUpload = multer({
+  storage: createDiskStorage(UPLOAD_FOLDERS.ENQUIRIES),
+  limits: { fileSize: UPLOAD_LIMITS.ENQUIRY, files: 1 },
+  fileFilter: createFileFilter(ENQUIRY_ATTACHMENT_MIME_TYPES, 'enquiries'),
+});
+
+/**
  * SRS / quotation document uploader — disk storage, 20MB limit.
  */
 export const srsUpload = multer({
@@ -112,13 +122,14 @@ export const srsUpload = multer({
 
 /**
  * Generic single-file middleware factory.
- * @param {'image'|'document'|'resume'|'srs'} type
+ * @param {'image'|'document'|'resume'|'enquiry'|'srs'} type
  */
 export const getUploader = (type) => {
   const map = {
     image: imageUpload,
     document: documentUpload,
     resume: resumeUpload,
+    enquiry: enquiryUpload,
     srs: srsUpload,
   };
 
@@ -134,6 +145,7 @@ export default {
   imageUpload,
   documentUpload,
   resumeUpload,
+  enquiryUpload,
   srsUpload,
   getUploader,
   memoryStorage,

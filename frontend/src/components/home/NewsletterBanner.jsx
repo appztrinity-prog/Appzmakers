@@ -14,11 +14,16 @@ export default function NewsletterBanner() {
     if (!email) return;
     setLoading(true);
     try {
-      await publicApi.submitNewsletter({ email });
-      toast.success('Subscribed successfully!');
+      await publicApi.submitNewsletter({ email, source: 'homepage' });
+      toast.success('Thank you for subscribing to our newsletter!');
       setEmail('');
-    } catch {
-      toast.error('You may already be subscribed.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || '';
+      if (err?.response?.status === 409 || /already subscribed/i.test(msg)) {
+        toast.error('You are already subscribed to our newsletter.');
+      } else {
+        toast.error(msg || 'Unable to subscribe right now. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

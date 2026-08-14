@@ -25,10 +25,17 @@ export const createMailTransporter = () => {
   return transporter;
 };
 
-export const getMailConfig = () => ({
-  from: env.smtp.from,
-  host: env.smtp.host,
-  port: env.smtp.port,
-});
+export const getMailConfig = () => {
+  const from =
+    env.smtp.fromName && env.smtp.fromEmail
+      ? `"${env.smtp.fromName}" <${env.smtp.fromEmail}>`
+      : env.smtp.from;
+
+  return {
+    from,
+    host: env.smtp.host,
+    port: env.smtp.port,
+  };
+};
 
 export default { createMailTransporter, getMailConfig };

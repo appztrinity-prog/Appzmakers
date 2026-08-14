@@ -35,12 +35,6 @@ const optionalPhone = (field) =>
     .matches(/^[+\d][\d\s\-()]*$/)
     .withMessage(`${field} must be a valid phone number`);
 
-const optionalHexColor = (field) =>
-  body(field)
-    .optional({ values: 'falsy' })
-    .matches(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/)
-    .withMessage(`${field} must be a valid hex color (e.g. #0F766E)`);
-
 /**
  * PUT /api/admin/settings validation
  */
@@ -123,9 +117,6 @@ export const updateSettingsValidator = [
   optionalUrl('website'),
   optionalUrl('privacyPolicyUrl'),
   optionalUrl('termsUrl'),
-
-  optionalHexColor('primaryColor'),
-  optionalHexColor('secondaryColor'),
 
   body('copyrightText')
     .optional({ values: 'falsy' })

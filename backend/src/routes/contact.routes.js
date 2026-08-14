@@ -1,19 +1,38 @@
 import { Router } from 'express';
-import { successResponse } from '../helpers/responseHelper.js';
+import {
+  submitEnquiry,
+  getEnquiryStatus,
+} from '../controllers/contactEnquiryController.js';
+import { validate } from '../middlewares/validationMiddleware.js';
+import { uploadSingle } from '../middlewares/uploadMiddleware.js';
 import { formRateLimiter } from '../middlewares/rateLimiter.js';
+import {
+  submitEnquiryValidator,
+  enquiryNumberParamValidator,
+} from '../validators/contactEnquiryValidator.js';
 
 const router = Router();
 
-router.use(formRateLimiter);
+/**
+ * POST /api/contact — submit enquiry (optional attachment field "file")
+ */
+router.post(
+  '/',
+  formRateLimiter,
+  uploadSingle('enquiry'),
+  submitEnquiryValidator,
+  validate,
+  submitEnquiry
+);
 
-router.get('/', (_req, res) => {
-  return successResponse(res, {
-    message: 'Contact API ready',
-    data: {
-      module: 'contact',
-      status: 'pending_implementation',
-    },
-  });
-});
+/**
+ * GET /api/contact/status/:enquiryNumber
+ */
+router.get(
+  '/status/:enquiryNumber',
+  enquiryNumberParamValidator,
+  validate,
+  getEnquiryStatus
+);
 
 export default router;

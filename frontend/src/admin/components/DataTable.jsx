@@ -6,10 +6,37 @@ import { FaPlus, FaEdit, FaTrash, FaTable, FaThLarge, FaSearch, FaToggleOn, FaTo
 import Modal from './Modal';
 import ConfirmDialog from './ConfirmDialog';
 import ImageUploadField from './ImageUploadField';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
-const IMAGE_FIELDS = ['image', 'thumbnail', 'photo', 'logo', 'banner', 'background_image', 'hero_image'];
+const IMAGE_FIELDS = [
+  'image',
+  'thumbnail',
+  'photo',
+  'logo',
+  'banner',
+  'background_image',
+  'hero_image',
+  'client_logo',
+  'cover_image',
+  'banner_image',
+  'og_image',
+  'featured_image',
+  'profile_image',
+  'profileImage',
+];
 
-export function DataTable({ endpoint, columns, title, formFields = [], searchable = true, filters = [], statusField = 'status' }) {
+export function DataTable({
+  endpoint,
+  columns,
+  title,
+  formFields = [],
+  searchable = true,
+  filters = [],
+  statusField = 'status',
+  allowStatusToggle,
+  modalSize = 'md',
+  extraActions,
+}) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [filterValues, setFilterValues] = useState({});
@@ -21,6 +48,7 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
   const queryClient = useQueryClient();
   const api = adminApi.crud(endpoint);
   const canEdit = formFields.length > 0;
+  const canToggleStatus = allowStatusToggle ?? (canEdit || api.supportsStatusPatch);
 
   const { data, isLoading } = useQuery({
     queryKey: [endpoint, page, search, filterValues],
@@ -32,12 +60,26 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
   const createMutation = useMutation({
     mutationFn: (d) => api.create(d),
     onSuccess: () => { invalidate(); toast.success('Created successfully'); closeForm(); },
-    onError: () => toast.error('Failed to create'),
+    onError: (err) => {
+      const message =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.[0]?.msg ||
+        err?.response?.data?.errors?.[0]?.message ||
+        'Failed to create';
+      toast.error(message);
+    },
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, data: d }) => api.update(id, d),
     onSuccess: () => { invalidate(); toast.success('Updated successfully'); closeForm(); },
-    onError: () => toast.error('Failed to update'),
+    onError: (err) => {
+      const message =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.[0]?.msg ||
+        err?.response?.data?.errors?.[0]?.message ||
+        'Failed to update';
+      toast.error(message);
+    },
   });
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(id),
@@ -71,7 +113,12 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
 
   const toggleStatus = (row) => {
     const current = row[statusField];
-    const next = current === 'active' || current === 'published' ? 'inactive' : 'active';
+    const next = api.getNextStatus ? api.getNextStatus(current) : (current === 'active' || current === 'published' ? 'inactive' : 'active');
+    if (api.supportsStatusPatch && api.patchStatus) {
+      api.patchStatus(row.id, next).then(() => { invalidate(); toast.success('Status updated'); })
+        .catch(() => toast.error('Failed to update status'));
+      return;
+    }
     updateMutation.mutate({ id: row.id, data: { [statusField]: next } });
   };
 
@@ -80,31 +127,31 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
 
   return (
     <div>
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{title}</h1>
-        <div className="flex items-center gap-2">
-          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-            <button onClick={() => setView('table')} className={`p-2 rounded ${view === 'table' ? 'bg-white dark:bg-gray-800 shadow text-primary-700' : 'text-gray-400'}`}><FaTable /></button>
-            <button onClick={() => setView('card')} className={`p-2 rounded ${view === 'card' ? 'bg-white dark:bg-gray-800 shadow text-primary-700' : 'text-gray-400'}`}><FaThLarge /></button>
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-between sm:items-start gap-3 mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{title}</h1>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1 shrink-0">
+            <button type="button" onClick={() => setView('table')} className={`p-2 rounded ${view === 'table' ? 'bg-white dark:bg-gray-800 shadow text-primary-700' : 'text-gray-400'}`} aria-label="Table view"><FaTable /></button>
+            <button type="button" onClick={() => setView('card')} className={`p-2 rounded ${view === 'card' ? 'bg-white dark:bg-gray-800 shadow text-primary-700' : 'text-gray-400'}`} aria-label="Card view"><FaThLarge /></button>
           </div>
           {canEdit && (
-            <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center gap-2">
+            <button type="button" onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 flex-1 sm:flex-initial">
               <FaPlus /> Add New
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 mb-4">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-4">
         {searchable && (
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+          <div className="relative flex-1 min-w-0 sm:min-w-[200px] sm:max-w-xs">
             <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
             <input type="text" placeholder="Search..." className="input-field !pl-9" value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           </div>
         )}
         {filters.map((f) => (
-          <select key={f.name} className="input-field max-w-[180px]" value={filterValues[f.name] || ''}
+          <select key={f.name} className="input-field w-full sm:w-auto sm:max-w-[180px]" value={filterValues[f.name] || ''}
             onChange={(e) => { setFilterValues({ ...filterValues, [f.name]: e.target.value }); setPage(1); }}>
             <option value="">{f.label}</option>
             {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -119,45 +166,75 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
       ) : rows.length === 0 ? (
         <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">No records found</div>
       ) : view === 'table' ? (
-        <div className="card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 dark:bg-gray-900/50">
-                <tr>
-                  {columns.map((col) => <th key={col.key} className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">{col.label}</th>)}
-                  <th className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                    {columns.map((col) => (
-                      <td key={col.key} className="px-4 py-3 text-gray-700 dark:text-gray-200">
-                        {col.render ? col.render(row) : renderCell(col, row)}
-                      </td>
-                    ))}
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      {row[statusField] !== undefined && (
-                        <button onClick={() => toggleStatus(row)} title="Toggle status" className="p-2 text-gray-400 hover:text-primary-600">
-                          {row[statusField] === 'active' || row[statusField] === 'published' ? <FaToggleOn className="text-accent-500 text-lg" /> : <FaToggleOff className="text-lg" />}
-                        </button>
-                      )}
-                      {canEdit && <button onClick={() => openEdit(row)} className="p-2 text-primary-600 hover:bg-primary-50 rounded"><FaEdit /></button>}
-                      <button onClick={() => setDeleteId(row.id)} className="p-2 text-red-500 hover:bg-red-50 rounded"><FaTrash /></button>
-                    </td>
+        <>
+          <div className="hidden md:block card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-900/50">
+                  <tr>
+                    {columns.map((col) => <th key={col.key} className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">{col.label}</th>)}
+                    <th className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                      {columns.map((col) => (
+                        <td key={col.key} className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                          {col.render ? col.render(row) : renderCell(col, row)}
+                        </td>
+                      ))}
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        {typeof extraActions === 'function' ? extraActions(row) : null}
+                        {canToggleStatus && row[statusField] !== undefined && (
+                          <button type="button" onClick={() => toggleStatus(row)} title="Toggle status" className="p-2 text-gray-400 hover:text-primary-600">
+                            {row[statusField] === 'active' || row[statusField] === 'published' ? <FaToggleOn className="text-accent-500 text-lg" /> : <FaToggleOff className="text-lg" />}
+                          </button>
+                        )}
+                        {canEdit && <button type="button" onClick={() => openEdit(row)} className="p-2 text-primary-600 hover:bg-primary-50 rounded"><FaEdit /></button>}
+                        <button type="button" onClick={() => setDeleteId(row.id)} className="p-2 text-red-500 hover:bg-red-50 rounded"><FaTrash /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+
+          <div className="md:hidden space-y-3">
+            {rows.map((row) => {
+              const imageKey = IMAGE_FIELDS.find((k) => row[k]);
+              return (
+                <div key={row.id} className="card p-4 dark:bg-gray-800 dark:border-gray-700">
+                  {imageKey && <img src={resolveMediaUrl(row[imageKey])} alt="" className="w-full h-32 object-cover rounded-lg mb-3" />}
+                  {columns.map((col) => (
+                    <div key={col.key} className="flex justify-between gap-3 py-1 text-sm border-b border-gray-50 dark:border-gray-700 last:border-0">
+                      <span className="text-gray-400 shrink-0">{col.label}</span>
+                      <span className="text-gray-700 dark:text-gray-200 text-right truncate">{col.render ? col.render(row) : renderCell(col, row)}</span>
+                    </div>
+                  ))}
+                  <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+                    {typeof extraActions === 'function' ? extraActions(row) : null}
+                    {canToggleStatus && row[statusField] !== undefined && (
+                      <button type="button" onClick={() => toggleStatus(row)} className="p-2 text-gray-400 hover:text-primary-600">
+                        {row[statusField] === 'active' || row[statusField] === 'published' ? <FaToggleOn className="text-accent-500 text-lg" /> : <FaToggleOff className="text-lg" />}
+                      </button>
+                    )}
+                    {canEdit && <button type="button" onClick={() => openEdit(row)} className="p-2 text-primary-600 hover:bg-primary-50 rounded ml-auto"><FaEdit /></button>}
+                    <button type="button" onClick={() => setDeleteId(row.id)} className="p-2 text-red-500 hover:bg-red-50 rounded"><FaTrash /></button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {rows.map((row) => {
             const imageKey = IMAGE_FIELDS.find((k) => row[k]);
             return (
               <div key={row.id} className="card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
-                {imageKey && <img src={row[imageKey]} alt="" className="w-full h-36 object-cover" />}
+                {imageKey && <img src={resolveMediaUrl(row[imageKey])} alt="" className="w-full h-36 object-cover" />}
                 <div className="p-4">
                   {columns.slice(0, 3).map((col) => (
                     <div key={col.key} className="flex justify-between gap-2 py-0.5 text-sm">
@@ -166,7 +243,8 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
                     </div>
                   ))}
                   <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                    {row[statusField] !== undefined && (
+                    {typeof extraActions === 'function' ? extraActions(row) : null}
+                    {canToggleStatus && row[statusField] !== undefined && (
                       <button onClick={() => toggleStatus(row)} className="p-2 text-gray-400 hover:text-primary-600">
                         {row[statusField] === 'active' || row[statusField] === 'published' ? <FaToggleOn className="text-accent-500 text-lg" /> : <FaToggleOff className="text-lg" />}
                       </button>
@@ -189,8 +267,8 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
         </div>
       )}
 
-      <Modal open={showForm} onClose={closeForm} title={`${editItem ? 'Edit' : 'Create'} ${title}`}>
-        <form onSubmit={handleSubmit} className="space-y-3">
+      <Modal open={showForm} onClose={closeForm} title={`${editItem ? 'Edit' : 'Create'} ${title}`} size={modalSize}>
+        <form onSubmit={handleSubmit} className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
           {formFields.map((field) => (
             <div key={field.name}>
               {IMAGE_FIELDS.includes(field.name) ? (
@@ -216,11 +294,11 @@ export function DataTable({ endpoint, columns, title, formFields = [], searchabl
               )}
             </div>
           ))}
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+            <button type="button" onClick={closeForm} className="btn-outline flex-1">Cancel</button>
             <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="btn-primary flex-1">
               {editItem ? 'Update' : 'Create'}
             </button>
-            <button type="button" onClick={closeForm} className="btn-outline flex-1">Cancel</button>
           </div>
         </form>
       </Modal>
@@ -236,7 +314,7 @@ function renderCell(col, row) {
     const active = val === 'active' || val === 'published';
     return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{val}</span>;
   }
-  if (col.type === 'image') return val ? <img src={val} alt="" className="w-10 h-10 rounded object-cover" /> : '—';
+  if (col.type === 'image') return val ? <img src={resolveMediaUrl(val)} alt="" className="w-10 h-10 rounded object-cover" /> : '—';
   if (col.type === 'date') return val ? new Date(val).toLocaleDateString() : '—';
   return String(val ?? '').slice(0, 60);
 }

@@ -24,7 +24,27 @@ export const DOCUMENT_MIME_TYPES = {
 };
 
 export const RESUME_MIME_TYPES = { ...DOCUMENT_MIME_TYPES };
-export const SRS_MIME_TYPES = { ...DOCUMENT_MIME_TYPES };
+
+/** Quotation / SRS attachments — documents, archives, images */
+export const SRS_MIME_TYPES = {
+  ...DOCUMENT_MIME_TYPES,
+  'application/zip': ['.zip'],
+  'application/x-zip-compressed': ['.zip'],
+  'application/x-rar-compressed': ['.rar'],
+  'application/vnd.rar': ['.rar'],
+  'application/octet-stream': ['.zip', '.rar'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/webp': ['.webp'],
+};
+
+/** Contact enquiry attachments — documents + common images */
+export const ENQUIRY_ATTACHMENT_MIME_TYPES = {
+  ...DOCUMENT_MIME_TYPES,
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/webp': ['.webp'],
+};
 
 const EXECUTABLE_EXTENSIONS = new Set([
   '.exe',
@@ -199,6 +219,15 @@ export const validateResume = (file) => {
 };
 
 /**
+ * Contact enquiry attachment validation.
+ */
+export const validateEnquiryAttachment = (file) => {
+  const type = validateFileType(file, ENQUIRY_ATTACHMENT_MIME_TYPES);
+  if (!type.valid) return type;
+  return validateFileSize(file, UPLOAD_LIMITS.ENQUIRY);
+};
+
+/**
  * Combined SRS validation.
  */
 export const validateSrs = (file) => {
@@ -216,7 +245,9 @@ export default {
   validateImage,
   validateDocument,
   validateResume,
+  validateEnquiryAttachment,
   validateSrs,
   IMAGE_MIME_TYPES,
   DOCUMENT_MIME_TYPES,
+  ENQUIRY_ATTACHMENT_MIME_TYPES,
 };

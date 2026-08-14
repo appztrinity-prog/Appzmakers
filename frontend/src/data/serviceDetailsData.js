@@ -1,3 +1,4 @@
+import { DEFAULT_HERO, DEFAULT_LOGO } from '../utils/defaultImages';
 /**
  * Service Details / Portfolio page mock data.
  * Shape mirrors future Admin CMS + API payloads — swap getServiceDetailsBySlug with an API call.
@@ -45,7 +46,7 @@ const defaultTestimonials = [
     name: 'Sarah Mitchell',
     role: 'CTO',
     company: 'Finora Capital',
-    photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop',
+    photo: 'DEFAULT_LOGO',
     rating: 5,
     review: 'AppZ Makers delivered a rock-solid platform on time. The quality of engineering and communication exceeded expectations.',
   },
@@ -53,7 +54,7 @@ const defaultTestimonials = [
     name: 'Daniel Okoro',
     role: 'Head of Digital',
     company: 'MediCore Health',
-    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop',
+    photo: 'DEFAULT_LOGO',
     rating: 5,
     review: 'They transformed our digital roadmap into a production-ready product with measurable business impact.',
   },
@@ -61,7 +62,7 @@ const defaultTestimonials = [
     name: 'Elena Vargas',
     role: 'VP Product',
     company: 'RetailNest',
-    photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop',
+    photo: 'DEFAULT_LOGO',
     rating: 5,
     review: 'A true enterprise partner — strategic thinking, clean delivery, and outstanding post-launch support.',
   },
@@ -106,7 +107,7 @@ function createService(config) {
     hero: {
       floats: sharedHeroFloats,
       image:
-        'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=900&fit=crop',
+        'DEFAULT_HERO',
       primaryCta: { label: 'Book Consultation', path: '/contact' },
       secondaryCta: { label: 'Request Quote', path: '/quotation' },
       ...config.hero,
@@ -123,10 +124,10 @@ export const serviceDetailsBySlug = {
       heading: 'Build Enterprise Web Applications That Scale With Your Business',
       description:
         'AppZ Makers designs and engineers secure, high-performance web platforms that accelerate growth, streamline operations, and deliver measurable business outcomes.',
-      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1551434678-e076c223a6922?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission:
         'To deliver enterprise-grade web systems that combine reliability, security, and exceptional user experience.',
@@ -159,7 +160,7 @@ export const serviceDetailsBySlug = {
         slug: 'fintech-dashboard',
         name: 'FinTech Analytics Platform',
         industry: 'Finance',
-        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['React', 'Node.js', 'AWS'],
         challenge: 'Fragmented reporting slowed executive decisions.',
         solution: 'Built a real-time analytics dashboard with role-based access.',
@@ -169,7 +170,7 @@ export const serviceDetailsBySlug = {
         slug: 'ecommerce-platform',
         name: 'Multi-Vendor Commerce Hub',
         industry: 'Retail',
-        image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Next.js', 'Stripe', 'PostgreSQL'],
         challenge: 'Legacy storefront could not scale peak demand.',
         solution: 'Delivered a modern commerce platform with payment automation.',
@@ -179,7 +180,7 @@ export const serviceDetailsBySlug = {
         slug: 'saas-crm',
         name: 'Enterprise SaaS CRM',
         industry: 'Technology',
-        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['React', 'Django', 'Azure'],
         challenge: 'Sales teams needed unified customer lifecycle tools.',
         solution: 'Developed a multi-tenant CRM with workflow automation.',
@@ -195,10 +196,10 @@ export const serviceDetailsBySlug = {
       heading: 'Build Mobile Experiences Customers Love and Teams Trust',
       description:
         'We create native and cross-platform mobile applications that deliver speed, security, and engagement across iOS and Android.',
-      image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To ship mobile products that feel premium, perform under scale, and support long-term business growth.',
       businessValue:
@@ -230,7 +231,7 @@ export const serviceDetailsBySlug = {
         slug: 'healthtrack-app',
         name: 'HealthTrack Mobile Platform',
         industry: 'Healthcare',
-        image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Flutter', 'Firebase'],
         challenge: 'Patients needed reliable remote health tracking.',
         solution: 'Built a cross-platform app with secure care workflows.',
@@ -240,7 +241,7 @@ export const serviceDetailsBySlug = {
         slug: 'food-delivery-app',
         name: 'On-Demand Delivery App',
         industry: 'Logistics',
-        image: 'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['React Native', 'Node.js'],
         challenge: 'Real-time dispatch complexity slowed operations.',
         solution: 'Delivered live tracking with automated order routing.',
@@ -256,10 +257,10 @@ export const serviceDetailsBySlug = {
       heading: 'Design Digital Experiences That Convert and Delight',
       description:
         'We craft research-backed interfaces and scalable design systems that improve usability, brand consistency, and business results.',
-      image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To turn complex product requirements into elegant experiences users trust.',
       businessValue:
@@ -290,7 +291,7 @@ export const serviceDetailsBySlug = {
         slug: 'saas-redesign',
         name: 'Enterprise SaaS Redesign',
         industry: 'Technology',
-        image: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Figma', 'Design System'],
         challenge: 'Complex UI caused high churn in onboarding.',
         solution: 'Rebuilt information architecture and onboarding UX.',
@@ -306,10 +307,10 @@ export const serviceDetailsBySlug = {
       heading: 'Unlock Intelligent Automation Across Your Business',
       description:
         'We design and integrate AI systems that automate operations, surface predictive insights, and enhance customer experiences.',
-      image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To deliver practical AI that creates measurable ROI — not experimental dead ends.',
       businessValue:
@@ -341,7 +342,7 @@ export const serviceDetailsBySlug = {
         slug: 'support-automation',
         name: 'AI Customer Support Suite',
         industry: 'Retail',
-        image: 'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Python', 'OpenAI', 'Azure'],
         challenge: 'Support volume outpaced human agent capacity.',
         solution: 'Deployed an assisted AI agent with knowledge retrieval.',
@@ -357,10 +358,10 @@ export const serviceDetailsBySlug = {
       heading: 'Modern Cloud Architecture Built for Scale and Resilience',
       description:
         'We architect, migrate, and optimize cloud environments that improve uptime, security, and cost efficiency.',
-      image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a2?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To help organizations operate confidently on modern cloud platforms.',
       businessValue:
@@ -392,7 +393,7 @@ export const serviceDetailsBySlug = {
         slug: 'cloud-migration',
         name: 'Enterprise Cloud Migration',
         industry: 'Manufacturing',
-        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['AWS', 'Terraform', 'Kubernetes'],
         challenge: 'Aging data centers limited scalability and reliability.',
         solution: 'Executed phased cloud migration with zero major downtime.',
@@ -408,10 +409,10 @@ export const serviceDetailsBySlug = {
       heading: 'Performance Marketing That Turns Attention Into Revenue',
       description:
         'We plan and execute growth programs that attract qualified demand, nurture prospects, and improve conversion.',
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1557838923-2985c318be48?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To build sustainable acquisition engines powered by data and brand clarity.',
       businessValue:
@@ -442,7 +443,7 @@ export const serviceDetailsBySlug = {
         slug: 'b2b-pipeline',
         name: 'B2B Pipeline Acceleration',
         industry: 'Technology',
-        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Google Ads', 'HubSpot', 'SEO'],
         challenge: 'Inbound lead quality was inconsistent and expensive.',
         solution: 'Rebuilt funnel strategy with content and paid synergy.',
@@ -458,10 +459,10 @@ export const serviceDetailsBySlug = {
       heading: 'Turn Complex Data Into Clear Business Decisions',
       description:
         'We build analytics platforms, warehouses, and executive dashboards that make performance visible and actionable.',
-      image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To give leadership trustworthy insight at the moment decisions are made.',
       businessValue:
@@ -493,7 +494,7 @@ export const serviceDetailsBySlug = {
         slug: 'executive-bi',
         name: 'Executive BI Transformation',
         industry: 'Finance',
-        image: 'https://images.unsplash.com/photo-1543286386-713bdd548da4?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Power BI', 'Azure', 'SQL'],
         challenge: 'Leadership relied on delayed spreadsheet reporting.',
         solution: 'Implemented automated warehouse and self-serve dashboards.',
@@ -509,10 +510,10 @@ export const serviceDetailsBySlug = {
       heading: 'Keep Critical Systems Stable, Secure, and Future-Ready',
       description:
         'Our maintenance programs protect uptime, reduce technical debt, and keep platforms evolving with your business.',
-      image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&h=900&fit=crop',
+      image: 'DEFAULT_HERO',
     },
     overview: {
-      image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1000&h=800&fit=crop',
+      image: 'DEFAULT_HERO',
       title: 'Service Overview',
       mission: 'To provide dependable engineering support that keeps production systems healthy.',
       businessValue:
@@ -544,7 +545,7 @@ export const serviceDetailsBySlug = {
         slug: 'reliability-program',
         name: 'Platform Reliability Program',
         industry: 'Insurance',
-        image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&h=520&fit=crop',
+        image: 'DEFAULT_HERO',
         stack: ['Datadog', 'AWS', 'Kubernetes'],
         challenge: 'Frequent incidents disrupted customer-facing services.',
         solution: 'Introduced SRE practices, monitoring, and release controls.',

@@ -1,7 +1,11 @@
 import { DataTypes } from 'sequelize';
 import BaseModel from './BaseModel.js';
-import { PUBLISH_STATUS } from '../../constants/index.js';
+import { CASE_STUDY_STATUS } from '../../constants/index.js';
 
+/**
+ * CaseStudy Model — completed client projects showcased by AppZ Makers.
+ * Soft-deleted via paranoid mode.
+ */
 class CaseStudy extends BaseModel {
   static initModel(sequelize) {
     CaseStudy.init(
@@ -11,28 +15,72 @@ class CaseStudy extends BaseModel {
           autoIncrement: true,
           primaryKey: true,
         },
+        title: {
+          type: DataTypes.STRING(255),
+          allowNull: false,
+          validate: {
+            notEmpty: { msg: 'Title is required' },
+          },
+        },
+        slug: {
+          type: DataTypes.STRING(191),
+          allowNull: false,
+          unique: {
+            name: 'case_studies_slug_unique',
+            msg: 'Slug must be unique',
+          },
+        },
+        clientName: {
+          type: DataTypes.STRING(150),
+          allowNull: false,
+          field: 'client_name',
+          validate: {
+            notEmpty: { msg: 'Client name is required' },
+          },
+        },
+        clientLogo: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'client_logo',
+        },
+        industry: {
+          type: DataTypes.STRING(100),
+          allowNull: false,
+          validate: {
+            notEmpty: { msg: 'Industry is required' },
+          },
+        },
+        country: {
+          type: DataTypes.STRING(100),
+          allowNull: true,
+        },
+        projectDuration: {
+          type: DataTypes.STRING(100),
+          allowNull: true,
+          field: 'project_duration',
+        },
+        projectType: {
+          type: DataTypes.STRING(100),
+          allowNull: true,
+          field: 'project_type',
+        },
         serviceId: {
           type: DataTypes.INTEGER.UNSIGNED,
           allowNull: true,
           field: 'service_id',
         },
-        title: {
-          type: DataTypes.STRING(255),
-          allowNull: false,
-        },
-        slug: {
-          type: DataTypes.STRING(191),
-          allowNull: false,
-          unique: true,
-        },
-        clientName: {
-          type: DataTypes.STRING(150),
+        productId: {
+          type: DataTypes.INTEGER.UNSIGNED,
           allowNull: true,
-          field: 'client_name',
+          field: 'product_id',
         },
-        industry: {
-          type: DataTypes.STRING(100),
-          allowNull: true,
+        shortDescription: {
+          type: DataTypes.STRING(500),
+          allowNull: false,
+          field: 'short_description',
+          validate: {
+            notEmpty: { msg: 'Short description is required' },
+          },
         },
         challenge: {
           type: DataTypes.TEXT,
@@ -42,27 +90,60 @@ class CaseStudy extends BaseModel {
           type: DataTypes.TEXT('long'),
           allowNull: true,
         },
-        results: {
+        implementation: {
+          type: DataTypes.TEXT('long'),
+          allowNull: true,
+        },
+        result: {
           type: DataTypes.TEXT,
           allowNull: true,
         },
-        featuredImage: {
-          type: DataTypes.STRING(500),
-          allowNull: true,
-          field: 'featured_image',
-        },
-        gallery: {
+        galleryImages: {
           type: DataTypes.JSON,
           allowNull: true,
+          defaultValue: [],
+          field: 'gallery_images',
+        },
+        coverImage: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'cover_image',
+        },
+        bannerImage: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'banner_image',
         },
         technologies: {
           type: DataTypes.JSON,
           allowNull: true,
+          defaultValue: [],
         },
-        projectUrl: {
+        projectFeatures: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'project_features',
+        },
+        projectStatistics: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: {},
+          field: 'project_statistics',
+        },
+        testimonial: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+        clientWebsite: {
           type: DataTypes.STRING(500),
           allowNull: true,
-          field: 'project_url',
+          field: 'client_website',
+        },
+        status: {
+          type: DataTypes.ENUM(...Object.values(CASE_STUDY_STATUS)),
+          allowNull: false,
+          defaultValue: CASE_STUDY_STATUS.DRAFT,
         },
         isFeatured: {
           type: DataTypes.BOOLEAN,
@@ -70,31 +151,41 @@ class CaseStudy extends BaseModel {
           defaultValue: false,
           field: 'is_featured',
         },
-        sortOrder: {
+        displayOrder: {
           type: DataTypes.INTEGER.UNSIGNED,
           allowNull: false,
           defaultValue: 0,
-          field: 'sort_order',
+          field: 'display_order',
         },
-        status: {
-          type: DataTypes.ENUM(...Object.values(PUBLISH_STATUS)),
-          allowNull: false,
-          defaultValue: PUBLISH_STATUS.DRAFT,
-        },
-        metaTitle: {
+        seoTitle: {
           type: DataTypes.STRING(255),
           allowNull: true,
-          field: 'meta_title',
+          field: 'seo_title',
         },
-        metaDescription: {
+        seoDescription: {
           type: DataTypes.STRING(500),
           allowNull: true,
-          field: 'meta_description',
+          field: 'seo_description',
         },
-        metaKeywords: {
+        seoKeywords: {
           type: DataTypes.STRING(500),
           allowNull: true,
-          field: 'meta_keywords',
+          field: 'seo_keywords',
+        },
+        canonicalUrl: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'canonical_url',
+        },
+        createdBy: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: true,
+          field: 'created_by',
+        },
+        updatedBy: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: true,
+          field: 'updated_by',
         },
       },
       {
@@ -104,22 +195,51 @@ class CaseStudy extends BaseModel {
         ...BaseModel.baseOptions({ paranoid: true }),
         indexes: [
           { fields: ['service_id'] },
+          { fields: ['product_id'] },
           { fields: ['status'] },
           { fields: ['is_featured'] },
+          { fields: ['industry'] },
+          { fields: ['display_order'] },
+          { fields: ['slug'], unique: true, name: 'case_studies_slug_unique' },
         ],
       }
     );
+
     return CaseStudy;
   }
 
   static associate(models) {
     CaseStudy.belongsTo(models.Service, {
-      foreignKey: 'service_id',
+      foreignKey: 'serviceId',
       as: 'service',
     });
+    CaseStudy.belongsTo(models.Product, {
+      foreignKey: 'productId',
+      as: 'product',
+    });
+    CaseStudy.belongsTo(models.Admin, {
+      foreignKey: 'createdBy',
+      as: 'creator',
+    });
+    CaseStudy.belongsTo(models.Admin, {
+      foreignKey: 'updatedBy',
+      as: 'updater',
+    });
     CaseStudy.hasMany(models.Testimonial, {
-      foreignKey: 'case_study_id',
+      foreignKey: 'caseStudyId',
       as: 'testimonials',
+    });
+    CaseStudy.belongsToMany(models.TeamMember, {
+      through: models.TeamMemberCaseStudy,
+      foreignKey: 'caseStudyId',
+      otherKey: 'teamMemberId',
+      as: 'teamMembers',
+    });
+    CaseStudy.belongsToMany(models.Team, {
+      through: models.TeamCaseStudy,
+      foreignKey: 'caseStudyId',
+      otherKey: 'teamId',
+      as: 'teams',
     });
   }
 }

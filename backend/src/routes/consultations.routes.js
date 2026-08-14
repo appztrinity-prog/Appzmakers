@@ -1,19 +1,38 @@
 import { Router } from 'express';
-import { successResponse } from '../helpers/responseHelper.js';
+import {
+  submitConsultation,
+  getConsultationStatus,
+} from '../controllers/consultationController.js';
+import { validate } from '../middlewares/validationMiddleware.js';
 import { formRateLimiter } from '../middlewares/rateLimiter.js';
+import {
+  submitConsultationValidator,
+  bookingNumberParamValidator,
+} from '../validators/consultationValidator.js';
 
 const router = Router();
 
-router.use(formRateLimiter);
+/**
+ * POST /api/consultations
+ * Public consultation booking submission.
+ */
+router.post(
+  '/',
+  formRateLimiter,
+  submitConsultationValidator,
+  validate,
+  submitConsultation
+);
 
-router.get('/', (_req, res) => {
-  return successResponse(res, {
-    message: 'Consultations API ready',
-    data: {
-      module: 'consultations',
-      status: 'pending_implementation',
-    },
-  });
-});
+/**
+ * GET /api/consultations/status/:bookingNumber
+ * Public booking status tracking.
+ */
+router.get(
+  '/status/:bookingNumber',
+  bookingNumberParamValidator,
+  validate,
+  getConsultationStatus
+);
 
 export default router;

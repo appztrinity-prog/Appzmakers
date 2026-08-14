@@ -4,7 +4,7 @@ import { FaArrowRight, FaCircleCheck } from 'react-icons/fa6';
 import { fadeLeft, fadeRight, fadeUp, stagger, viewport } from './motion';
 import { whyChooseFeatures } from '../../data/homeData';
 
-const officeImage = 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1000&q=80';
+import { DEFAULT_HERO } from '../../utils/defaultImages';
 
 export default function WhyChoose() {
   return (
@@ -14,7 +14,7 @@ export default function WhyChoose() {
           <div className="absolute -left-4 -top-4 h-24 w-24 rounded-2xl bg-accent-100" />
           <div className="absolute -bottom-4 -right-4 h-28 w-28 rounded-2xl bg-primary-100" />
           <img
-            src={officeImage}
+            src={DEFAULT_HERO}
             alt="AppZ Makers professional office"
             className="relative w-full rounded-[1.75rem] border border-slate-100 object-cover shadow-2xl shadow-primary-900/10"
           />

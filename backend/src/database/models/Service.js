@@ -61,6 +61,10 @@ class Service extends BaseModel {
           allowNull: true,
           field: 'banner_image',
         },
+        heading: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
         features: {
           type: DataTypes.JSON,
           allowNull: true,
@@ -70,6 +74,30 @@ class Service extends BaseModel {
           type: DataTypes.JSON,
           allowNull: true,
           defaultValue: [],
+        },
+        keyBenefits: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'key_benefits',
+        },
+        idealFor: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'ideal_for',
+        },
+        businessBenefits: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'business_benefits',
+        },
+        relatedServices: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'related_services',
         },
         startingPrice: {
           type: DataTypes.DECIMAL(12, 2),
@@ -151,16 +179,18 @@ class Service extends BaseModel {
       as: 'updater',
     });
     Service.hasMany(models.CaseStudy, {
-      foreignKey: 'service_id',
+      foreignKey: 'serviceId',
       as: 'caseStudies',
     });
     Service.hasMany(models.Testimonial, {
-      foreignKey: 'service_id',
+      foreignKey: 'serviceId',
       as: 'testimonials',
     });
-    Service.hasMany(models.Consultation, {
-      foreignKey: 'service_id',
-      as: 'consultations',
+    Service.belongsToMany(models.Team, {
+      through: models.TeamService,
+      foreignKey: 'serviceId',
+      otherKey: 'teamId',
+      as: 'teams',
     });
   }
 }

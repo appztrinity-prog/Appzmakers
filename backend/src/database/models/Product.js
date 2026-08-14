@@ -1,7 +1,11 @@
 import { DataTypes } from 'sequelize';
 import BaseModel from './BaseModel.js';
-import { PUBLISH_STATUS } from '../../constants/index.js';
+import { PRODUCT_STATUS } from '../../constants/index.js';
 
+/**
+ * Product Model — software products showcased by AppZ Makers.
+ * Soft-deleted via paranoid mode.
+ */
 class Product extends BaseModel {
   static initModel(sequelize) {
     Product.init(
@@ -14,11 +18,17 @@ class Product extends BaseModel {
         title: {
           type: DataTypes.STRING(255),
           allowNull: false,
+          validate: {
+            notEmpty: { msg: 'Title is required' },
+          },
         },
         slug: {
           type: DataTypes.STRING(191),
           allowNull: false,
-          unique: true,
+          unique: {
+            name: 'products_slug_unique',
+            msg: 'Slug must be unique',
+          },
         },
         shortDescription: {
           type: DataTypes.STRING(500),
@@ -27,29 +37,91 @@ class Product extends BaseModel {
         },
         description: {
           type: DataTypes.TEXT('long'),
-          allowNull: true,
+          allowNull: false,
+          validate: {
+            notEmpty: { msg: 'Description is required' },
+          },
         },
-        featuredImage: {
+        category: {
+          type: DataTypes.STRING(100),
+          allowNull: true,
+          defaultValue: 'General',
+        },
+        logo: {
           type: DataTypes.STRING(500),
           allowNull: true,
-          field: 'featured_image',
         },
-        gallery: {
+        thumbnail: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        bannerImage: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'banner_image',
+        },
+        galleryImages: {
           type: DataTypes.JSON,
           allowNull: true,
+          defaultValue: [],
+          field: 'gallery_images',
         },
-        price: {
-          type: DataTypes.DECIMAL(12, 2),
+        clients: {
+          type: DataTypes.JSON,
           allowNull: true,
+          defaultValue: [],
         },
-        currency: {
-          type: DataTypes.STRING(10),
-          allowNull: false,
-          defaultValue: 'INR',
+        relatedServices: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'related_services',
+        },
+        technologies: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
         },
         features: {
           type: DataTypes.JSON,
           allowNull: true,
+          defaultValue: [],
+        },
+        platforms: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+        },
+        liveDemoUrl: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'live_demo_url',
+        },
+        githubUrl: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'github_url',
+        },
+        documentationUrl: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'documentation_url',
+        },
+        videoUrl: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'video_url',
+        },
+        status: {
+          type: DataTypes.ENUM(...Object.values(PRODUCT_STATUS)),
+          allowNull: false,
+          defaultValue: PRODUCT_STATUS.DRAFT,
+        },
+        displayOrder: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: false,
+          defaultValue: 0,
+          field: 'display_order',
         },
         isFeatured: {
           type: DataTypes.BOOLEAN,
@@ -57,31 +129,30 @@ class Product extends BaseModel {
           defaultValue: false,
           field: 'is_featured',
         },
-        sortOrder: {
-          type: DataTypes.INTEGER.UNSIGNED,
-          allowNull: false,
-          defaultValue: 0,
-          field: 'sort_order',
-        },
-        status: {
-          type: DataTypes.ENUM(...Object.values(PUBLISH_STATUS)),
-          allowNull: false,
-          defaultValue: PUBLISH_STATUS.DRAFT,
-        },
-        metaTitle: {
+        seoTitle: {
           type: DataTypes.STRING(255),
           allowNull: true,
-          field: 'meta_title',
+          field: 'seo_title',
         },
-        metaDescription: {
+        seoDescription: {
           type: DataTypes.STRING(500),
           allowNull: true,
-          field: 'meta_description',
+          field: 'seo_description',
         },
-        metaKeywords: {
+        seoKeywords: {
           type: DataTypes.STRING(500),
           allowNull: true,
-          field: 'meta_keywords',
+          field: 'seo_keywords',
+        },
+        createdBy: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: true,
+          field: 'created_by',
+        },
+        updatedBy: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: true,
+          field: 'updated_by',
         },
       },
       {
@@ -92,13 +163,30 @@ class Product extends BaseModel {
         indexes: [
           { fields: ['status'] },
           { fields: ['is_featured'] },
+          { fields: ['category'] },
+          { fields: ['display_order'] },
+          { fields: ['slug'], unique: true, name: 'products_slug_unique' },
         ],
       }
     );
+
     return Product;
   }
 
-  static associate() {}
+  static associate(models) {
+    Product.belongsTo(models.Admin, {
+      foreignKey: 'createdBy',
+      as: 'creator',
+    });
+    Product.belongsTo(models.Admin, {
+      foreignKey: 'updatedBy',
+      as: 'updater',
+    });
+    Product.hasMany(models.CaseStudy, {
+      foreignKey: 'productId',
+      as: 'caseStudies',
+    });
+  }
 }
 
 export default Product;

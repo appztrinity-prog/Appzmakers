@@ -289,7 +289,7 @@ export default function Header() {
 
             <div className="flex items-center gap-4 xl:gap-[24px] shrink-0">
               <Link
-                to="/project-enquiry"
+                to="/contact"
                 onMouseEnter={scheduleCloseMega}
                 className="hidden items-center gap-1.5 rounded-[12px] bg-primary-600 px-[24px] xl:px-[28px] py-[14px] xl:py-[16px] text-[14px] xl:text-[15px] font-semibold text-white whitespace-nowrap shadow-[0_4px_12px_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-[0_6px_16px_rgba(29,78,216,0.22)] lg:inline-flex"
               >
@@ -425,7 +425,7 @@ export default function Header() {
                   );
                 })}
                 <Link
-                  to="/project-enquiry"
+                  to="/contact"
                   onClick={closeMobile}
                   className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-primary-600 px-5 py-3.5 text-[15px] font-semibold text-white"
                 >

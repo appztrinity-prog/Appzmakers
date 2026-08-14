@@ -1,6 +1,9 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
-dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const requiredVars = ['DB_HOST', 'DB_NAME', 'DB_USER', 'JWT_SECRET'];
 
@@ -34,6 +37,9 @@ export const env = {
 
   app: {
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+    apiUrl:
+      process.env.API_URL ||
+      `http://localhost:${parseInt(process.env.PORT, 10) || 5000}`,
   },
 
   smtp: {
@@ -41,13 +47,24 @@ export const env = {
     port: parseInt(process.env.SMTP_PORT, 10) || 587,
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
+    fromName: process.env.SMTP_FROM_NAME || '',
+    fromEmail: process.env.SMTP_FROM_EMAIL || '',
     from: process.env.SMTP_FROM || 'AppZ Makers <noreply@appzmakers.com>',
   },
 
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
+    redirectUri: process.env.GOOGLE_REDIRECT_URI || '',
+    calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
   },
+
+  /** IANA timezone for business calendar events (e.g. Asia/Colombo) */
+  businessTimezone:
+    process.env.BUSINESS_TIMEZONE ||
+    process.env.APP_TIMEZONE ||
+    'Asia/Colombo',
 
   whatsapp: {
     apiKey: process.env.WHATSAPP_API_KEY,
