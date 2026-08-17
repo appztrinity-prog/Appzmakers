@@ -194,6 +194,7 @@ const ADMIN_ENDPOINT_MAP = {
   directors: '/admin/directors',
   awards: '/admin/awards',
   partners: '/admin/partners',
+  'legal-pages': '/admin/legal-pages',
   jobs: '/admin/vacancies',
   consultations: '/admin/consultations',
   consultants: '/admin/country-managers',
@@ -793,6 +794,22 @@ export const publicApi = {
       },
       () => mock.getActive('faqs')
     ),
+
+  getLegalPages: (params) =>
+    safeGet(
+      async () => {
+        const body = withMetaAsPagination(
+          await api.get('/legal-pages', { params }).then(unwrap)
+        );
+        return { ...body, data: body.data || [] };
+      },
+      () => Promise.resolve({ success: true, data: [] })
+    ),
+
+  getLegalPage: (slug) => {
+    if (USE_MOCK) return Promise.resolve({ success: false, data: null });
+    return api.get(`/legal-pages/${slug}`).then(unwrap);
+  },
 
   getTestimonials: (params) =>
     safeGet(

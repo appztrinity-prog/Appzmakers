@@ -25,6 +25,7 @@ import { CaseStudiesPage } from './pages/CaseStudiesPage';
 import { CaseStudyDetailPage } from './pages/CaseStudyDetailPage';
 import { EventsPage, EventDetailPage, BlogPage, BlogDetailPage } from './pages/EventsBlogPage';
 import { CareersPage, CareerDetailPage, ContactPage, ProjectEnquiryPage, QuotationPage } from './pages/CareersContactPage';
+import LegalPage from './pages/LegalPage';
 
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
@@ -41,6 +42,7 @@ import AdminNewsletter from './admin/AdminNewsletter';
 import AdminDirectors from './admin/AdminDirectors';
 import AdminAwards from './admin/AdminAwards';
 import AdminPartners from './admin/AdminPartners';
+import AdminLegalPages from './admin/AdminLegalPages';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5 * 60 * 1000, retry: 1 } },
@@ -88,6 +90,10 @@ export default function App() {
                 <Route path="contact" element={<ContactPage />} />
                 <Route path="project-enquiry" element={<ProjectEnquiryPage />} />
                 <Route path="quotation" element={<QuotationPage />} />
+                <Route path="legal/:slug" element={<LegalPage />} />
+                <Route path="privacy-policy" element={<LegalPage slug="privacy-policy" />} />
+                <Route path="privacy" element={<Navigate to="/privacy-policy" replace />} />
+                <Route path="terms" element={<LegalPage slug="terms" />} />
               </Route>
 
               <Route path="admin/login" element={<AdminLogin />} />
@@ -106,6 +112,7 @@ export default function App() {
                 <Route path="directors" element={<AdminDirectors />} />
                 <Route path="awards" element={<AdminAwards />} />
                 <Route path="partners" element={<AdminPartners />} />
+                <Route path="legal-pages" element={<AdminLegalPages />} />
                 <Route path="jobs" element={<AdminJobs />} />
                 <Route path="job-applications" element={<AdminJobApplications />} />
                 <Route path="enquiries" element={<AdminEnquiries />} />

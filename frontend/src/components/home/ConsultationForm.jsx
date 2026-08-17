@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { FaEnvelope, FaLocationDot, FaPhone } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../../api/services';
+import { formatSettingsAddress, normalizePublicSettings } from '../../api/mappers';
 import { fadeLeft, fadeRight, fadeUp, viewport } from './motion';
 
 export default function ConsultationForm() {
@@ -16,28 +17,11 @@ export default function ConsultationForm() {
     queryFn: homeApi.getSettings,
   });
 
-  const settings = settingsRes?.data?.data || settingsRes?.data || {};
-  const address = settings.address || '';
-  const city = settings.city || '';
-  const state = settings.state || '';
-  const country = settings.country || '';
-  const postalCode = settings.postalCode || settings.postal_code || '';
-  const phone =
-    settings.phoneNumber || settings.phone || settings.phone_number || '';
-  const contactEmail =
-    settings.contactEmail || settings.email || settings.contact_email || '';
+  const settings = normalizePublicSettings(settingsRes);
+  const phone = settings.phone;
+  const contactEmail = settings.email;
   const normalizedPhone = phone ? String(phone).replace(/[^\d+]/g, '') : '';
-
-  const formattedAddress = [
-    address,
-    city,
-    state,
-    country,
-    postalCode ? String(postalCode) : '',
-  ]
-    .filter(Boolean)
-    .join(', ')
-    .replace(/,\s*,/g, ', ');
+  const formattedAddress = formatSettingsAddress(settings);
 
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {

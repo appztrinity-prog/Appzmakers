@@ -38,6 +38,7 @@ import QuotationRequest from './QuotationRequest.js';
 import ContactEnquiry from './ContactEnquiry.js';
 import Setting from './Setting.js';
 import WebsiteSetting from './WebsiteSetting.js';
+import LegalPage from './LegalPage.js';
 import ActivityLog from './ActivityLog.js';
 import DashboardNotification from './DashboardNotification.js';
 import NewsletterSubscriber from './NewsletterSubscriber.js';
@@ -95,6 +96,7 @@ export const loadModels = () => {
   db.ContactEnquiry = ContactEnquiry.initModel(sequelize);
   db.Setting = Setting.initModel(sequelize);
   db.WebsiteSetting = WebsiteSetting.initModel(sequelize);
+  db.LegalPage = LegalPage.initModel(sequelize);
   db.ActivityLog = ActivityLog.initModel(sequelize);
   db.DashboardNotification = DashboardNotification.initModel(sequelize);
   db.NewsletterSubscriber = NewsletterSubscriber.initModel(sequelize);

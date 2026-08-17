@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram, FaPaperPlane } from 'react-icons/fa6';
+import { FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram, FaYoutube, FaPaperPlane } from 'react-icons/fa6';
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { publicApi, homeApi } from '../../api/services';
+import { formatSettingsAddress, normalizePublicSettings } from '../../api/mappers';
 import Logo from '../ui/Logo';
 
 const quickLinks = [
@@ -30,13 +31,6 @@ const productLinks = [
   { label: 'AppZ Analytics', path: '/products' },
 ];
 
-const socials = [
-  { icon: FaFacebookF, url: 'https://facebook.com' },
-  { icon: FaXTwitter, url: 'https://twitter.com' },
-  { icon: FaLinkedinIn, url: 'https://linkedin.com' },
-  { icon: FaInstagram, url: 'https://instagram.com' },
-];
-
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -46,31 +40,33 @@ export default function Footer() {
     queryFn: homeApi.getSettings,
   });
 
-  const settings = settingsRes?.data?.data || settingsRes?.data || {};
-  const address = settings.address || '';
-  const city = settings.city || '';
-  const state = settings.state || '';
-  const country = settings.country || '';
-  const postalCode = settings.postalCode || settings.postal_code || '';
-  const phone =
-    settings.phoneNumber || settings.phone || settings.phone_number || '';
-  const contactEmail =
-    settings.contactEmail || settings.email || settings.contact_email || '';
+  const settings = normalizePublicSettings(settingsRes);
+  const formattedAddress = formatSettingsAddress(settings);
+  const phone = settings.phone;
+  const contactEmail = settings.email;
+  const normalizedPhone = phone ? String(phone).replace(/[^\d+]/g, '') : '';
 
-  const formattedAddress = [
-    address,
-    city,
-    state,
-    country,
-    postalCode ? String(postalCode) : '',
-  ]
-    .filter(Boolean)
-    .join(', ')
-    .replace(/,\s*,/g, ', ');
+  const socials = [
+    { icon: FaFacebookF, url: settings.facebook, label: 'Facebook' },
+    { icon: FaXTwitter, url: settings.twitter, label: 'X' },
+    { icon: FaLinkedinIn, url: settings.linkedin, label: 'LinkedIn' },
+    { icon: FaInstagram, url: settings.instagram, label: 'Instagram' },
+    { icon: FaYoutube, url: settings.youtube, label: 'YouTube' },
+  ].filter((item) => item.url);
 
-  const normalizedPhone = phone
-    ? String(phone).replace(/[^\d+]/g, '')
-    : '';
+  const description =
+    settings.companyDescription ||
+    'AppZ Makers delivers innovative, enterprise-grade IT solutions that help startups and enterprises innovate, build, and lead in the digital era.';
+
+  const copyright =
+    settings.copyrightText ||
+    `© ${new Date().getFullYear()} ${settings.companyName || 'AppZ Makers'}. All rights reserved.`;
+
+  const { data: legalPagesRes } = useQuery({
+    queryKey: ['legal-pages', 'public'],
+    queryFn: () => publicApi.getLegalPages({ limit: 20 }),
+  });
+  const legalPages = (legalPagesRes?.data || []).filter((p) => p.slug);
 
   const subscribe = async (e) => {
     e.preventDefault();
@@ -92,6 +88,23 @@ export default function Footer() {
     }
   };
 
+  const LegalLink = ({ to, children }) =>
+    String(to).startsWith('http') ? (
+      <a href={to} target="_blank" rel="noopener noreferrer" className="hover:text-accent-400">
+        {children}
+      </a>
+    ) : (
+      <Link to={to} className="hover:text-accent-400">
+        {children}
+      </Link>
+    );
+
+  const legalPath = (slug) => {
+    if (slug === 'privacy-policy') return '/privacy-policy';
+    if (slug === 'terms') return '/terms';
+    return `/legal/${slug}`;
+  };
+
   return (
     <footer className="relative overflow-hidden bg-gradient-to-br from-primary-900 via-[#0a1f44] to-primary-900 text-slate-300">
       <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary-600/30 blur-3xl" />
@@ -101,23 +114,23 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 xl:grid-cols-5">
           <div className="xl:col-span-2">
             <Logo variant="light" />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">
-              AppZ Makers delivers innovative, enterprise-grade IT solutions that help startups
-              and enterprises innovate, build, and lead in the digital era.
-            </p>
-            <div className="mt-6 flex gap-3">
-              {socials.map(({ icon: Icon, url }, i) => (
-                <a
-                  key={i}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-accent-400 hover:text-primary-900"
-                >
-                  <Icon />
-                </a>
-              ))}
-            </div>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">{description}</p>
+            {socials.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-3">
+                {socials.map(({ icon: Icon, url, label }) => (
+                  <a
+                    key={label}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-accent-400 hover:text-primary-900"
+                  >
+                    <Icon />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -160,10 +173,7 @@ export default function Footer() {
               <li className="flex items-center gap-3">
                 <FaPhoneAlt className="shrink-0 text-accent-400" />
                 {normalizedPhone ? (
-                  <a
-                    href={`tel:${normalizedPhone}`}
-                    className="hover:text-accent-400"
-                  >
+                  <a href={`tel:${normalizedPhone}`} className="hover:text-accent-400">
                     {phone}
                   </a>
                 ) : (
@@ -173,10 +183,7 @@ export default function Footer() {
               <li className="flex items-center gap-3">
                 <FaEnvelope className="shrink-0 text-accent-400" />
                 {contactEmail ? (
-                  <a
-                    href={`mailto:${contactEmail}`}
-                    className="hover:text-accent-400"
-                  >
+                  <a href={`mailto:${contactEmail}`} className="hover:text-accent-400">
                     {contactEmail}
                   </a>
                 ) : (
@@ -207,10 +214,13 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-slate-400 md:flex-row">
-          <p>© {new Date().getFullYear()} AppZ Makers. All rights reserved.</p>
-          <div className="flex gap-6">
-            <Link to="/privacy" className="hover:text-accent-400">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-accent-400">Terms &amp; Conditions</Link>
+          <p>{copyright}</p>
+          <div className="flex flex-wrap justify-center gap-6">
+            {legalPages.map((page) => (
+              <LegalLink key={page.id || page.slug} to={legalPath(page.slug)}>
+                {page.title}
+              </LegalLink>
+            ))}
           </div>
         </div>
       </div>

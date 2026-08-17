@@ -17,7 +17,10 @@ const menuSections = [
   },
   {
     title: 'Site',
-    items: [{ label: 'Website Settings', path: '/admin/settings', icon: FaCog }],
+    items: [
+      { label: 'Website Settings', path: '/admin/settings', icon: FaCog },
+      { label: 'Legal Pages', path: '/admin/legal-pages', icon: FaFileAlt },
+    ],
   },
   {
     title: 'Content',

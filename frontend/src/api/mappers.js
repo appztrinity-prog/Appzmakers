@@ -235,6 +235,13 @@ export const normalizeAdminRow = (endpoint, row) => {
     };
   }
 
+  if (endpoint === 'legal-pages') {
+    return {
+      ...base,
+      display_order: base.displayOrder ?? base.display_order,
+    };
+  }
+
   if (endpoint === 'directors') {
     const asList = (value) => {
       if (Array.isArray(value)) return value;
@@ -608,6 +615,16 @@ export const mapAdminPayload = (endpoint, data) => {
     };
   }
 
+  if (endpoint === 'legal-pages') {
+    return {
+      title: String(raw.title || '').trim(),
+      slug: String(raw.slug || '').trim() || undefined,
+      content: String(raw.content || '').trim(),
+      displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
+      status: raw.status || 'draft',
+    };
+  }
+
   if (endpoint === 'directors') {
     const asList = (value) => {
       if (Array.isArray(value)) return value;
@@ -854,17 +871,96 @@ export const mapAdminPayload = (endpoint, data) => {
 };
 
 export const SETTINGS_UI_MAP = [
-  { uiKey: 'company_logo', apiKey: 'companyLogo', label: 'Company Logo' },
-  { uiKey: 'home_banner', apiKey: 'homeBanner', label: 'Home Page Banner' },
-  { uiKey: 'phone', apiKey: 'phoneNumber', label: 'Phone' },
-  { uiKey: 'email', apiKey: 'contactEmail', label: 'Email' },
-  { uiKey: 'whatsapp', apiKey: 'whatsappNumber', label: 'WhatsApp' },
-  { uiKey: 'address', apiKey: 'address', label: 'Address', wide: true },
-  { uiKey: 'facebook', apiKey: 'facebook', label: 'Facebook' },
-  { uiKey: 'twitter', apiKey: 'x', label: 'Twitter / X' },
-  { uiKey: 'linkedin', apiKey: 'linkedin', label: 'LinkedIn' },
-  { uiKey: 'instagram', apiKey: 'instagram', label: 'Instagram' },
+  { uiKey: 'company_logo', apiKey: 'companyLogo', label: 'Company Logo', section: 'media' },
+  { uiKey: 'home_banner', apiKey: 'homeBanner', label: 'Home Page Banner', section: 'media' },
+  { uiKey: 'company_name', apiKey: 'companyName', label: 'Company Name', section: 'company' },
+  { uiKey: 'company_tagline', apiKey: 'companyTagline', label: 'Tagline', section: 'company', wide: true },
+  {
+    uiKey: 'company_description',
+    apiKey: 'companyDescription',
+    label: 'Company Description',
+    section: 'company',
+    wide: true,
+    multiline: true,
+  },
+  { uiKey: 'copyright_text', apiKey: 'copyrightText', label: 'Copyright Text', section: 'company', wide: true },
+  { uiKey: 'phone', apiKey: 'phoneNumber', label: 'Phone', section: 'contact' },
+  { uiKey: 'email', apiKey: 'contactEmail', label: 'Contact Email', section: 'contact' },
+  { uiKey: 'support_email', apiKey: 'supportEmail', label: 'Support Email', section: 'contact' },
+  { uiKey: 'whatsapp', apiKey: 'whatsappNumber', label: 'WhatsApp', section: 'contact' },
+  { uiKey: 'address', apiKey: 'address', label: 'Street Address', section: 'location', wide: true },
+  { uiKey: 'city', apiKey: 'city', label: 'City', section: 'location' },
+  { uiKey: 'state', apiKey: 'state', label: 'State / Province', section: 'location' },
+  { uiKey: 'country', apiKey: 'country', label: 'Country', section: 'location' },
+  { uiKey: 'postal_code', apiKey: 'postalCode', label: 'Postal Code', section: 'location' },
+  {
+    uiKey: 'google_map_embed',
+    apiKey: 'googleMapEmbed',
+    label: 'Google Map Embed URL',
+    section: 'location',
+    wide: true,
+    multiline: true,
+    help: 'Paste the Google Maps embed URL (or full iframe HTML). Shown on the Contact page.',
+  },
+  { uiKey: 'facebook', apiKey: 'facebook', label: 'Facebook', section: 'social' },
+  { uiKey: 'twitter', apiKey: 'x', label: 'Twitter / X', section: 'social' },
+  { uiKey: 'linkedin', apiKey: 'linkedin', label: 'LinkedIn', section: 'social' },
+  { uiKey: 'instagram', apiKey: 'instagram', label: 'Instagram', section: 'social' },
+  { uiKey: 'youtube', apiKey: 'youtube', label: 'YouTube', section: 'social' },
 ];
+
+/** Normalize public settings for UI (camelCase + snake_case aliases). */
+export const normalizePublicSettings = (raw = {}) => {
+  const s = raw?.data?.data || raw?.data || raw || {};
+  const mapEmbed =
+    s.googleMapEmbed ||
+    s.google_map_embed ||
+    s.map_embed ||
+    s.mapEmbed ||
+    '';
+  let mapSrc = mapEmbed;
+  if (typeof mapEmbed === 'string' && mapEmbed.includes('<iframe')) {
+    const match = mapEmbed.match(/src=["']([^"']+)["']/i);
+    if (match?.[1]) mapSrc = match[1];
+  }
+  return {
+    ...s,
+    companyName: s.companyName || s.company_name || 'AppZ Makers',
+    companyTagline: s.companyTagline || s.company_tagline || '',
+    companyDescription: s.companyDescription || s.company_description || '',
+    companyLogo: s.companyLogo || s.company_logo || '',
+    homeBanner: s.homeBanner || s.home_banner || '',
+    phone: s.phoneNumber || s.phone || s.phone_number || '',
+    email: s.contactEmail || s.email || s.contact_email || '',
+    supportEmail: s.supportEmail || s.support_email || '',
+    whatsapp: s.whatsappNumber || s.whatsapp || s.whatsapp_number || '',
+    address: s.address || '',
+    city: s.city || '',
+    state: s.state || '',
+    country: s.country || '',
+    postalCode: s.postalCode || s.postal_code || '',
+    website: s.website || '',
+    facebook: s.facebook || '',
+    twitter: s.x || s.twitter || '',
+    linkedin: s.linkedin || '',
+    instagram: s.instagram || '',
+    youtube: s.youtube || '',
+    copyrightText: s.copyrightText || s.copyright_text || '',
+    privacyPolicyUrl: s.privacyPolicyUrl || s.privacy_policy_url || '/privacy',
+    termsUrl: s.termsUrl || s.terms_url || '/terms',
+    mapEmbed: mapSrc,
+    defaultMetaTitle: s.defaultMetaTitle || s.default_meta_title || '',
+    defaultMetaDescription: s.defaultMetaDescription || s.default_meta_description || '',
+  };
+};
+
+export const formatSettingsAddress = (settings = {}) => {
+  const s = normalizePublicSettings(settings);
+  return [s.address, s.city, s.state, s.country, s.postalCode ? String(s.postalCode) : '']
+    .filter(Boolean)
+    .join(', ')
+    .replace(/,\s*,/g, ', ');
+};
 
 export const settingsFromApi = (settings = {}) => {
   const ui = {};
@@ -906,6 +1002,7 @@ const STATUS_TOGGLE_MAP = {
   directors: { active: 'inactive', inactive: 'active' },
   awards: { active: 'inactive', inactive: 'active' },
   partners: { active: 'inactive', inactive: 'active' },
+  'legal-pages': { published: 'draft', draft: 'published', archived: 'draft' },
   jobs: { published: 'draft', draft: 'published', closed: 'draft', archived: 'draft' },
   consultants: { active: 'inactive', inactive: 'active' },
   'country-managers': { active: 'inactive', inactive: 'active' },
@@ -948,6 +1045,7 @@ export const STATUS_PATCH_ENDPOINTS = new Set([
   'directors',
   'awards',
   'partners',
+  'legal-pages',
   'jobs',
   'consultants',
   'country-managers',

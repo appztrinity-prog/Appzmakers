@@ -9,6 +9,7 @@ import {
   FaBriefcase, FaGraduationCap, FaMoneyBillWave, FaBuilding,
 } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../api/services';
+import { formatSettingsAddress, normalizePublicSettings } from '../api/mappers';
 import { PageLoader } from '../components/ui/Skeleton';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
@@ -500,29 +501,14 @@ export function ContactPage({ hideHero = false }) {
   const [submitting, setSubmitting] = useState(false);
   const { data: contactData } = useQuery({ queryKey: ['contact-settings'], queryFn: homeApi.getContactSettings });
   const { data: branchesData } = useQuery({ queryKey: ['branches'], queryFn: publicApi.getBranches });
-  const settings = contactData?.data || {};
+  const settings = normalizePublicSettings(contactData);
   const branches = branchesData?.data || [];
 
-  const address = settings.address || '';
-  const city = settings.city || '';
-  const state = settings.state || '';
-  const country = settings.country || '';
-  const postalCode = settings.postalCode || settings.postal_code || '';
-  const formattedAddress = [
-    address,
-    city,
-    state,
-    country,
-    postalCode ? String(postalCode) : '',
-  ]
-    .filter(Boolean)
-    .join(', ')
-    .replace(/,\s*,/g, ', ');
-  const phone =
-    settings.phoneNumber || settings.phone || settings.phone_number || '';
-  const contactEmail =
-    settings.contactEmail || settings.email || settings.contact_email || '';
-  const hasCompanyContact = Boolean(address || phone || contactEmail);
+  const formattedAddress = formatSettingsAddress(settings);
+  const phone = settings.phone;
+  const contactEmail = settings.email;
+  const whatsapp = settings.whatsapp;
+  const hasCompanyContact = Boolean(settings.address || phone || contactEmail || formattedAddress);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -586,12 +572,22 @@ export function ContactPage({ hideHero = false }) {
           <div className="space-y-6">
             {hasCompanyContact ? (
               <div className="card p-6">
-                <h3 className="font-bold text-lg mb-2">Company</h3>
+                <h3 className="font-bold text-lg mb-2">{settings.companyName || 'Company'}</h3>
                 {formattedAddress && (
                   <p className="text-gray-600 text-sm">{formattedAddress}</p>
                 )}
                 {phone && <p className="text-sm mt-2">Phone: {phone}</p>}
                 {contactEmail && <p className="text-sm">Email: {contactEmail}</p>}
+                {whatsapp && (
+                  <a
+                    href={`https://wa.me/${String(whatsapp).replace(/[^\d]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-accent-600 text-sm font-semibold"
+                  >
+                    WhatsApp: {whatsapp}
+                  </a>
+                )}
               </div>
             ) : (
               branches.map((b) => (
@@ -611,9 +607,9 @@ export function ContactPage({ hideHero = false }) {
                 </div>
               ))
             )}
-            {settings.map_embed && (
+            {settings.mapEmbed && (
               <div className="card overflow-hidden">
-                <iframe src={settings.map_embed} className="w-full h-64 border-0" loading="lazy" title="Map" />
+                <iframe src={settings.mapEmbed} className="w-full h-64 border-0" loading="lazy" title="Map" allowFullScreen />
               </div>
             )}
           </div>

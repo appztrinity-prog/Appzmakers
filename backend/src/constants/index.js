@@ -203,6 +203,13 @@ export const PARTNER_STATUS = {
   INACTIVE: 'inactive',
 };
 
+/** Legal page publish status */
+export const LEGAL_PAGE_STATUS = {
+  DRAFT: 'draft',
+  PUBLISHED: 'published',
+  ARCHIVED: 'archived',
+};
+
 export const FORM_STATUS = {
   NEW: 'new',
   IN_PROGRESS: 'in_progress',
@@ -524,6 +531,7 @@ export default {
   DIRECTOR_STATUS,
   AWARD_STATUS,
   PARTNER_STATUS,
+  LEGAL_PAGE_STATUS,
   FORM_STATUS,
   ENQUIRY_STATUS,
   ENQUIRY_PRIORITY,

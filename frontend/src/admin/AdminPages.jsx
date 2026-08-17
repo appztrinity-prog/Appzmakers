@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../api/services';
 import toast from 'react-hot-toast';
 import { DataTable } from './components/DataTable';
-import { SETTINGS_UI_MAP } from '../api/mappers';
+import { SETTINGS_UI_MAP, settingsFromApi } from '../api/mappers';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaStar, FaRegStar, FaSync, FaEye } from 'react-icons/fa';
 import ConfirmDialog from './components/ConfirmDialog';
 import Modal from './components/Modal';
@@ -16,7 +17,6 @@ import ConsultationDetailPanel, {
   STATUS_STYLES as CONSULTATION_STATUS_STYLES,
   CALENDAR_STYLES as CONSULTATION_CALENDAR_STYLES,
 } from './components/ConsultationDetailPanel';
-import { resolveMediaUrl } from '../utils/mediaUrl';
 
 const statusOptions = [
   { value: 'active', label: 'Active' },
@@ -2809,23 +2809,43 @@ export function AdminConsultants() {
 export function AdminSettings() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['admin-settings'], queryFn: adminApi.getSettings });
-  const [form, setForm] = useState({});
+  const [form, setForm] = useState(null);
   const [homeBannerFile, setHomeBannerFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
 
   const settings = data?.data || {};
 
+  useEffect(() => {
+    if (data?.data) setForm({ ...data.data });
+  }, [data]);
+
+  const invalidateSettings = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-settings'] });
+    queryClient.invalidateQueries({ queryKey: ['public-settings'] });
+    queryClient.invalidateQueries({ queryKey: ['contact-settings'] });
+  };
+
   const mutation = useMutation({
     mutationFn: adminApi.updateSettings,
-    onSuccess: () => { toast.success('Settings saved'); queryClient.invalidateQueries(['admin-settings']); },
+    onSuccess: () => {
+      toast.success('Settings saved — website updated');
+      invalidateSettings();
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || err?.response?.data?.errors?.[0]?.msg || 'Failed to save settings');
+    },
   });
 
   const logoMutation = useMutation({
     mutationFn: (fd) => adminApi.updateLogo(fd),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      const raw = res?.data?.settings || res?.settings || res?.data || {};
+      const mapped = settingsFromApi(raw);
+      if (mapped.company_logo) {
+        setForm((prev) => ({ ...(prev || {}), company_logo: mapped.company_logo }));
+      }
       toast.success('Company logo updated');
-      queryClient.invalidateQueries(['admin-settings']);
-      queryClient.invalidateQueries(['public-settings']);
+      invalidateSettings();
       setLogoFile(null);
     },
     onError: () => toast.error('Failed to update logo'),
@@ -2833,52 +2853,99 @@ export function AdminSettings() {
 
   const homeBannerMutation = useMutation({
     mutationFn: (fd) => adminApi.updateHomeBanner(fd),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      const raw = res?.data?.settings || res?.settings || res?.data || {};
+      const mapped = settingsFromApi(raw);
+      if (mapped.home_banner) {
+        setForm((prev) => ({ ...(prev || {}), home_banner: mapped.home_banner }));
+      }
       toast.success('Home page banner updated');
-      queryClient.invalidateQueries(['admin-settings']);
-      queryClient.invalidateQueries(['public-settings']);
+      invalidateSettings();
       setHomeBannerFile(null);
     },
     onError: () => toast.error('Failed to update banner'),
   });
 
-  const handleSave = () => {
-    const {
-      primary_color: _primaryColor,
-      accent_color: _accentColor,
-      primaryColor: _primaryColorCamel,
-      secondaryColor: _secondaryColor,
-      secondary_color: _secondaryColorSnake,
-      home_banner: _homeBanner,
-      company_logo: _companyLogo,
-      ...safeSettings
-    } = settings || {};
-    mutation.mutate({ ...safeSettings, ...form });
+  const setField = (key, value) => {
+    setForm((prev) => ({ ...(prev || {}), [key]: value }));
   };
 
-  if (isLoading) return <div>Loading...</div>;
+  const handleSave = () => {
+    if (!form) return;
+    const {
+      company_logo: _logo,
+      home_banner: _banner,
+      ...payload
+    } = form;
+    mutation.mutate(payload);
+  };
 
-  const fields = SETTINGS_UI_MAP.filter(
-    (f) => f.uiKey !== 'home_banner' && f.uiKey !== 'company_logo'
-  );
+  if (isLoading || !form) {
+    return <div className="card p-8 text-center text-gray-400">Loading settings…</div>;
+  }
+
+  const sections = [
+    { id: 'company', title: 'Company' },
+    { id: 'contact', title: 'Contact' },
+    { id: 'location', title: 'Location' },
+    { id: 'social', title: 'Social media' },
+  ];
+
+  const fieldsFor = (section) =>
+    SETTINGS_UI_MAP.filter((f) => f.section === section);
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 dark:text-white">Website Settings</h1>
-      <div className="card p-4 sm:p-6 max-w-3xl">
-        <div className="grid sm:grid-cols-2 gap-4 font-sans">
-          {fields.map((f) => (
-            <div key={f.uiKey} className={f.wide ? 'sm:col-span-2' : ''}>
-              <label className="label dark:text-gray-300">{f.label}</label>
-              <input className="input-field" defaultValue={settings[f.uiKey] || ''}
-                onChange={(e) => setForm({ ...form, [f.uiKey]: e.target.value })} />
-            </div>
-          ))}
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold dark:text-white">Website Settings</h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          These values power the public website — logo, home banner, footer, contact page, and hero copy.
+          Manage Privacy Policy and Terms under Legal Pages.
+        </p>
+      </div>
 
-          {/* Company logo upload */}
-          <div className="sm:col-span-2 border-t border-gray-100 dark:border-gray-700 pt-4 mt-1">
-            <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
-              <div className="flex-1 min-w-0">
+      <div className="card p-4 sm:p-6 max-w-4xl space-y-8">
+        {sections.map((section) => {
+          const fields = fieldsFor(section.id);
+          if (!fields.length) return null;
+          return (
+            <div key={section.id}>
+              <h2 className="mb-3 border-b border-gray-100 pb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                {section.title}
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {fields.map((f) => (
+                  <div key={f.uiKey} className={f.wide ? 'sm:col-span-2' : ''}>
+                    <label className="label dark:text-gray-300">{f.label}</label>
+                    {f.multiline ? (
+                      <textarea
+                        className="input-field"
+                        rows={3}
+                        value={form[f.uiKey] || ''}
+                        onChange={(e) => setField(f.uiKey, e.target.value)}
+                      />
+                    ) : (
+                      <input
+                        className="input-field"
+                        value={form[f.uiKey] || ''}
+                        onChange={(e) => setField(f.uiKey, e.target.value)}
+                      />
+                    )}
+                    {f.help && <p className="mt-1 text-xs text-gray-400">{f.help}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+
+        <div>
+          <h2 className="mb-3 border-b border-gray-100 pb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
+            Media
+          </h2>
+          <div className="space-y-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
+              <div className="min-w-0 flex-1">
                 <label className="label dark:text-gray-300">Company Logo</label>
                 <input
                   type="file"
@@ -2903,25 +2970,22 @@ export function AdminSettings() {
                 </div>
               </div>
               <div className="w-full md:w-40">
-                {settings.company_logo ? (
+                {form.company_logo ? (
                   <img
-                    src={resolveMediaUrl(settings.company_logo)}
+                    src={resolveMediaUrl(form.company_logo)}
                     alt="Company logo preview"
-                    className="w-full h-24 object-contain rounded-xl border border-gray-100 dark:border-gray-700 bg-white p-2"
+                    className="h-24 w-full rounded-xl border border-gray-100 bg-white object-contain p-2 dark:border-gray-700"
                   />
                 ) : (
-                  <div className="w-full h-24 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 flex items-center justify-center text-xs text-gray-400">
+                  <div className="flex h-24 w-full items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700">
                     No logo uploaded
                   </div>
                 )}
               </div>
             </div>
-          </div>
 
-          {/* Home page banner upload */}
-          <div className="sm:col-span-2 border-t border-gray-100 dark:border-gray-700 pt-4 mt-1">
-            <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
-              <div className="flex-1 min-w-0">
+            <div className="flex flex-col gap-4 border-t border-gray-100 pt-4 dark:border-gray-700 md:flex-row md:items-center md:gap-6">
+              <div className="min-w-0 flex-1">
                 <label className="label dark:text-gray-300">Home Page Banner</label>
                 <input
                   type="file"
@@ -2929,9 +2993,7 @@ export function AdminSettings() {
                   className="input-field w-full"
                   onChange={(e) => setHomeBannerFile(e.target.files?.[0] || null)}
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Recommended: wide landscape banner (e.g. 1600x600).
-                </p>
+                <p className="mt-1 text-xs text-gray-500">Recommended: wide landscape banner (e.g. 1600×600).</p>
                 <div className="flex gap-3 pt-3">
                   <button
                     type="button"
@@ -2948,26 +3010,32 @@ export function AdminSettings() {
                   </button>
                 </div>
               </div>
-
               <div className="w-full md:w-64">
-                {settings.home_banner ? (
+                {form.home_banner ? (
                   <img
-                    src={resolveMediaUrl(settings.home_banner)}
+                    src={resolveMediaUrl(form.home_banner)}
                     alt="Home page banner preview"
-                    className="w-full h-32 md:h-40 object-cover rounded-xl border border-gray-100 dark:border-gray-700"
+                    className="h-32 w-full rounded-xl border border-gray-100 object-cover dark:border-gray-700 md:h-40"
                   />
                 ) : (
-                  <div className="w-full h-32 md:h-40 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 flex items-center justify-center text-xs text-gray-400">
+                  <div className="flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700 md:h-40">
                     No banner uploaded
                   </div>
                 )}
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="sm:col-span-2 pt-2">
-            <button onClick={handleSave} className="btn-primary cursor-pointer w-full sm:w-auto">Save Settings</button>
-          </div>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={mutation.isPending}
+            className="btn-primary w-full cursor-pointer sm:w-auto disabled:opacity-50"
+          >
+            {mutation.isPending ? 'Saving…' : 'Save Settings'}
+          </button>
         </div>
       </div>
     </div>

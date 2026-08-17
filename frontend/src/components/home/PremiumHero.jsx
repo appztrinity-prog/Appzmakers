@@ -15,6 +15,7 @@ import {
 import heroImage from '../../assets/hero.png';
 import { useQuery } from '@tanstack/react-query';
 import { homeApi } from '../../api/services';
+import { normalizePublicSettings } from '../../api/mappers';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const highlightIcons = { FaAward, FaRocket, FaUsers, FaFaceSmile, FaGlobe, FaHeadset };
@@ -33,11 +34,13 @@ export default function PremiumHero() {
     queryFn: homeApi.getSettings,
   });
 
-  const homeBannerSrc = resolveMediaUrl(
-    settingsRes?.data?.homeBanner ||
-    settingsRes?.data?.home_banner ||
-    ''
-  ) || heroImage;
+  const settings = normalizePublicSettings(settingsRes);
+  const homeBannerSrc = resolveMediaUrl(settings.homeBanner) || heroImage;
+  const companyName = settings.companyName || 'AppZ Makers';
+  const tagline = settings.companyTagline || 'Innovative IT Solutions that Drive Growth';
+  const description =
+    settings.companyDescription ||
+    'We partner with ambitious businesses to design, build, and scale enterprise-grade software that delivers measurable impact.';
 
   return (
     <section className="relative min-h-[90vh] overflow-hidden bg-gradient-to-br from-section via-white to-canvas">
@@ -62,20 +65,18 @@ export default function PremiumHero() {
             >
               <motion.span variants={fadeUp} className="eyebrow w-fit">
                 <span className="h-2 w-2 rounded-full bg-accent-400" />
-                Welcome to AppZ Makers
+                Welcome to {companyName}
               </motion.span>
 
               <motion.h1
                 variants={fadeUp}
                 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-primary-900 sm:text-5xl"
               >
-                Innovative IT Solutions that{' '}
-                <span className="text-accent-400">Drive Growth</span>
+                {tagline}
               </motion.h1>
 
               <motion.p variants={fadeUp} className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
-                We partner with ambitious businesses to design, build, and scale enterprise-grade
-                software that delivers measurable impact.
+                {description}
               </motion.p>
 
               <motion.div variants={fadeUp} className="mt-7 flex flex-wrap gap-4">
@@ -127,7 +128,7 @@ export default function PremiumHero() {
               <div className="relative h-[320px] w-full overflow-hidden rounded-[28px] border border-white/80 shadow-[0_28px_70px_rgba(15,61,222,0.2)] sm:h-[480px] lg:h-[620px]">
                 <img
                   src={homeBannerSrc || heroImage}
-                  alt="AppZ Makers professionals discussing a project"
+                  alt={`${companyName} home banner`}
                   className="h-full w-full object-cover object-center"
                   style={{ aspectRatio: '16 / 10' }}
                   loading="eager"

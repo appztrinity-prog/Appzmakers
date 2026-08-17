@@ -4,6 +4,8 @@ import authRoutes from './auth.routes.js';
 import uploadRoutes, { uploadServeRouter } from './upload.routes.js';
 import settingsRoutes from './settings.routes.js';
 import adminSettingsRoutes from './adminSettings.routes.js';
+import legalPagesRoutes from './legalPages.routes.js';
+import adminLegalPagesRoutes from './adminLegalPages.routes.js';
 import servicesRoutes from './services.routes.js';
 import adminServicesRoutes from './adminServices.routes.js';
 import productsRoutes from './products.routes.js';
@@ -61,6 +63,10 @@ router.use('/settings', settingsRoutes);
 
 // Admin-only settings
 router.use('/admin/settings', adminSettingsRoutes);
+
+// Legal pages (public + admin)
+router.use('/legal-pages', legalPagesRoutes);
+router.use('/admin/legal-pages', adminLegalPagesRoutes);
 
 // Services (public + admin)
 router.use('/services', servicesRoutes);
