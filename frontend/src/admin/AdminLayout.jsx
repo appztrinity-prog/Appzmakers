@@ -1,11 +1,12 @@
+import { useState, useEffect, useMemo } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { canAccessWebsiteSettings } from '../utils/adminRoles';
 import {
   FaTachometerAlt, FaCogs, FaBox, FaFileAlt, FaUsers, FaCalendar, FaBlog, FaQuoteRight,
   FaUserTie, FaEnvelope, FaClipboardList, FaFileInvoice, FaNewspaper, FaQuestionCircle,
-  FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaHandshake,
+  FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaHandshake, FaUserShield,
 } from 'react-icons/fa';
-import { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
 const LG_BREAKPOINT = 1024;
@@ -18,7 +19,8 @@ const menuSections = [
   {
     title: 'Site',
     items: [
-      { label: 'Website Settings', path: '/admin/settings', icon: FaCog },
+      { label: 'Website Settings', path: '/admin/settings', icon: FaCog, settingsOnly: true },
+      { label: 'Managers', path: '/admin/managers', icon: FaUserShield, settingsOnly: true },
       { label: 'Legal Pages', path: '/admin/legal-pages', icon: FaFileAlt },
     ],
   },
@@ -82,6 +84,20 @@ export default function AdminLayout() {
   };
 
   const displayName = user?.fullName || user?.name || 'Admin';
+  const showWebsiteSettings = canAccessWebsiteSettings(user?.role);
+
+  const visibleMenuSections = useMemo(
+    () =>
+      menuSections
+        .map((section) => ({
+          ...section,
+          items: section.items.filter(
+            (item) => !item.settingsOnly || showWebsiteSettings
+          ),
+        }))
+        .filter((section) => section.items.length > 0),
+    [showWebsiteSettings]
+  );
 
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex">
@@ -119,7 +135,7 @@ export default function AdminLayout() {
         </div>
 
         <nav className="flex-1 p-2 overflow-y-auto overscroll-contain">
-          {menuSections.map((section) => (
+          {visibleMenuSections.map((section) => (
             <div key={section.title} className="mb-3">
               <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                 {section.title}

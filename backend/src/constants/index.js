@@ -46,6 +46,14 @@ export const ADMIN_ROLES = [
   ROLES.SUPER_ADMIN,
   ROLES.ADMIN,
   ROLES.CONTENT_MANAGER,
+  ROLES.MANAGER,
+];
+
+/** Roles allowed to manage website settings (logo, banner, contact info, etc.) */
+export const SETTINGS_ADMIN_ROLES = [
+  ROLES.SUPER_ADMIN,
+  ROLES.ADMIN,
+  ROLES.CONTENT_MANAGER,
 ];
 
 export const AUTH_MESSAGES = {
@@ -511,6 +519,7 @@ export default {
   MESSAGES,
   ROLES,
   ADMIN_ROLES,
+  SETTINGS_ADMIN_ROLES,
   AUTH_MESSAGES,
   USER_STATUS,
   PUBLISH_STATUS,

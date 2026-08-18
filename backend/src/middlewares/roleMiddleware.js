@@ -1,5 +1,5 @@
 import { AppError } from '../helpers/AppError.js';
-import { HTTP_STATUS, MESSAGES, ROLES } from '../constants/index.js';
+import { HTTP_STATUS, MESSAGES, ROLES, SETTINGS_ADMIN_ROLES } from '../constants/index.js';
 
 /**
  * Role alias map — supports human-readable names and snake_case values.
@@ -40,5 +40,16 @@ export const authorize = (...roles) => (req, _res, next) => {
 
   next();
 };
+
+/** Full admin panel access (manager included; website settings excluded on dedicated routes). */
+export const authorizeAdminPanel = authorize(
+  ROLES.SUPER_ADMIN,
+  ROLES.ADMIN,
+  ROLES.CONTENT_MANAGER,
+  ROLES.MANAGER
+);
+
+/** Website settings — super admin, admin, and content manager only. */
+export const authorizeSettingsAdmin = authorize(...SETTINGS_ADMIN_ROLES);
 
 export default authorize;

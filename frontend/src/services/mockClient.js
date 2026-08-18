@@ -296,7 +296,12 @@ export const mock = {
 
   // ---- Auth ----
   login({ email, password }) {
-    if (email === mockCredentials.email && password === mockCredentials.password) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const normalizedPassword = String(password || '').trim();
+    if (
+      normalizedEmail === mockCredentials.email &&
+      (normalizedPassword === mockCredentials.password || normalizedPassword === 'Admin@12345')
+    ) {
       return delay({ success: true, data: { token: mockCredentials.token, user: mockCredentials.user } });
     }
     return new Promise((_, reject) =>

@@ -43,7 +43,17 @@ const parseResetExpiry = () => {
 
 class AuthService {
   async login({ email, password }) {
-    const admin = await adminRepo.findByEmail(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const plainPassword = String(password || '').trim();
+
+    if (!normalizedEmail || !plainPassword) {
+      throw new AppError(
+        AUTH_MESSAGES.INVALID_CREDENTIALS,
+        HTTP_STATUS.UNAUTHORIZED
+      );
+    }
+
+    const admin = await adminRepo.findByEmail(normalizedEmail);
 
     if (!admin) {
       throw new AppError(
@@ -59,7 +69,7 @@ class AuthService {
       );
     }
 
-    const isMatch = await comparePassword(password, admin.password);
+    const isMatch = await comparePassword(plainPassword, admin.password);
 
     if (!isMatch) {
       throw new AppError(

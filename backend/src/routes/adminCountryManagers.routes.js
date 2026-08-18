@@ -8,7 +8,7 @@ import {
   changeCountryManagerStatus,
 } from '../controllers/countryManagerController.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
-import { authorize } from '../middlewares/roleMiddleware.js';
+import { authorizeAdminPanel } from '../middlewares/roleMiddleware.js';
 import { validate } from '../middlewares/validationMiddleware.js';
 import {
   createCountryManagerValidator,
@@ -17,13 +17,12 @@ import {
   changeStatusValidator,
   listCountryManagersValidator,
 } from '../validators/countryManagerValidator.js';
-import { ROLES } from '../constants/index.js';
 
 const router = Router();
 
 const adminOnly = [
   authenticate,
-  authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.CONTENT_MANAGER),
+  authorizeAdminPanel,
 ];
 
 router.get(

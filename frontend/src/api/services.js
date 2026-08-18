@@ -195,6 +195,7 @@ const ADMIN_ENDPOINT_MAP = {
   awards: '/admin/awards',
   partners: '/admin/partners',
   'legal-pages': '/admin/legal-pages',
+  managers: '/admin/managers',
   jobs: '/admin/vacancies',
   consultations: '/admin/consultations',
   consultants: '/admin/country-managers',
@@ -1026,7 +1027,11 @@ export const publicApi = {
 export const authApi = {
   login: async (data) => {
     if (USE_MOCK) return mock.login(data);
-    const body = await api.post('/auth/login', data).then(unwrap);
+    const payload = {
+      email: String(data?.email || '').trim().toLowerCase(),
+      password: String(data?.password || '').trim(),
+    };
+    const body = await api.post('/auth/login', payload).then(unwrap);
     // Normalize backend `{ token, admin }` → frontend `{ token, user }`
     return {
       ...body,
@@ -1457,7 +1462,7 @@ export const adminApi = {
       },
       patchStatus: (id, status) => {
         if (USE_MOCK || !base) return mock.update(endpoint, id, { status });
-        if (endpoint === 'consultants' || endpoint === 'country-managers') {
+        if (endpoint === 'consultants' || endpoint === 'country-managers' || endpoint === 'managers') {
           const isActive = status === 'active' || status === true || status === 'true';
           return api.patch(`${base}/${id}/status`, { isActive }).then(unwrap);
         }

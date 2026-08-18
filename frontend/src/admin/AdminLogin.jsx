@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage } from '../utils/apiError';
 
 export default function AdminLogin() {
   const { login } = useAuth();
@@ -13,11 +14,16 @@ export default function AdminLogin() {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
-      await login(data);
+      await login({
+        email: String(data.email || '').trim(),
+        password: String(data.password || '').trim(),
+      });
       toast.success('Welcome back!');
       navigate('/admin');
-    } catch {
-      toast.error('Invalid credentials');
+    } catch (err) {
+      toast.error(
+        getApiErrorMessage(err, err?.message || 'Invalid email or password')
+      );
     } finally {
       setLoading(false);
     }
@@ -36,11 +42,21 @@ export default function AdminLogin() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="label">Email</label>
-            <input type="email" className="input-field" {...register('email', { required: true })} />
+            <input
+              type="email"
+              autoComplete="email"
+              className="input-field"
+              {...register('email', { required: true })}
+            />
           </div>
           <div>
             <label className="label">Password</label>
-            <input type="password" className="input-field" {...register('password', { required: true })} />
+            <input
+              type="password"
+              autoComplete="current-password"
+              className="input-field"
+              {...register('password', { required: true })}
+            />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? 'Signing in...' : 'Sign In'}

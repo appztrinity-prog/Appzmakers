@@ -3,6 +3,11 @@ import { authApi } from '../api/services';
 
 const AuthContext = createContext(null);
 
+const normalizeCredentials = (credentials = {}) => ({
+  email: String(credentials.email || '').trim().toLowerCase(),
+  password: String(credentials.password || '').trim(),
+});
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const stored = localStorage.getItem('user');
@@ -30,12 +35,25 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (credentials) => {
-    const res = await authApi.login(credentials);
+    const payload = normalizeCredentials(credentials);
+    if (!payload.email || !payload.password) {
+      throw new Error('Email and password are required');
+    }
+
+    const res = await authApi.login(payload);
+    const token = res.data?.token;
     const user = res.data?.user || res.data?.admin;
-    const normalized = user
-      ? { ...user, name: user.fullName || user.name, role: user.role || user.userRole }
-      : user;
-    localStorage.setItem('token', res.data.token);
+
+    if (!token || !user) {
+      throw new Error('Login response was incomplete. Please try again.');
+    }
+
+    const normalized = {
+      ...user,
+      name: user.fullName || user.name,
+      role: user.role || user.userRole,
+    };
+    localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(normalized));
     setUser(normalized);
     return res;

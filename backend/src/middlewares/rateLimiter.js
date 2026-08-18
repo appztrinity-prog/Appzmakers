@@ -22,7 +22,7 @@ export const globalRateLimiter = rateLimit({
  */
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: env.isDevelopment ? 30 : 10,
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true,

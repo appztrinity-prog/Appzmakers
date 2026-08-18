@@ -8,7 +8,7 @@ import {
   changeStatus,
 } from '../controllers/awardController.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
-import { authorize } from '../middlewares/roleMiddleware.js';
+import { authorizeAdminPanel } from '../middlewares/roleMiddleware.js';
 import { validate } from '../middlewares/validationMiddleware.js';
 import {
   createAwardValidator,
@@ -17,10 +17,9 @@ import {
   changeStatusValidator,
   listAwardsValidator,
 } from '../validators/awardValidator.js';
-import { ROLES } from '../constants/index.js';
 
 const router = Router();
-const adminOnly = [authenticate, authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.CONTENT_MANAGER)];
+const adminOnly = [authenticate, authorizeAdminPanel];
 
 router.get('/', ...adminOnly, listAwardsValidator, validate, getAwards);
 router.post('/', ...adminOnly, createAwardValidator, validate, createAward);

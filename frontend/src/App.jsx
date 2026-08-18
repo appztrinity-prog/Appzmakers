@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import SettingsRoute from './components/SettingsRoute';
 
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
@@ -43,6 +44,7 @@ import AdminDirectors from './admin/AdminDirectors';
 import AdminAwards from './admin/AdminAwards';
 import AdminPartners from './admin/AdminPartners';
 import AdminLegalPages from './admin/AdminLegalPages';
+import AdminManagers from './admin/AdminManagers';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5 * 60 * 1000, retry: 1 } },
@@ -99,7 +101,8 @@ export default function App() {
               <Route path="admin/login" element={<AdminLogin />} />
               <Route path="admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
                 <Route index element={<Dashboard />} />
-                <Route path="settings" element={<AdminSettings />} />
+                <Route path="settings" element={<SettingsRoute><AdminSettings /></SettingsRoute>} />
+                <Route path="managers" element={<SettingsRoute><AdminManagers /></SettingsRoute>} />
                 <Route path="services" element={<AdminServices />} />
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="case-studies" element={<AdminCaseStudies />} />

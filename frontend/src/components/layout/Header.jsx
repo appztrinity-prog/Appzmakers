@@ -9,6 +9,7 @@ import MegaMenu from '../megaMenu/MegaMenu';
 import ResourcesMegaMenu from '../megaMenu/ResourcesMegaMenu';
 import { MegaMenuAccordion, MegaMenuMobileDrawer } from '../megaMenu/MegaMenuMobile';
 import { ResourcesMegaMenuAccordion, ResourcesMegaMenuMobileDrawer } from '../megaMenu/ResourcesMegaMenuMobile';
+import { useResourcesMegaMenu } from '../../hooks/useResourcesMegaMenu';
 
 const HOVER_CLOSE_DELAY_MS = 180;
 
@@ -47,6 +48,7 @@ function isNavItemActive(link, pathname, activeMegaMenu) {
 }
 
 export default function Header() {
+  const { hasResources, isLoading: resourcesLoading } = useResourcesMegaMenu();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState(null);
@@ -212,6 +214,11 @@ export default function Header() {
     setResourcesMobileDrawerOpen(false);
   };
 
+  const visibleNavLinks = navLinks.filter((link) => {
+    if (link.megaMenu === 'resources') return hasResources || resourcesLoading;
+    return true;
+  });
+
   const handleMegaToggle = (type) => {
     clearCloseTimer();
     setActiveMegaMenu((prev) => (prev === type ? null : type));
@@ -235,7 +242,7 @@ export default function Header() {
             </div>
 
             <nav className="hidden h-[92px] items-center gap-5 xl:gap-[32px] lg:flex" aria-label="Primary">
-              {navLinks.map((link) => {
+              {visibleNavLinks.map((link) => {
                 const active = isNavItemActive(link, location.pathname, activeMegaMenu);
                 const isOpen = activeMegaMenu === link.megaMenu;
 
@@ -323,7 +330,7 @@ export default function Header() {
             aria-label={activeMegaMenu === 'services' ? 'Services menu' : 'Resources menu'}
           >
             {activeMegaMenu === 'services' && <MegaMenu />}
-            {activeMegaMenu === 'resources' && <ResourcesMegaMenu />}
+            {activeMegaMenu === 'resources' && hasResources && <ResourcesMegaMenu />}
           </div>
         )}
 
@@ -338,7 +345,7 @@ export default function Header() {
               className="overflow-hidden border-b border-[#E8E4DF] bg-[#FAF9F6] lg:hidden"
             >
               <div className="mx-auto max-w-[1280px] space-y-1 p-4">
-                {navLinks.map((link) => {
+                {visibleNavLinks.map((link) => {
                   const active = location.pathname === link.path;
 
                   if (link.megaMenu === 'services') {
@@ -438,7 +445,7 @@ export default function Header() {
       </header>
 
       <MegaMenuMobileDrawer open={mobileDrawerOpen} onClose={closeMobile} />
-      <ResourcesMegaMenuMobileDrawer open={resourcesMobileDrawerOpen} onClose={closeMobile} />
+      <ResourcesMegaMenuMobileDrawer open={resourcesMobileDrawerOpen && hasResources} onClose={closeMobile} />
     </>
   );
 }

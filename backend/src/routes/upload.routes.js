@@ -8,15 +8,14 @@ import {
   getUploadedFile,
 } from '../controllers/uploadController.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
-import { authorize } from '../middlewares/roleMiddleware.js';
+import { authorizeAdminPanel } from '../middlewares/roleMiddleware.js';
 import { uploadSingle, requireFile } from '../middlewares/uploadMiddleware.js';
-import { ROLES } from '../constants/index.js';
 
 const router = Router();
 
 const adminOnly = [
   authenticate,
-  authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.CONTENT_MANAGER),
+  authorizeAdminPanel,
 ];
 
 router.post(

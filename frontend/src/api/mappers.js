@@ -242,6 +242,18 @@ export const normalizeAdminRow = (endpoint, row) => {
     };
   }
 
+  if (endpoint === 'managers') {
+    const isActive = base.isActive ?? base.is_active ?? true;
+    return {
+      ...base,
+      full_name: base.fullName || base.full_name,
+      name: base.fullName || base.full_name,
+      is_active: isActive,
+      status: isActive ? 'active' : 'inactive',
+      last_login: base.lastLogin || base.last_login,
+    };
+  }
+
   if (endpoint === 'directors') {
     const asList = (value) => {
       if (Array.isArray(value)) return value;
@@ -625,6 +637,16 @@ export const mapAdminPayload = (endpoint, data) => {
     };
   }
 
+  if (endpoint === 'managers') {
+    const payload = {
+      fullName: String(raw.fullName || raw.full_name || raw.name || '').trim(),
+      email: String(raw.email || '').trim().toLowerCase(),
+      isActive: raw.isActive ?? raw.is_active ?? raw.status !== 'inactive',
+    };
+    if (raw.password) payload.password = String(raw.password).trim();
+    return payload;
+  }
+
   if (endpoint === 'directors') {
     const asList = (value) => {
       if (Array.isArray(value)) return value;
@@ -873,7 +895,6 @@ export const mapAdminPayload = (endpoint, data) => {
 export const SETTINGS_UI_MAP = [
   { uiKey: 'company_logo', apiKey: 'companyLogo', label: 'Company Logo', section: 'media' },
   { uiKey: 'home_banner', apiKey: 'homeBanner', label: 'Home Page Banner', section: 'media' },
-  { uiKey: 'company_name', apiKey: 'companyName', label: 'Company Name', section: 'company' },
   { uiKey: 'company_tagline', apiKey: 'companyTagline', label: 'Tagline', section: 'company', wide: true },
   {
     uiKey: 'company_description',
@@ -1003,6 +1024,7 @@ const STATUS_TOGGLE_MAP = {
   awards: { active: 'inactive', inactive: 'active' },
   partners: { active: 'inactive', inactive: 'active' },
   'legal-pages': { published: 'draft', draft: 'published', archived: 'draft' },
+  managers: { active: 'inactive', inactive: 'active' },
   jobs: { published: 'draft', draft: 'published', closed: 'draft', archived: 'draft' },
   consultants: { active: 'inactive', inactive: 'active' },
   'country-managers': { active: 'inactive', inactive: 'active' },
@@ -1046,6 +1068,7 @@ export const STATUS_PATCH_ENDPOINTS = new Set([
   'awards',
   'partners',
   'legal-pages',
+  'managers',
   'jobs',
   'consultants',
   'country-managers',

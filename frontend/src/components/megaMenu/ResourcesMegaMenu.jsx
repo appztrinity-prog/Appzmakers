@@ -1,19 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaArrowRight, FaChevronRight } from 'react-icons/fa6';
-import { resourcesCategories, resourcesQuickLinks } from '../../data/resourcesMenuData';
+import { useResourcesMegaMenu } from '../../hooks/useResourcesMegaMenu';
 
 export default function ResourcesMegaMenu() {
-  const [activeId, setActiveId] = useState(resourcesCategories[0].id);
-  const activeCategory = resourcesCategories.find((c) => c.id === activeId) || resourcesCategories[0];
+  const { categories, quickLinks, isLoading } = useResourcesMegaMenu();
+  const [activeId, setActiveId] = useState(categories[0]?.id);
+
+  useEffect(() => {
+    if (!categories.length) return;
+    if (!categories.some((c) => c.id === activeId)) {
+      setActiveId(categories[0].id);
+    }
+  }, [categories, activeId]);
+
+  const activeCategory = categories.find((c) => c.id === activeId) || categories[0];
+
+  if (isLoading && !categories.length) {
+    return (
+      <div className="flex h-[280px] items-center justify-center bg-white text-sm text-slate-500">
+        Loading resources…
+      </div>
+    );
+  }
+
+  if (!activeCategory) {
+    return (
+      <div className="flex h-[280px] flex-col items-center justify-center gap-3 bg-white px-6 text-center">
+        <p className="text-sm text-slate-500">No blogs or events published yet.</p>
+      </div>
+    );
+  }
 
   return (
     <div
       className="grid h-full w-full select-none grid-cols-[260px_1fr_300px] gap-0 bg-[#FFFFFF] px-6 pb-5 pt-5"
       style={{ height: 'min(520px, calc(100vh - var(--navbar-height)))' }}
     >
-      {/* Column 1 — Resource Categories (Sidebar) (260px) */}
       <aside className="mega-scroll w-[260px] shrink-0 border-r border-slate-100 bg-white pr-4">
         <div className="px-3 pb-2 pt-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
@@ -21,7 +45,7 @@ export default function ResourcesMegaMenu() {
           </p>
         </div>
         <ul className="space-y-1">
-          {resourcesCategories.map((cat) => {
+          {categories.map((cat) => {
             const active = cat.id === activeId;
             return (
               <li key={cat.id}>
@@ -48,7 +72,6 @@ export default function ResourcesMegaMenu() {
         </ul>
       </aside>
 
-      {/* Column 2 — Selected Category Content (Center Column: 1fr) */}
       <div className="mega-scroll flex flex-1 flex-col border-r border-slate-100 px-4">
         <AnimatePresence mode="wait">
           <motion.div
@@ -71,14 +94,14 @@ export default function ResourcesMegaMenu() {
             <div className="space-y-3 pr-2">
               <div className="grid grid-cols-2 gap-3">
                 {activeCategory.items.map((item) => (
-                  <div key={item.title} className="group cursor-pointer">
+                  <Link key={item.path} to={item.path} className="group cursor-pointer">
                     <h4 className="truncate text-[14px] font-bold leading-snug text-slate-800 transition-colors group-hover:text-[#1D4ED8]">
                       {item.title}
                     </h4>
                     <p className="mt-0.5 line-clamp-1 text-[12px] leading-normal text-slate-500">
                       {item.desc}
                     </p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -96,7 +119,6 @@ export default function ResourcesMegaMenu() {
         </AnimatePresence>
       </div>
 
-      {/* Column 3 — Quick Links (Right Column: 300px) */}
       <aside className="mega-scroll flex w-[300px] shrink-0 flex-col bg-white pl-4">
         <div className="pb-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
@@ -104,7 +126,7 @@ export default function ResourcesMegaMenu() {
           </p>
         </div>
         <ul className="space-y-2">
-          {resourcesQuickLinks.map((link) => (
+          {quickLinks.map((link) => (
             <li key={link.label}>
               <Link
                 to={link.path}

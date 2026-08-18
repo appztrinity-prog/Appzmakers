@@ -2,11 +2,16 @@ import { body } from 'express-validator';
 import { emailField, passwordField } from './common.validators.js';
 
 export const loginValidator = [
-  emailField('email'),
-  body('password')
+  body('email')
+    .trim()
     .notEmpty()
-    .withMessage('Password is required')
-    .isLength({ min: 1 })
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Valid email is required')
+    .customSanitizer((value) => String(value || '').trim().toLowerCase()),
+  body('password')
+    .trim()
+    .notEmpty()
     .withMessage('Password is required'),
 ];
 
