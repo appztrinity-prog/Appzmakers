@@ -90,7 +90,14 @@ class TeamRepository extends BaseRepository {
           model: TeamMember,
           as: 'members',
           required: false,
-          attributes: ['id', 'fullName', 'designation', 'displayOrder', 'status'],
+          attributes: [
+            'id',
+            'fullName',
+            'designation',
+            'displayOrder',
+            'status',
+            'profileImage',
+          ],
         },
         {
           model: CaseStudy,

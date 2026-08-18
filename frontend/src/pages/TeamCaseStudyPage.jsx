@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { publicApi, homeApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import SectionTitle from '../components/ui/SectionTitle';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 export function TeamPage() {
   const { data, isLoading } = useQuery({ queryKey: ['team'], queryFn: () => publicApi.getTeam({ limit: 50 }) });
@@ -18,7 +19,11 @@ export function TeamPage() {
           {data?.data?.map((m) => (
             <Link key={m.id} to={`/team/${m.slug || m.id}`} className="card p-6 text-center hover:-translate-y-1">
               {m.photo ? (
-                <img src={m.photo} alt={m.name} className="w-28 h-28 rounded-full mx-auto mb-4 object-cover" />
+                <img
+                  src={resolveMediaUrl(m.photo)}
+                  alt={m.name}
+                  className="w-28 h-28 rounded-full mx-auto mb-4 object-cover"
+                />
               ) : (
                 <div className="w-28 h-28 rounded-full mx-auto mb-4 bg-primary-100 flex items-center justify-center text-3xl font-bold text-primary-700">{(m.name || '?')[0]}</div>
               )}
@@ -42,7 +47,13 @@ export function TeamDetailPage() {
   return (
     <section className="section-padding">
       <div className="container-custom max-w-3xl text-center">
-        {m.photo && <img src={m.photo} alt={m.name} className="w-40 h-40 rounded-full mx-auto mb-6 object-cover" />}
+        {m.photo && (
+          <img
+            src={resolveMediaUrl(m.photo)}
+            alt={m.name}
+            className="w-40 h-40 rounded-full mx-auto mb-6 object-cover"
+          />
+        )}
         <h1 className="text-3xl font-bold">{m.name}</h1>
         <p className="text-accent-600 font-semibold mb-6">{m.position}</p>
         <p className="text-gray-600 leading-relaxed">{m.description}</p>
@@ -61,7 +72,13 @@ export function FounderPage() {
     <>
       <section className="bg-gradient-to-r from-primary-800 to-primary-900 py-20">
         <div className="container-custom flex flex-col md:flex-row items-center gap-8">
-          {founder.photo && <img src={founder.photo} alt={founder.name} className="w-48 h-48 rounded-full object-cover border-4 border-white/20" />}
+          {founder.photo && (
+            <img
+              src={resolveMediaUrl(founder.photo)}
+              alt={founder.name}
+              className="w-48 h-48 rounded-full object-cover border-4 border-white/20"
+            />
+          )}
           <div className="text-center md:text-left">
             <h1 className="text-4xl font-bold text-white">{founder.name}</h1>
             <p className="text-accent-400 text-lg">{founder.title}</p>
