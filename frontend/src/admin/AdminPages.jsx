@@ -5,6 +5,12 @@ import toast from 'react-hot-toast';
 import { DataTable } from './components/DataTable';
 import { SETTINGS_UI_MAP, settingsFromApi } from '../api/mappers';
 import { resolveMediaUrl } from '../utils/mediaUrl';
+import {
+  isValidSriLankaMobile,
+  sanitizeSriLankaMobileInput,
+  SRI_LANKA_MOBILE_HELP,
+} from '../utils/sriLankaPhone';
+import { getApiErrorMessage, mapApiFieldErrors, isValidEmail, EMAIL_HELP } from '../utils/apiError';
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaStar, FaRegStar, FaSync, FaEye } from 'react-icons/fa';
 import ConfirmDialog from './components/ConfirmDialog';
 import Modal from './components/Modal';
@@ -2810,13 +2816,17 @@ export function AdminSettings() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['admin-settings'], queryFn: adminApi.getSettings });
   const [form, setForm] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [homeBannerFile, setHomeBannerFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
 
-  const settings = data?.data || {};
-
   useEffect(() => {
-    if (data?.data) setForm({ ...data.data });
+    if (!data?.data) return;
+    const next = { ...data.data };
+    if (next.phone) next.phone = sanitizeSriLankaMobileInput(next.phone);
+    if (next.whatsapp) next.whatsapp = sanitizeSriLankaMobileInput(next.whatsapp);
+    setForm(next);
+    setFieldErrors({});
   }, [data]);
 
   const invalidateSettings = () => {
@@ -2832,7 +2842,14 @@ export function AdminSettings() {
       invalidateSettings();
     },
     onError: (err) => {
-      toast.error(err?.response?.data?.message || err?.response?.data?.errors?.[0]?.msg || 'Failed to save settings');
+      const apiFieldMap = Object.fromEntries(
+        SETTINGS_UI_MAP.map((f) => [f.apiKey, f.uiKey])
+      );
+      const mapped = mapApiFieldErrors(err, apiFieldMap);
+      if (Object.keys(mapped).length) {
+        setFieldErrors(mapped);
+      }
+      toast.error(getApiErrorMessage(err, 'Failed to save settings'));
     },
   });
 
@@ -2868,10 +2885,74 @@ export function AdminSettings() {
 
   const setField = (key, value) => {
     setForm((prev) => ({ ...(prev || {}), [key]: value }));
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const validateSriLankaField = (key, value) => {
+    if (value && !isValidSriLankaMobile(value)) {
+      return SRI_LANKA_MOBILE_HELP;
+    }
+    return '';
+  };
+
+  const validateEmailField = (value) => {
+    if (value && !isValidEmail(value)) {
+      return EMAIL_HELP;
+    }
+    return '';
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    const phoneError = validateSriLankaField('phone', form?.phone);
+    const whatsappError = validateSriLankaField('whatsapp', form?.whatsapp);
+    const emailError = validateEmailField(form?.email);
+    const supportEmailError = validateEmailField(form?.support_email);
+    if (phoneError) errors.phone = phoneError;
+    if (whatsappError) errors.whatsapp = whatsappError;
+    if (emailError) errors.email = emailError;
+    if (supportEmailError) errors.support_email = supportEmailError;
+    return errors;
+  };
+
+  const getInputValue = (field, value) => {
+    if (field.validate === 'sriLankaMobile') {
+      return sanitizeSriLankaMobileInput(value);
+    }
+    return value;
+  };
+
+  const handleBlur = (field) => {
+    let error = '';
+    if (field.validate === 'sriLankaMobile') {
+      error = validateSriLankaField(field.uiKey, form?.[field.uiKey]);
+    } else if (field.validate === 'email') {
+      error = validateEmailField(form?.[field.uiKey]);
+    } else {
+      return;
+    }
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (error) next[field.uiKey] = error;
+      else delete next[field.uiKey];
+      return next;
+    });
   };
 
   const handleSave = () => {
     if (!form) return;
+    const errors = validateForm();
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      toast.error(Object.values(errors)[0]);
+      return;
+    }
+    setFieldErrors({});
     const {
       company_logo: _logo,
       home_banner: _banner,
@@ -2926,12 +3007,35 @@ export function AdminSettings() {
                       />
                     ) : (
                       <input
-                        className="input-field"
+                        className={`input-field${fieldErrors[f.uiKey] ? ' border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}`}
+                        type={
+                          f.validate === 'sriLankaMobile'
+                            ? 'tel'
+                            : f.validate === 'email'
+                              ? 'email'
+                              : 'text'
+                        }
+                        inputMode={f.validate === 'sriLankaMobile' ? 'tel' : undefined}
+                        autoComplete={
+                          f.validate === 'sriLankaMobile'
+                            ? 'tel'
+                            : f.validate === 'email'
+                              ? 'email'
+                              : undefined
+                        }
+                        maxLength={f.validate === 'sriLankaMobile' ? 12 : undefined}
                         value={form[f.uiKey] || ''}
-                        onChange={(e) => setField(f.uiKey, e.target.value)}
+                        placeholder={f.placeholder || ''}
+                        onChange={(e) => setField(f.uiKey, getInputValue(f, e.target.value))}
+                        onBlur={() => handleBlur(f)}
                       />
                     )}
-                    {f.help && <p className="mt-1 text-xs text-gray-400">{f.help}</p>}
+                    {fieldErrors[f.uiKey] && (
+                      <p className="mt-1 text-xs text-red-500">{fieldErrors[f.uiKey]}</p>
+                    )}
+                    {f.help && !fieldErrors[f.uiKey] && (
+                      <p className="mt-1 text-xs text-gray-400">{f.help}</p>
+                    )}
                   </div>
                 ))}
               </div>

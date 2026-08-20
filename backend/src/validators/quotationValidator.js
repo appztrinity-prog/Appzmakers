@@ -22,12 +22,16 @@ export const submitQuotationValidator = [
     .notEmpty()
     .withMessage('Email is required')
     .isEmail()
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
     .normalizeEmail(),
   body('phone')
     .trim()
     .notEmpty()
     .withMessage('Phone is required')
-    .isLength({ min: 5, max: 30 }),
+    .isLength({ min: 8, max: 30 })
+    .withMessage('Please enter a valid phone number for your country.')
+    .matches(/^\+[1-9]\d{6,29}$/)
+    .withMessage('Please enter a valid international phone number (e.g. +94771234567).'),
   body('projectTitle')
     .trim()
     .notEmpty()

@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 import DynamicIcon from '../ui/DynamicIcon';
 import { fadeUp, stagger, viewport } from './motion';
-import { featuredServices as fallbackServices } from '../../data/homeData';
 import { publicApi } from '../../api/services';
 
 export default function FeaturedServices() {
@@ -22,7 +21,9 @@ export default function FeaturedServices() {
       slug: s.slug,
     }));
 
-  const services = apiServices.length ? apiServices : fallbackServices;
+  const services = apiServices;
+
+  if (!services.length) return null;
 
   return (
     <section className="section-padding bg-section">

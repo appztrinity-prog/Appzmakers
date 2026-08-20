@@ -10,7 +10,6 @@ import {
   heroBadges,
   companyHighlights,
   heroTrustStats,
-  heroCompanyDescription,
 } from '../../data/homeData';
 import heroImage from '../../assets/hero.png';
 import { useQuery } from '@tanstack/react-query';
@@ -37,10 +36,8 @@ export default function PremiumHero() {
   const settings = normalizePublicSettings(settingsRes);
   const homeBannerSrc = resolveMediaUrl(settings.homeBanner) || heroImage;
   const companyName = settings.companyName || 'AppZ Makers';
-  const tagline = settings.companyTagline || 'Innovative IT Solutions that Drive Growth';
-  const description =
-    settings.companyDescription ||
-    'We partner with ambitious businesses to design, build, and scale enterprise-grade software that delivers measurable impact.';
+  const tagline = settings.companyTagline || '';
+  const description = settings.companyDescription || '';
 
   return (
     <section className="relative min-h-[90vh] overflow-hidden bg-gradient-to-br from-section via-white to-canvas">
@@ -68,16 +65,20 @@ export default function PremiumHero() {
                 Welcome to {companyName}
               </motion.span>
 
+              {tagline && (
               <motion.h1
                 variants={fadeUp}
                 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-primary-900 sm:text-5xl"
               >
                 {tagline}
               </motion.h1>
+              )}
 
+              {description && (
               <motion.p variants={fadeUp} className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
                 {description}
               </motion.p>
+              )}
 
               <motion.div variants={fadeUp} className="mt-7 flex flex-wrap gap-4">
                 <Link to="/contact" className="btn-primary">
@@ -184,6 +185,7 @@ export default function PremiumHero() {
           </div>
         </motion.div>
 
+        {description && (
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -192,14 +194,15 @@ export default function PremiumHero() {
           className="mt-10 rounded-2xl border border-primary-100 bg-gradient-to-br from-primary-50/80 to-white p-5 sm:mt-12 sm:p-6"
         >
           <h3 className="text-lg font-extrabold text-primary-900 sm:text-xl">
-            {heroCompanyDescription.title}
+            About {companyName}
           </h3>
-          {heroCompanyDescription.content.split('\n\n').map((paragraph) => (
+          {description.split('\n\n').map((paragraph) => (
             <p key={paragraph.slice(0, 32)} className="mt-3 text-sm leading-relaxed text-muted sm:text-[0.95rem]">
               {paragraph}
             </p>
           ))}
         </motion.div>
+        )}
       </div>
     </section>
   );

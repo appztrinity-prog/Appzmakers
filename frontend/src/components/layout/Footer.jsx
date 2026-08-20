@@ -6,30 +6,8 @@ import { FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram, FaYoutube, FaPaperP
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { publicApi, homeApi } from '../../api/services';
 import { formatSettingsAddress, normalizePublicSettings } from '../../api/mappers';
+import { getApiErrorMessage, isValidEmail, EMAIL_HELP } from '../../utils/apiError';
 import Logo from '../ui/Logo';
-
-const quickLinks = [
-  { label: 'Home', path: '/' },
-  { label: 'About', path: '/about' },
-  { label: 'Portfolio', path: '/portfolio' },
-  { label: 'Case Studies', path: '/case-studies' },
-  { label: 'Careers', path: '/careers' },
-  { label: 'Contact', path: '/contact' },
-];
-
-const serviceLinks = [
-  { label: 'Web Application Development', path: '/services/web-application-development' },
-  { label: 'Mobile Application Development', path: '/services/mobile-application-development' },
-  { label: 'UI/UX Design', path: '/services/ui-ux-design' },
-  { label: 'Cloud Solutions', path: '/services/cloud-solutions' },
-  { label: 'AI Solutions', path: '/services/ai-solutions' },
-];
-
-const productLinks = [
-  { label: 'AppZ CRM', path: '/products/appz-crm' },
-  { label: 'AppZ HR', path: '/products/appz-hr' },
-  { label: 'AppZ Analytics', path: '/products' },
-];
 
 export default function Footer() {
   const [email, setEmail] = useState('');
@@ -54,9 +32,7 @@ export default function Footer() {
     { icon: FaYoutube, url: settings.youtube, label: 'YouTube' },
   ].filter((item) => item.url);
 
-  const description =
-    settings.companyDescription ||
-    'AppZ Makers delivers innovative, enterprise-grade IT solutions that help startups and enterprises innovate, build, and lead in the digital era.';
+  const description = settings.companyDescription || '';
 
   const copyright =
     settings.copyrightText ||
@@ -68,9 +44,39 @@ export default function Footer() {
   });
   const legalPages = (legalPagesRes?.data || []).filter((p) => p.slug);
 
+  const { data: servicesRes } = useQuery({
+    queryKey: ['footer-services'],
+    queryFn: () => publicApi.getServices({ limit: 8, status: 'active' }),
+  });
+  const serviceLinks = (servicesRes?.data || [])
+    .filter((s) => s.slug && s.title)
+    .slice(0, 6)
+    .map((s) => ({ label: s.title, path: `/services/${s.slug}` }));
+
+  const { data: productsRes } = useQuery({
+    queryKey: ['footer-products'],
+    queryFn: () => publicApi.getProducts({ limit: 6, status: 'published' }),
+  });
+  const productLinks = (productsRes?.data || [])
+    .filter((p) => p.slug && p.title)
+    .slice(0, 6)
+    .map((p) => ({ label: p.title, path: `/products/${p.slug}` }));
+
+  const quickLinks = [
+    { label: 'Home', path: '/' },
+    { label: 'About', path: '/about' },
+    { label: 'Case Studies', path: '/case-studies' },
+    { label: 'Careers', path: '/careers' },
+    { label: 'Contact', path: '/contact' },
+  ];
+
   const subscribe = async (e) => {
     e.preventDefault();
     if (!email) return;
+    if (!isValidEmail(email)) {
+      toast.error(EMAIL_HELP);
+      return;
+    }
     setLoading(true);
     try {
       await publicApi.submitNewsletter({ email, source: 'footer' });
@@ -81,7 +87,7 @@ export default function Footer() {
       if (err?.response?.status === 409 || /already subscribed/i.test(msg)) {
         toast.error('You are already subscribed to our newsletter.');
       } else {
-        toast.error(msg || 'Unable to subscribe right now. Please try again.');
+        toast.error(getApiErrorMessage(err, 'Unable to subscribe right now. Please try again.'));
       }
     } finally {
       setLoading(false);
@@ -114,7 +120,9 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 xl:grid-cols-5">
           <div className="xl:col-span-2">
             <Logo variant="light" />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">{description}</p>
+            {description && (
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">{description}</p>
+            )}
             {socials.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-3">
                 {socials.map(({ icon: Icon, url, label }) => (
@@ -144,24 +152,34 @@ export default function Footer() {
             </ul>
           </div>
 
+          {(serviceLinks.length > 0 || productLinks.length > 0) && (
           <div>
-            <h4 className="mb-5 font-bold text-white">Services</h4>
-            <ul className="space-y-3 text-sm">
-              {serviceLinks.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-            <h4 className="mb-5 mt-8 font-bold text-white">Products</h4>
-            <ul className="space-y-3 text-sm">
-              {productLinks.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
-                </li>
-              ))}
-            </ul>
+            {serviceLinks.length > 0 && (
+              <>
+                <h4 className="mb-5 font-bold text-white">Services</h4>
+                <ul className="space-y-3 text-sm">
+                  {serviceLinks.map((l) => (
+                    <li key={l.path}>
+                      <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {productLinks.length > 0 && (
+              <>
+                <h4 className={`mb-5 font-bold text-white${serviceLinks.length ? ' mt-8' : ''}`}>Products</h4>
+                <ul className="space-y-3 text-sm">
+                  {productLinks.map((l) => (
+                    <li key={l.path}>
+                      <Link to={l.path} className="transition-colors hover:text-accent-400">{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
+          )}
 
           <div>
             <h4 className="mb-5 font-bold text-white">Contact</h4>

@@ -1,13 +1,15 @@
 import { body } from 'express-validator';
+import { isValidSriLankaMobile, SRI_LANKA_MOBILE_HELP } from '../utils/sriLankaPhone.js';
 
 const optionalEmail = (field) =>
   body(field)
     .optional({ values: 'falsy' })
+    .trim()
     .isEmail()
-    .withMessage(`${field} must be a valid email`)
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
     .normalizeEmail()
     .isLength({ max: 191 })
-    .withMessage(`${field} must be at most 191 characters`);
+    .withMessage('Email must be at most 191 characters');
 
 const optionalUrl = (field, max = 500) =>
   body(field)
@@ -27,13 +29,16 @@ const optionalUrl = (field, max = 500) =>
       }
     });
 
-const optionalPhone = (field) =>
+const optionalSriLankaMobile = (field) =>
   body(field)
     .optional({ values: 'falsy' })
-    .isLength({ min: 7, max: 30 })
-    .withMessage(`${field} must be between 7 and 30 characters`)
-    .matches(/^[+\d][\d\s\-()]*$/)
-    .withMessage(`${field} must be a valid phone number`);
+    .trim()
+    .isLength({ min: 10, max: 12 })
+    .withMessage(`${field} must be 10 digits (07X) or 12 chars (+94 7X)`)
+    .custom((value) => {
+      if (!value || isValidSriLankaMobile(value)) return true;
+      throw new Error(SRI_LANKA_MOBILE_HELP);
+    });
 
 /**
  * PUT /api/admin/settings validation
@@ -59,8 +64,8 @@ export const updateSettingsValidator = [
 
   optionalEmail('contactEmail'),
   optionalEmail('supportEmail'),
-  optionalPhone('phoneNumber'),
-  optionalPhone('whatsappNumber'),
+  optionalSriLankaMobile('phoneNumber'),
+  optionalSriLankaMobile('whatsappNumber'),
 
   body('address')
     .optional({ values: 'falsy' })

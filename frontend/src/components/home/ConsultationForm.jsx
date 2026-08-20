@@ -6,11 +6,21 @@ import toast from 'react-hot-toast';
 import { FaEnvelope, FaLocationDot, FaPhone } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../../api/services';
 import { formatSettingsAddress, normalizePublicSettings } from '../../api/mappers';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { COUNTRY_PHONE_OPTIONS, findCountryByCode } from '../../utils/countryOptions';
+import {
+  buildInternationalPhone,
+  sanitizePhoneDigits,
+  validateInternationalPhone,
+} from '../../utils/internationalPhone';
 import { fadeLeft, fadeRight, fadeUp, viewport } from './motion';
 
 export default function ConsultationForm() {
   const [loading, setLoading] = useState(false);
   const [countries, setCountries] = useState([]);
+  const [phoneCountryCode, setPhoneCountryCode] = useState('LK');
+  const [phoneLocal, setPhoneLocal] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   const { data: settingsRes } = useQuery({
     queryKey: ['public-settings'],
@@ -22,6 +32,9 @@ export default function ConsultationForm() {
   const contactEmail = settings.email;
   const normalizedPhone = phone ? String(phone).replace(/[^\d+]/g, '') : '';
   const formattedAddress = formatSettingsAddress(settings);
+
+  const selectedPhoneCountry = findCountryByCode(phoneCountryCode);
+  const phonePlaceholder = selectedPhoneCountry.dialCode ? '771234567' : '+14155552671';
 
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -38,13 +51,35 @@ export default function ConsultationForm() {
       .catch(() => setCountries([]));
   }, []);
 
+  const handlePhoneCountryChange = (code) => {
+    setPhoneCountryCode(code);
+    setPhoneLocal('');
+    setPhoneError('');
+  };
+
   const onSubmit = async (data) => {
+    const phoneValidationError = validateInternationalPhone(
+      selectedPhoneCountry.dialCode,
+      phoneLocal
+    );
+    if (phoneValidationError) {
+      setPhoneError(phoneValidationError);
+      toast.error(phoneValidationError);
+      return;
+    }
+    setPhoneError('');
+
+    const internationalPhone = buildInternationalPhone(
+      selectedPhoneCountry.dialCode,
+      phoneLocal
+    );
+
     setLoading(true);
     try {
       await publicApi.submitConsultation({
         fullName: data.name,
         email: data.email,
-        phone: data.phone,
+        phone: internationalPhone,
         companyName: data.business,
         countryId: Number(data.countryId),
         preferredDate: data.preferredDate,
@@ -56,12 +91,11 @@ export default function ConsultationForm() {
       });
       toast.success('Consultation request submitted!');
       reset();
+      setPhoneCountryCode('LK');
+      setPhoneLocal('');
+      setPhoneError('');
     } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.response?.data?.errors?.[0]?.msg ||
-        'Something went wrong. Please try again.';
-      toast.error(message);
+      toast.error(getApiErrorMessage(error, 'Something went wrong. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -134,18 +168,63 @@ export default function ConsultationForm() {
                 <label className="label" htmlFor="email">Email</label>
                 <input id="email" type="email" className="input-field" {...register('email', { required: true })} placeholder="you@company.com" />
               </div>
-              <div>
-                <label className="label" htmlFor="phone">Phone</label>
-                <input id="phone" className="input-field" {...register('phone', { required: true })} placeholder="+1 (555) 000-0000" />
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="phone-local">Phone</label>
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                  <select
+                    id="phone-country"
+                    className="input-field"
+                    value={phoneCountryCode}
+                    onChange={(e) => handlePhoneCountryChange(e.target.value)}
+                  >
+                    {COUNTRY_PHONE_OPTIONS.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.dialCode ? `${c.name} (${c.dialCode})` : c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex gap-2">
+                    {selectedPhoneCountry.dialCode ? (
+                      <span className="input-field flex w-24 shrink-0 items-center justify-center bg-slate-50 text-sm font-semibold text-primary-800">
+                        {selectedPhoneCountry.dialCode}
+                      </span>
+                    ) : null}
+                    <input
+                      id="phone-local"
+                      type="tel"
+                      required
+                      className={`input-field flex-1${phoneError ? ' border-rose-500' : ''}`}
+                      value={phoneLocal}
+                      onChange={(e) => {
+                        const allowPlus = !selectedPhoneCountry.dialCode;
+                        setPhoneLocal(
+                          sanitizePhoneDigits(e.target.value, { allowLeadingPlus: allowPlus })
+                        );
+                        if (phoneError) setPhoneError('');
+                      }}
+                      placeholder={phonePlaceholder}
+                      inputMode="tel"
+                    />
+                  </div>
+                </div>
+                {phoneError ? (
+                  <p className="mt-1 text-xs text-rose-500">{phoneError}</p>
+                ) : (
+                  <p className="mt-1 text-xs text-muted">
+                    {selectedPhoneCountry.dialCode
+                      ? `Example: ${selectedPhoneCountry.dialCode}771234567`
+                      : 'Enter your full number with country code, e.g. +14155552671'}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="label" htmlFor="business">Company</label>
                 <input id="business" className="input-field" {...register('business')} placeholder="Company name" />
               </div>
               <div>
-                <label className="label" htmlFor="countryId">Country</label>
+                <label className="label" htmlFor="countryId">Consultant country</label>
                 <select id="countryId" className="input-field" {...register('countryId', { required: true })}>
-                  <option value="">Select country</option>
+                  <option value="">Select consultant country</option>
                   {countries.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.countryName || c.name}

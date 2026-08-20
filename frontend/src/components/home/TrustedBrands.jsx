@@ -1,8 +1,18 @@
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { fadeUp, stagger, viewport } from './motion';
-import { trustedBrands } from '../../data/homeData';
+import { publicApi } from '../../api/services';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 export default function TrustedBrands() {
+  const { data } = useQuery({
+    queryKey: ['public-partners'],
+    queryFn: () => publicApi.getPartners({ limit: 20, status: 'active' }),
+  });
+
+  const brands = (data?.data || []).filter((p) => p.name);
+  if (!brands.length) return null;
+
   return (
     <section className="border-y border-slate-100 bg-white py-10">
       <div className="container-custom">
@@ -23,15 +33,28 @@ export default function TrustedBrands() {
           viewport={viewport}
           className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:gap-x-14"
         >
-          {trustedBrands.map((brand) => (
-            <motion.div
-              key={brand}
-              variants={fadeUp}
-              className="text-xl font-extrabold tracking-tight text-slate-300 transition-colors duration-300 hover:text-primary-600 md:text-2xl"
-            >
-              {brand}
-            </motion.div>
-          ))}
+          {brands.map((brand) => {
+            const logo = resolveMediaUrl(brand.logo);
+            return (
+              <motion.div
+                key={brand.id || brand.name}
+                variants={fadeUp}
+                className="flex items-center justify-center"
+              >
+                {logo ? (
+                  <img
+                    src={logo}
+                    alt={brand.name}
+                    className="h-10 max-w-[140px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
+                  />
+                ) : (
+                  <span className="text-xl font-extrabold tracking-tight text-slate-300 transition-colors duration-300 hover:text-primary-600 md:text-2xl">
+                    {brand.name}
+                  </span>
+                )}
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

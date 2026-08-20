@@ -28,14 +28,7 @@ const unwrap = (response) => response.data;
 
 const safeGet = async (realFn, mockFn) => {
   if (USE_MOCK) return mockFn();
-  try {
-    return await realFn();
-  } catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn('[api] falling back to mock:', error?.response?.status || error.message);
-    }
-    return mockFn();
-  }
+  return realFn();
 };
 
 const entriesFrom = (data) => {
@@ -484,6 +477,12 @@ export const publicApi = {
   getCountryManagers: (countryId) =>
     api.get(`/countries/${countryId}/managers`).then(unwrap),
 
+  getPartners: (params) =>
+    safeGet(
+      () => api.get('/partners', { params }).then(unwrap).then(withMetaAsPagination),
+      () => Promise.resolve({ success: true, data: [] })
+    ),
+
   getServices: (params) =>
     safeGet(
       () => api.get('/services', { params }).then(unwrap).then(withMetaAsPagination),
@@ -827,10 +826,7 @@ export const publicApi = {
     ),
 
   getBranches: () =>
-    safeGet(
-      () => mock.getActive('branches'),
-      () => mock.getActive('branches')
-    ),
+    Promise.resolve({ success: true, data: [] }),
 
   submitConsultation: async (data) => {
     if (USE_MOCK) return mock.create('consultations', entriesFrom(data));
@@ -959,6 +955,7 @@ export const publicApi = {
       fd.append('budget', raw.project_budget || raw.budget);
     }
     if (raw.timeline) fd.append('timeline', raw.timeline);
+    if (raw.country) fd.append('country', raw.country);
     if (raw.currency) fd.append('currency', raw.currency);
 
     const file = raw.srs || raw.srs_file || raw.file;

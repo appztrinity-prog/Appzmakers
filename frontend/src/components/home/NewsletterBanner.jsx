@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { FaPaperPlane } from 'react-icons/fa6';
 import { publicApi } from '../../api/services';
+import { getApiErrorMessage, isValidEmail, EMAIL_HELP } from '../../utils/apiError';
 import { fadeUp, viewport } from './motion';
 
 export default function NewsletterBanner() {
@@ -12,6 +13,10 @@ export default function NewsletterBanner() {
   const submit = async (e) => {
     e.preventDefault();
     if (!email) return;
+    if (!isValidEmail(email)) {
+      toast.error(EMAIL_HELP);
+      return;
+    }
     setLoading(true);
     try {
       await publicApi.submitNewsletter({ email, source: 'homepage' });
@@ -22,7 +27,7 @@ export default function NewsletterBanner() {
       if (err?.response?.status === 409 || /already subscribed/i.test(msg)) {
         toast.error('You are already subscribed to our newsletter.');
       } else {
-        toast.error(msg || 'Unable to subscribe right now. Please try again.');
+        toast.error(getApiErrorMessage(err, 'Unable to subscribe right now. Please try again.'));
       }
     } finally {
       setLoading(false);

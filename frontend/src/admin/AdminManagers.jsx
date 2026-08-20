@@ -4,6 +4,15 @@ import toast from 'react-hot-toast';
 import { FaEdit, FaPlus, FaSearch, FaTrash, FaUserShield } from 'react-icons/fa';
 import { adminApi } from '../api/services';
 import { formatAdminRole } from '../utils/adminRoles';
+import {
+  getApiErrorMessage,
+  mapManagerFormErrors,
+  isValidEmail,
+  EMAIL_HELP,
+  PASSWORD_HELP,
+  validateManagerFullName,
+  getPasswordValidationError,
+} from '../utils/apiError';
 import ConfirmDialog from './components/ConfirmDialog';
 import Modal from './components/Modal';
 
@@ -74,11 +83,9 @@ export default function AdminManagers() {
       invalidate();
     },
     onError: (err) => {
-      toast.error(
-        err?.response?.data?.message ||
-          err?.response?.data?.errors?.[0]?.msg ||
-          'Failed to save manager'
-      );
+      const mapped = mapManagerFormErrors(err);
+      if (Object.keys(mapped).length) setErrors((prev) => ({ ...prev, ...mapped }));
+      toast.error(getApiErrorMessage(err, 'Failed to save manager'));
     },
   });
 
@@ -90,7 +97,7 @@ export default function AdminManagers() {
       invalidate();
     },
     onError: (err) => {
-      toast.error(err?.response?.data?.message || 'Failed to delete manager');
+      toast.error(getApiErrorMessage(err, 'Failed to delete manager'));
     },
   });
 
@@ -101,7 +108,7 @@ export default function AdminManagers() {
       toast.success(next === 'active' ? 'Manager can sign in again' : 'Manager deactivated');
       invalidate();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to update status');
+      toast.error(getApiErrorMessage(err, 'Failed to update status'));
     }
   };
 
@@ -114,6 +121,45 @@ export default function AdminManagers() {
         return next;
       });
     }
+  };
+
+  const validateField = (name, value) => {
+    if (name === 'full_name') return validateManagerFullName(value);
+    if (name === 'email') {
+      const trimmed = String(value || '').trim();
+      if (!trimmed) return 'Email is required.';
+      if (!isValidEmail(trimmed)) return EMAIL_HELP;
+      return '';
+    }
+    if (name === 'password') {
+      return getPasswordValidationError(value, { required: !editItem });
+    }
+    return '';
+  };
+
+  const handleBlur = (name) => {
+    const error = validateField(name, form[name]);
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (error) next[name] = error;
+      else delete next[name];
+      return next;
+    });
+  };
+
+  const validateForm = () => {
+    const next = {};
+    const nameError = validateManagerFullName(form.full_name);
+    if (nameError) next.full_name = nameError;
+
+    const email = String(form.email || '').trim();
+    if (!email) next.email = 'Email is required.';
+    else if (!isValidEmail(email)) next.email = EMAIL_HELP;
+
+    const passwordError = getPasswordValidationError(form.password, { required: !editItem });
+    if (passwordError) next.password = passwordError;
+
+    return next;
   };
 
   const openCreate = () => {
@@ -132,14 +178,12 @@ export default function AdminManagers() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const next = {};
-    if (!String(form.full_name || '').trim()) next.full_name = 'Name is required';
-    if (!String(form.email || '').trim()) next.email = 'Email is required';
-    if (!editItem && !String(form.password || '').trim()) {
-      next.password = 'Password is required for new managers';
-    }
+    const next = validateForm();
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      toast.error(Object.values(next)[0]);
+      return;
+    }
 
     const payload = {
       full_name: form.full_name.trim(),
@@ -311,15 +355,16 @@ export default function AdminManagers() {
         subtitle="Managers have full admin access except Website Settings."
         size="lg"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Full name <span className="text-rose-500">*</span>
             </label>
             <input
-              className={`input-field ${errors.full_name ? '!border-rose-400' : ''}`}
+              className={`input-field ${errors.full_name ? '!border-rose-400 focus:!border-rose-400 focus:!ring-rose-400/20' : ''}`}
               value={form.full_name}
               onChange={(e) => setField('full_name', e.target.value)}
+              onBlur={() => handleBlur('full_name')}
               placeholder="Operations Manager"
               autoFocus
             />
@@ -331,12 +376,18 @@ export default function AdminManagers() {
             </label>
             <input
               type="email"
-              className={`input-field ${errors.email ? '!border-rose-400' : ''}`}
+              autoComplete="email"
+              className={`input-field ${errors.email ? '!border-rose-400 focus:!border-rose-400 focus:!ring-rose-400/20' : ''}`}
               value={form.email}
               onChange={(e) => setField('email', e.target.value)}
+              onBlur={() => handleBlur('email')}
               placeholder="manager@company.com"
             />
-            {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email}</p>}
+            {errors.email ? (
+              <p className="mt-1 text-xs text-rose-500">{errors.email}</p>
+            ) : (
+              <p className="mt-1 text-xs text-gray-400">{EMAIL_HELP}</p>
+            )}
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -345,12 +396,17 @@ export default function AdminManagers() {
             <input
               type="password"
               autoComplete="new-password"
-              className={`input-field ${errors.password ? '!border-rose-400' : ''}`}
+              className={`input-field ${errors.password ? '!border-rose-400 focus:!border-rose-400 focus:!ring-rose-400/20' : ''}`}
               value={form.password}
               onChange={(e) => setField('password', e.target.value)}
-              placeholder={editItem ? 'Leave blank to keep current password' : 'Min. 8 chars, upper, lower, number'}
+              onBlur={() => handleBlur('password')}
+              placeholder={editItem ? 'Leave blank to keep current password' : 'Create a secure password'}
             />
-            {errors.password && <p className="mt-1 text-xs text-rose-500">{errors.password}</p>}
+            {errors.password ? (
+              <p className="mt-1 text-xs text-rose-500">{errors.password}</p>
+            ) : (
+              <p className="mt-1 text-xs text-gray-400">{PASSWORD_HELP}</p>
+            )}
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>

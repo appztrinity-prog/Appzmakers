@@ -10,13 +10,24 @@ import {
 } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../api/services';
 import { formatSettingsAddress, normalizePublicSettings } from '../api/mappers';
+import { getApiErrorMessage, isValidEmail, EMAIL_HELP } from '../utils/apiError';
+import {
+  COUNTRY_PHONE_OPTIONS,
+  CURRENCY_OPTIONS,
+  findCountryByCode,
+} from '../utils/countryOptions';
+import {
+  buildInternationalPhone,
+  sanitizePhoneDigits,
+  validateInternationalPhone,
+} from '../utils/internationalPhone';
 import { PageLoader } from '../components/ui/Skeleton';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
 import heroImage from '../assets/hero.png';
 import {
   careersHeroStats, whyJoinReasons, lifeGallery, values, benefits, hiringProcess,
-  internships, employeeTestimonials as fallbackEmployeeTestimonials, careersFaqs,
+  internships,
 } from '../data/careersPageData';
 
 export function CareersPage({ hideHero = false }) {
@@ -29,10 +40,8 @@ export function CareersPage({ hideHero = false }) {
     queryKey: ['employee-testimonials', 'public'],
     queryFn: () => publicApi.getTestimonials({ testimonialType: 'employee', limit: 20 }),
   });
-  const faqItems = faqsData?.data?.length ? faqsData.data : careersFaqs;
-  const employeeTestimonials = employeeTestimonialsData?.data?.length
-    ? employeeTestimonialsData.data
-    : fallbackEmployeeTestimonials;
+  const faqItems = faqsData?.data || [];
+  const employeeTestimonials = employeeTestimonialsData?.data || [];
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [query, setQuery] = useState('');
@@ -110,9 +119,7 @@ export function CareersPage({ hideHero = false }) {
       setApplyJob(null);
     } catch (error) {
       toast.error(
-        error?.response?.data?.message ||
-          error?.response?.data?.errors?.[0]?.msg ||
-          'Failed to submit application. Please try again.'
+        getApiErrorMessage(error, 'Failed to submit application. Please try again.')
       );
     }
   };
@@ -446,9 +453,7 @@ export function CareerDetailPage() {
       toast.success('Application submitted successfully!');
     } catch (error) {
       toast.error(
-        error?.response?.data?.message ||
-          error?.response?.data?.errors?.[0]?.msg ||
-          'Failed to submit application. Please try again.'
+        getApiErrorMessage(error, 'Failed to submit application. Please try again.')
       );
     } finally {
       setSubmitting(false);
@@ -524,9 +529,7 @@ export function ContactPage({ hideHero = false }) {
       toast.success('Message sent successfully!');
     } catch (error) {
       toast.error(
-        error?.response?.data?.message ||
-          error?.response?.data?.errors?.[0]?.msg ||
-          'Failed to send message. Please try again.'
+        getApiErrorMessage(error, 'Failed to send message. Please try again.')
       );
     } finally {
       setSubmitting(false);
@@ -668,87 +671,307 @@ export function QuotationPage() {
   const [form, setForm] = useState({
     name: '',
     email: '',
-    phone: '',
+    country_code: 'LK',
+    phone_local: '',
     company: '',
     project_title: '',
-    project_budget: '',
+    currency: 'LKR',
+    budget: '',
     timeline: '',
     requirements: '',
   });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [file, setFile] = useState(null);
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const selectedCountry = findCountryByCode(form.country_code);
+
+  const sanitizeBudgetInput = (value) =>
+    String(value ?? '').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 15);
+
+  const setField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  };
+
+  const handleCountryChange = (code) => {
+    const country = findCountryByCode(code);
+    setForm((prev) => ({
+      ...prev,
+      country_code: code,
+      currency: country.currency,
+      phone_local: code === prev.country_code ? prev.phone_local : '',
+    }));
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.country_code;
+      delete next.phone_local;
+      delete next.currency;
+      return next;
+    });
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    const name = String(form.name || '').trim();
+    if (!name) errors.name = 'Full name is required.';
+    else if (name.length < 2) errors.name = 'Name must be at least 2 characters.';
+
+    const email = String(form.email || '').trim();
+    if (!email) errors.email = 'Email is required.';
+    else if (!isValidEmail(email)) errors.email = EMAIL_HELP;
+
+    const phoneError = validateInternationalPhone(selectedCountry.dialCode, form.phone_local);
+    if (phoneError) errors.phone_local = phoneError;
+
+    const requirements = String(form.requirements || '').trim();
+    if (!requirements) errors.requirements = 'Please describe your project requirements.';
+    else if (requirements.length < 10) {
+      errors.requirements = 'Please describe your requirements in at least 10 characters.';
+    }
+
+    const budgetRaw = String(form.budget || '').trim();
+    if (budgetRaw) {
+      const parsed = Number(budgetRaw);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        errors.budget = 'Please enter a valid budget amount.';
+      }
+    }
+
+    return errors;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const requirements = String(form.requirements || '').trim();
-    if (requirements.length < 10) {
-      toast.error('Please describe your requirements in at least 10 characters.');
+    const errors = validateForm();
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      toast.error(Object.values(errors)[0]);
       return;
     }
+    setFieldErrors({});
+
+    const phone = buildInternationalPhone(selectedCountry.dialCode, form.phone_local);
+    const budgetValue = String(form.budget || '').trim();
+
     try {
       setSubmitting(true);
       const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      if (!form.project_title?.trim()) {
-        fd.set('project_title', 'Project quotation request');
-      }
+      fd.append('name', form.name.trim());
+      fd.append('email', form.email.trim());
+      fd.append('phone', phone);
+      fd.append('company', form.company?.trim() || '');
+      fd.append('project_title', form.project_title?.trim() || 'Project quotation request');
+      fd.append('requirements', form.requirements.trim());
+      fd.append('country', selectedCountry.name);
+      fd.append('currency', form.currency);
+      if (budgetValue) fd.append('project_budget', budgetValue);
+      if (form.timeline?.trim()) fd.append('timeline', form.timeline.trim());
       if (file) fd.append('srs_file', file);
+
       await publicApi.submitQuotation(fd);
       setSuccess(true);
       toast.success('Quotation request submitted!');
     } catch (error) {
       toast.error(
-        error?.response?.data?.message ||
-          error?.response?.data?.errors?.[0]?.msg ||
-          'Failed to submit quotation request. Please try again.'
+        getApiErrorMessage(error, 'Failed to submit quotation request. Please try again.')
       );
     } finally {
       setSubmitting(false);
     }
   };
 
+  const phonePlaceholder =
+    selectedCountry.code === 'LK'
+      ? '771234567 or 0771234567'
+      : selectedCountry.code === 'US' || selectedCountry.code === 'CA'
+        ? '5551234567'
+        : selectedCountry.dialCode
+          ? 'Phone number without country code'
+          : '+1234567890 (full international number)';
+
   return (
     <section className="section-padding">
       <div className="container-custom max-w-2xl">
-        <h1 className="text-3xl font-bold text-center mb-8">Request Quotation</h1>
-        <form onSubmit={handleSubmit} className="card p-8">
+        <h1 className="text-3xl font-bold text-center mb-2">Request Quotation</h1>
+        <p className="text-center text-muted mb-8 text-sm">
+          Select your country for phone and budget currency. We work with clients worldwide.
+        </p>
+        <form onSubmit={handleSubmit} className="card p-8" noValidate>
           {success ? (
             <p className="text-accent-600 font-semibold text-center py-8">
               Request submitted! We will review and get back to you.
             </p>
           ) : (
             <div className="space-y-4">
-              {Object.entries({
-                name: 'Name',
-                email: 'Email',
-                phone: 'Phone',
-                company: 'Company',
-                project_title: 'Project Title',
-                project_budget: 'Project Budget',
-                timeline: 'Timeline',
-              }).map(([key, label]) => (
-                <div key={key}>
-                  <label className="label">{label}</label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label">Full name <span className="text-rose-500">*</span></label>
                   <input
-                    type={key === 'email' ? 'email' : 'text'}
-                    required={key === 'name' || key === 'email' || key === 'phone'}
-                    className="input-field"
-                    value={form[key]}
-                    onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                    required
+                    className={`input-field${fieldErrors.name ? ' border-rose-500' : ''}`}
+                    value={form.name}
+                    onChange={(e) => setField('name', e.target.value)}
+                    placeholder="Your name"
+                  />
+                  {fieldErrors.name && <p className="mt-1 text-xs text-rose-500">{fieldErrors.name}</p>}
+                </div>
+                <div>
+                  <label className="label">Email <span className="text-rose-500">*</span></label>
+                  <input
+                    type="email"
+                    required
+                    className={`input-field${fieldErrors.email ? ' border-rose-500' : ''}`}
+                    value={form.email}
+                    onChange={(e) => setField('email', e.target.value)}
+                    placeholder="you@company.com"
+                  />
+                  {fieldErrors.email ? (
+                    <p className="mt-1 text-xs text-rose-500">{fieldErrors.email}</p>
+                  ) : (
+                    <p className="mt-1 text-xs text-gray-400">{EMAIL_HELP}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="label">Country <span className="text-rose-500">*</span></label>
+                <select
+                  className="input-field"
+                  value={form.country_code}
+                  onChange={(e) => handleCountryChange(e.target.value)}
+                >
+                  {COUNTRY_PHONE_OPTIONS.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-gray-400">
+                  Sets your phone format and default budget currency ({selectedCountry.currency}).
+                </p>
+              </div>
+
+              <div>
+                <label className="label">Phone <span className="text-rose-500">*</span></label>
+                <div className="flex gap-2">
+                  {selectedCountry.dialCode ? (
+                    <span className="input-field flex w-24 shrink-0 items-center justify-center bg-slate-50 text-sm font-semibold text-primary-800">
+                      {selectedCountry.dialCode}
+                    </span>
+                  ) : null}
+                  <input
+                    type="tel"
+                    required
+                    className={`input-field flex-1${fieldErrors.phone_local ? ' border-rose-500' : ''}`}
+                    value={form.phone_local}
+                    onChange={(e) => {
+                      const allowPlus = !selectedCountry.dialCode;
+                      setField(
+                        'phone_local',
+                        sanitizePhoneDigits(e.target.value, { allowLeadingPlus: allowPlus })
+                      );
+                    }}
+                    placeholder={phonePlaceholder}
+                    inputMode="tel"
                   />
                 </div>
-              ))}
+                {fieldErrors.phone_local ? (
+                  <p className="mt-1 text-xs text-rose-500">{fieldErrors.phone_local}</p>
+                ) : (
+                  <p className="mt-1 text-xs text-gray-400">
+                    {selectedCountry.dialCode
+                      ? `Example: ${selectedCountry.dialCode}771234567`
+                      : 'Enter your full number with country code, e.g. +14155552671'}
+                  </p>
+                )}
+              </div>
+
               <div>
-                <label className="label">Requirements</label>
-                <textarea
-                  required
+                <label className="label">Company</label>
+                <input
                   className="input-field"
-                  rows={4}
-                  value={form.requirements}
-                  onChange={(e) => setForm({ ...form, requirements: e.target.value })}
+                  value={form.company}
+                  onChange={(e) => setField('company', e.target.value)}
+                  placeholder="Company name (optional)"
                 />
               </div>
+
+              <div>
+                <label className="label">Project title</label>
+                <input
+                  className="input-field"
+                  value={form.project_title}
+                  onChange={(e) => setField('project_title', e.target.value)}
+                  placeholder="e.g. E-commerce platform rebuild"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label">Budget currency</label>
+                  <select
+                    className="input-field"
+                    value={form.currency}
+                    onChange={(e) => setField('currency', e.target.value)}
+                  >
+                    {CURRENCY_OPTIONS.map((c) => (
+                      <option key={c.code} value={c.code}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label">Your budget</label>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className={`input-field${fieldErrors.budget ? ' border-rose-500' : ''}`}
+                    value={form.budget}
+                    onChange={(e) => setField('budget', sanitizeBudgetInput(e.target.value))}
+                    placeholder={`Enter amount in ${form.currency}`}
+                  />
+                  {fieldErrors.budget ? (
+                    <p className="mt-1 text-xs text-rose-500">{fieldErrors.budget}</p>
+                  ) : (
+                    <p className="mt-1 text-xs text-gray-400">
+                      Enter your estimated project budget in {form.currency}.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="label">Timeline</label>
+                <input
+                  className="input-field"
+                  value={form.timeline}
+                  onChange={(e) => setField('timeline', e.target.value)}
+                  placeholder="e.g. 3–6 months, Q4 2026"
+                />
+              </div>
+
+              <div>
+                <label className="label">Requirements <span className="text-rose-500">*</span></label>
+                <textarea
+                  required
+                  className={`input-field${fieldErrors.requirements ? ' border-rose-500' : ''}`}
+                  rows={4}
+                  value={form.requirements}
+                  onChange={(e) => setField('requirements', e.target.value)}
+                  placeholder="Describe goals, features, integrations, and any constraints…"
+                />
+                {fieldErrors.requirements && (
+                  <p className="mt-1 text-xs text-rose-500">{fieldErrors.requirements}</p>
+                )}
+              </div>
+
               <div>
                 <label className="label">Upload SRS (PDF)</label>
                 <input
@@ -758,6 +981,7 @@ export function QuotationPage() {
                   onChange={(e) => setFile(e.target.files[0])}
                 />
               </div>
+
               <button type="submit" disabled={submitting} className="btn-primary w-full">
                 {submitting ? 'Submitting...' : 'Submit Request'}
               </button>

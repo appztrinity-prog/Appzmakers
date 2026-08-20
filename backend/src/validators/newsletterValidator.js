@@ -13,7 +13,7 @@ export const subscribeValidator = [
     .notEmpty()
     .withMessage('Email is required')
     .isEmail()
-    .withMessage('Valid email is required')
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
     .normalizeEmail(),
   body('fullName').optional({ values: 'falsy' }).isLength({ max: 150 }),
   body('country').optional({ values: 'falsy' }).isLength({ max: 100 }),

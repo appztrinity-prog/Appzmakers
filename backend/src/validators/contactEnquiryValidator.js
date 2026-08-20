@@ -22,6 +22,7 @@ export const submitEnquiryValidator = [
     .notEmpty()
     .withMessage('Email is required')
     .isEmail()
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
     .normalizeEmail(),
   body('subject')
     .trim()

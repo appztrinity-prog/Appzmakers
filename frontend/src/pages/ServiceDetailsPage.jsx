@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { publicApi } from '../api/services';
-import { getServiceDetailsBySlug } from '../data/serviceDetailsData';
 import { mapServiceToDetails, mapServiceToExplorer } from '../utils/serviceMappers';
+import { mapCaseStudyToPublic } from '../utils/caseStudyMappers';
 import { collectServiceTechnologies } from '../utils/technologyResolver';
 import { PageLoader } from '../components/ui/Skeleton';
 import {
@@ -22,7 +22,6 @@ import {
 
 export default function ServiceDetailsPage() {
   const { slug } = useParams();
-  const staticDetails = useMemo(() => getServiceDetailsBySlug(slug), [slug]);
 
   const { data, isLoading } = useQuery({
     queryKey: ['service-details', slug],
@@ -40,14 +39,16 @@ export default function ServiceDetailsPage() {
     queryFn: () => publicApi.getTestimonials({ limit: 20 }),
   });
 
-  const service = useMemo(
-    () => mapServiceToDetails(data?.data, staticDetails),
-    [data, staticDetails]
-  );
+  const { data: caseStudiesData } = useQuery({
+    queryKey: ['case-studies', 'service-details', slug],
+    queryFn: () => publicApi.getCaseStudies({ limit: 12, status: 'published' }),
+  });
+
+  const service = useMemo(() => mapServiceToDetails(data?.data), [data]);
 
   const liveTestimonials = useMemo(() => {
     const live = testimonialsData?.data || [];
-    if (!live.length) return service?.testimonials || [];
+    if (!live.length) return [];
     const sid = data?.data?.id;
     const matched = sid
       ? live.filter(
@@ -58,7 +59,31 @@ export default function ServiceDetailsPage() {
         )
       : [];
     return matched.length ? matched : live;
-  }, [testimonialsData, data, slug, service]);
+  }, [testimonialsData, data, slug]);
+
+  const caseStudies = useMemo(() => {
+    const list = (caseStudiesData?.data || []).map(mapCaseStudyToPublic).filter(Boolean);
+    const sid = data?.data?.id;
+    const title = data?.data?.title;
+    const matched = list.filter((cs) => {
+      const serviceField = cs.service;
+      return (
+        (sid && (cs.serviceId === sid || cs.service?.id === sid)) ||
+        (slug && (cs.service_slug === slug || serviceField === slug)) ||
+        (title && String(serviceField).toLowerCase() === String(title).toLowerCase())
+      );
+    });
+    return (matched.length ? matched : list).slice(0, 3).map((cs) => ({
+      slug: cs.slug,
+      name: cs.title,
+      image: cs.thumbnail || cs.hero_image,
+      industry: cs.industry,
+      stack: cs.technologies || [],
+      challenge: cs.challenge,
+      solution: cs.solution,
+      outcome: cs.outcome,
+    }));
+  }, [caseStudiesData, data, slug]);
 
   const technologyItems = useMemo(() => {
     const primary = data?.data ? mapServiceToExplorer(data.data) : null;
@@ -121,7 +146,7 @@ export default function ServiceDetailsPage() {
       <ServiceDetailsTechnologies items={technologyItems} />
       <ServiceDetailsProcess process={service.process} />
       <ServiceDetailsIndustries industries={service.industries} />
-      <ServiceDetailsCaseStudies caseStudies={service.caseStudies} />
+      <ServiceDetailsCaseStudies caseStudies={caseStudies} />
       <ServiceDetailsTestimonials testimonials={liveTestimonials} />
       <ServiceDetailsCTA cta={service.cta} />
     </>

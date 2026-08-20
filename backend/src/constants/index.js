@@ -25,7 +25,7 @@ export const MESSAGES = {
   NOT_FOUND: 'Resource not found',
   UNAUTHORIZED: 'Authentication required',
   FORBIDDEN: 'You do not have permission to perform this action',
-  VALIDATION_ERROR: 'Validation failed',
+  VALIDATION_ERROR: 'Please check the highlighted fields and try again.',
   INTERNAL_ERROR: 'Internal server error',
   RATE_LIMIT: 'Too many requests, please try again later',
   DB_ERROR: 'Database operation failed',

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { publicApi } from '../api/services';
-import { megaMenuCategories as fallbackCategories } from '../data/megaMenuData';
 
 /** Max service categories shown in the Services mega menu left column */
 export const MEGA_MENU_SERVICE_LIMIT = 8;
@@ -86,10 +85,10 @@ export function buildServicesMegaMenu(apiServices = []) {
 
   if (!active.length) {
     return {
-      categories: fallbackCategories,
-      total: fallbackCategories.length,
+      categories: [],
+      total: 0,
       hasMore: false,
-      source: 'fallback',
+      source: 'api',
     };
   }
 

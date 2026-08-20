@@ -19,22 +19,43 @@ export const paginationQuery = [
 ];
 
 export const emailField = (field = 'email') =>
-  body(field).isEmail().normalizeEmail().withMessage('Valid email is required');
+  body(field)
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
+    .normalizeEmail();
 
 export const passwordField = (field = 'password') =>
   body(field)
     .isLength({ min: 8 })
-    .withMessage('Password must be at least 8 characters')
+    .withMessage('Password must be at least 8 characters.')
     .matches(/[A-Z]/)
-    .withMessage('Password must contain at least one uppercase letter')
+    .withMessage('Password must include at least one uppercase letter (A–Z).')
     .matches(/[a-z]/)
-    .withMessage('Password must contain at least one lowercase letter')
+    .withMessage('Password must include at least one lowercase letter (a–z).')
     .matches(/[0-9]/)
-    .withMessage('Password must contain at least one number');
+    .withMessage('Password must include at least one number (0–9).');
+
+/** Optional password — full rules only when a new password is provided. */
+export const optionalPasswordField = (field = 'password') =>
+  body(field)
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters.')
+    .matches(/[A-Z]/)
+    .withMessage('Password must include at least one uppercase letter (A–Z).')
+    .matches(/[a-z]/)
+    .withMessage('Password must include at least one lowercase letter (a–z).')
+    .matches(/[0-9]/)
+    .withMessage('Password must include at least one number (0–9).');
 
 export default {
   idParam,
   paginationQuery,
   emailField,
   passwordField,
+  optionalPasswordField,
 };

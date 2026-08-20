@@ -1,27 +1,65 @@
 import { body, param, query } from 'express-validator';
-import { emailField, passwordField } from './common.validators.js';
+import { optionalPasswordField, passwordField } from './common.validators.js';
 
-export const createManagerValidator = [
-  body('fullName').optional({ values: 'falsy' }).trim().isLength({ min: 2, max: 150 }),
-  body('full_name').optional({ values: 'falsy' }).trim().isLength({ min: 2, max: 150 }),
-  body('email').trim().notEmpty().isEmail().withMessage('Valid email is required'),
-  passwordField('password'),
-  body('isActive').optional().isBoolean(),
-  body('is_active').optional().isBoolean(),
-  body('status').optional().isIn(['active', 'inactive']),
+const fullNameRules = [
+  body('fullName')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ min: 2, max: 150 })
+    .withMessage('Full name must be between 2 and 150 characters'),
+  body('full_name')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ min: 2, max: 150 })
+    .withMessage('Full name must be between 2 and 150 characters'),
   body().custom((_, { req }) => {
     const name = String(req.body.fullName || req.body.full_name || '').trim();
-    if (!name) throw new Error('Full name is required');
+    if (!name) throw new Error('Please enter the manager\'s full name.');
+    if (name.length < 2) throw new Error('Full name must be at least 2 characters.');
     return true;
   }),
 ];
 
+export const createManagerValidator = [
+  ...fullNameRules,
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
+    .normalizeEmail(),
+  passwordField('password'),
+  body('isActive').optional().isBoolean(),
+  body('is_active').optional().isBoolean(),
+  body('status').optional().isIn(['active', 'inactive']),
+];
+
 export const updateManagerValidator = [
-  param('id').isInt({ min: 1 }),
-  body('fullName').optional({ values: 'falsy' }).trim().isLength({ min: 2, max: 150 }),
-  body('full_name').optional({ values: 'falsy' }).trim().isLength({ min: 2, max: 150 }),
-  body('email').optional().trim().isEmail(),
-  body('password').optional({ values: 'falsy' }).isLength({ min: 8 }),
+  param('id').isInt({ min: 1 }).withMessage('Invalid manager id'),
+  body('fullName')
+    .optional({ values: 'falsy' })
+    .trim()
+    .notEmpty()
+    .withMessage('Full name cannot be empty')
+    .isLength({ min: 2, max: 150 })
+    .withMessage('Full name must be between 2 and 150 characters'),
+  body('full_name')
+    .optional({ values: 'falsy' })
+    .trim()
+    .notEmpty()
+    .withMessage('Full name cannot be empty')
+    .isLength({ min: 2, max: 150 })
+    .withMessage('Full name must be between 2 and 150 characters'),
+  body('email')
+    .optional({ values: 'falsy' })
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Please enter a valid email address (e.g. name@example.com).')
+    .normalizeEmail(),
+  optionalPasswordField('password'),
   body('isActive').optional().isBoolean(),
   body('is_active').optional().isBoolean(),
   body('status').optional().isIn(['active', 'inactive']),

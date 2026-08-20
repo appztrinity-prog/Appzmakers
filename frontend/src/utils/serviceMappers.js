@@ -62,62 +62,41 @@ export function mapServiceToExplorer(service, fallback = {}) {
   };
 }
 
-/**
- * Merge API service into static Service Details page shape.
- */
-export function mapServiceToDetails(apiService, staticDetails = null) {
-  if (!apiService && !staticDetails) return null;
+/** Map an admin Service record into the public service-details page shape. */
+export function mapServiceToDetails(apiService) {
+  if (!apiService) return null;
 
-  const explorer = mapServiceToExplorer(apiService, {
-    title: staticDetails?.name,
-    heading: staticDetails?.hero?.heading,
-    description: staticDetails?.hero?.description,
-    image: staticDetails?.hero?.image,
-    features: (staticDetails?.coreServices || []).map((c) => c.title),
-    technologies: staticDetails?.technologies || [],
-  });
-
-  const name = explorer.title || staticDetails?.name || 'Service';
-  const slug = explorer.slug || staticDetails?.slug;
+  const explorer = mapServiceToExplorer(apiService);
+  const name = explorer.title || 'Service';
+  const slug = explorer.slug;
 
   return {
-    ...(staticDetails || {}),
     slug,
     name,
     hero: {
-      ...(staticDetails?.hero || {}),
-      heading: explorer.heading || staticDetails?.hero?.heading || name,
-      description:
-        explorer.description ||
-        staticDetails?.hero?.description ||
-        '',
-      image: explorer.bannerImage || explorer.image || staticDetails?.hero?.image,
+      heading: explorer.heading || name,
+      description: explorer.description || '',
+      image: explorer.bannerImage || explorer.image,
     },
     overview: {
-      ...(staticDetails?.overview || {}),
-      title: explorer.heading || staticDetails?.overview?.title || name,
-      mission:
-        explorer.fullDescription ||
-        staticDetails?.overview?.mission ||
-        explorer.description,
-      benefits:
-        explorer.keyBenefits.length
-          ? explorer.keyBenefits
-          : staticDetails?.overview?.benefits || [],
-      image: explorer.image || staticDetails?.overview?.image,
+      title: explorer.heading || name,
+      mission: explorer.fullDescription || explorer.description,
+      benefits: explorer.keyBenefits,
+      image: explorer.image,
     },
-    coreServices:
-      explorer.features.length
-        ? explorer.features.map((title, idx) => ({
-            icon: 'FaCheck',
-            title,
-            description: '',
-            ...(staticDetails?.coreServices?.[idx] || {}),
-            title,
-          }))
-        : staticDetails?.coreServices || [],
-    technologies: explorer.technologies.length
-      ? explorer.technologies
-      : staticDetails?.technologies || [],
+    coreServices: explorer.features.map((title) => ({
+      icon: 'FaCheck',
+      title,
+      description: '',
+    })),
+    technologies: explorer.technologies,
+    cta: {
+      heading: `Ready to start with ${name}?`,
+      description: explorer.description,
+      primaryPath: '/contact',
+      primaryLabel: 'Book Consultation',
+      secondaryPath: '/quotation',
+      secondaryLabel: 'Request Quote',
+    },
   };
 }

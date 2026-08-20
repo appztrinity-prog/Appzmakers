@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FaChevronDown } from 'react-icons/fa6';
 import { fadeUp, viewport } from './motion';
 import { publicApi } from '../../api/services';
-import { faqs as fallbackFaqs } from '../../data/homeData';
 
 export default function FAQAccordion() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -12,7 +11,7 @@ export default function FAQAccordion() {
     queryKey: ['faqs', 'home'],
     queryFn: () => publicApi.getFaqs({ section: 'home', limit: 20 }),
   });
-  const faqs = data?.data?.length ? data.data : fallbackFaqs;
+  const faqs = data?.data || [];
 
   if (!faqs.length) return null;
 
