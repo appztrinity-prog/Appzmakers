@@ -7,6 +7,9 @@ import toast from 'react-hot-toast';
 import {
   FaArrowRight, FaChevronDown, FaXmark, FaLocationDot,
   FaBriefcase, FaGraduationCap, FaMoneyBillWave, FaBuilding,
+  FaEnvelope, FaPhone, FaWhatsapp, FaClock, FaCalendarDays,
+  FaLinkedin, FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaDownload,
+  FaCheck, FaPaperPlane, FaUser, FaRocket
 } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../api/services';
 import { formatSettingsAddress, normalizePublicSettings } from '../api/mappers';
@@ -25,6 +28,7 @@ import { PageLoader } from '../components/ui/Skeleton';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
 import heroImage from '../assets/hero.png';
+import contactHeroImg from '../assets/contact-hero.jpg';
 import {
   careersHeroStats, whyJoinReasons, lifeGallery, values, benefits, hiringProcess,
   internships,
@@ -501,31 +505,35 @@ export function CareerDetailPage() {
 }
 
 export function ContactPage({ hideHero = false }) {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', company: '', phone: '', subject: '', message: '' });
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { data: contactData } = useQuery({ queryKey: ['contact-settings'], queryFn: homeApi.getContactSettings });
   const { data: branchesData } = useQuery({ queryKey: ['branches'], queryFn: publicApi.getBranches });
   const settings = normalizePublicSettings(contactData);
   const branches = branchesData?.data || [];
-
-  const formattedAddress = formatSettingsAddress(settings);
-  const phone = settings.phone;
-  const contactEmail = settings.email;
-  const whatsapp = settings.whatsapp;
-  const hasCompanyContact = Boolean(settings.address || phone || contactEmail || formattedAddress);
+  
+  const [openFaq, setOpenFaq] = useState(0);
+  const faqs = [
+    { question: 'How quickly will you respond to my inquiry?', answer: 'We typically respond within 24 hours.' },
+    { question: 'Do you offer free consultation?', answer: 'Yes, we offer a free initial consultation.' },
+    { question: 'What types of projects do you work on?', answer: 'We work on a wide variety of web and mobile applications.' },
+    { question: 'How much does it cost to start a project?', answer: 'Costs vary depending on the scope of the project.' }
+  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setSubmitting(true);
       await publicApi.submitContact({
-        ...form,
-        subject: form.subject?.trim() || 'Website enquiry',
-        message: form.message?.trim(),
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        subject: form.subject || 'Website enquiry',
+        message: form.message,
       });
       setSuccess(true);
-      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      setForm({ name: '', email: '', company: '', phone: '', subject: '', message: '' });
       toast.success('Message sent successfully!');
     } catch (error) {
       toast.error(
@@ -537,88 +545,322 @@ export function ContactPage({ hideHero = false }) {
   };
 
   return (
-    <>
+    <div className="bg-[#f8f9fa] min-h-screen">
       {!hideHero && (
-        <section className="bg-gradient-to-r from-primary-800 to-primary-900 py-20">
-          <div className="container-custom text-center"><h1 className="text-4xl font-bold text-white">Contact Us</h1></div>
+        <section className="relative w-full bg-[#031b4e] overflow-hidden lg:h-[500px] flex items-center">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#031b4e] to-[#0a327d] pointer-events-none" />
+          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 100% 50%, #1e40af 0%, transparent 50%)' }} />
+          
+          <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-16 lg:py-0">
+            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
+              <div className="text-[#00e57c] font-bold text-sm tracking-wider uppercase mb-4">GET IN TOUCH</div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6">
+                Let's Build Something <br />Amazing Together
+              </h1>
+              <p className="text-lg text-blue-100 max-w-lg mb-8">
+                Have a project in mind or need expert guidance? We're here to help you turn your ideas into reality.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-6">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#00e57c] text-[#00e57c]">
+                    <FaCheck className="text-[10px]" />
+                  </div>
+                  <div>
+                    <h4 className="text-white font-bold text-sm">Quick Response</h4>
+                    <p className="text-blue-200 text-xs">We typically respond within 24 hours</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#00e57c] text-[#00e57c]">
+                    <FaCheck className="text-[10px]" />
+                  </div>
+                  <div>
+                    <h4 className="text-white font-bold text-sm">Free Consultation</h4>
+                    <p className="text-blue-200 text-xs">Get expert advice for your project</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+            
+            <div className="hidden lg:flex relative justify-end h-full items-center">
+              <div className="w-[450px] h-[350px] bg-gradient-to-tr from-blue-500/20 to-blue-300/10 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-blue-400/20 shadow-2xl relative">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/50 flex flex-col items-center">
+                  <FaRocket className="text-6xl mb-4 text-[#00e57c]/80" />
+                  <span className="text-lg font-bold">Innovation Awaits</span>
+                </div>
+                
+                <div className="absolute -bottom-6 -left-12 bg-white rounded-xl p-4 shadow-xl flex items-center gap-4 animate-bounce" style={{animationDuration: '3s'}}>
+                  <div>
+                    <div className="font-bold text-gray-900 text-sm">We're ready to help!</div>
+                    <div className="text-xs text-gray-500">Your success is our mission.</div>
+                  </div>
+                  <div className="flex -space-x-2">
+                    {[1,2,3].map(i => (
+                      <div key={i} className="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center overflow-hidden">
+                        <FaUser className="text-gray-400 text-xs" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="absolute top-10 right-10 text-white animate-pulse">
+                  <FaPaperPlane className="text-4xl text-blue-300" />
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       )}
-      <section className="section-padding" id="contact-form">
-        <div className="container-custom grid lg:grid-cols-2 gap-10">
-          <div>
-            <form onSubmit={handleSubmit} className="card p-8">
-              {success ? <p className="text-accent-600 font-semibold text-center py-8">Message sent successfully!</p> : (
-                <div className="space-y-4">
-                  {['name', 'email', 'phone', 'subject'].map((f) => (
-                    <div key={f}>
-                      <label className="label">{f.charAt(0).toUpperCase() + f.slice(1)}</label>
-                      <input
-                        type={f === 'email' ? 'email' : 'text'}
-                        required={f === 'name' || f === 'email' || f === 'subject'}
-                        className="input-field"
-                        value={form[f]}
-                        onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                      />
-                    </div>
-                  ))}
-                  <div>
-                    <label className="label">Message</label>
-                    <textarea required className="input-field" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-                  </div>
-                  <button type="submit" disabled={submitting} className="btn-primary w-full">
-                    {submitting ? 'Sending...' : 'Send Message'}
-                  </button>
+
+      <section className="section-padding container-custom py-16" id="contact-form">
+        <div className="grid lg:grid-cols-3 gap-8">
+          
+          <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="bg-blue-50 text-blue-600 p-2 rounded-lg">
+                <FaPaperPlane />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900">Send Us a Message</h2>
+            </div>
+            <p className="text-gray-500 mb-8 text-sm">Fill out the form below and we'll get back to you shortly.</p>
+            
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {success ? (
+                <div className="bg-green-50 text-green-700 p-4 rounded-lg font-bold text-center">
+                  Message sent successfully!
                 </div>
-              )}
+              ) : null}
+              <div className="grid sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Your Name <span className="text-red-500">*</span></label>
+                  <input type="text" required className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Enter your full name" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Your Email <span className="text-red-500">*</span></label>
+                  <input type="email" required className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Enter your email address" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})} />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Company Name</label>
+                  <input type="text" className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Enter your company name" value={form.company} onChange={(e) => setForm({...form, company: e.target.value})} />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Phone Number</label>
+                  <input type="text" className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Enter your phone number" value={form.phone} onChange={(e) => setForm({...form, phone: e.target.value})} />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-900 mb-2">Subject <span className="text-red-500">*</span></label>
+                <input type="text" required className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="What's this about?" value={form.subject} onChange={(e) => setForm({...form, subject: e.target.value})} />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-900 mb-2">Tell us about your project <span className="text-red-500">*</span></label>
+                <textarea required className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" rows="5" placeholder="Describe your project, goals, and requirements..." value={form.message} onChange={(e) => setForm({...form, message: e.target.value})} />
+              </div>
+              <button type="submit" disabled={submitting} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg flex items-center justify-center gap-2 transition-colors">
+                <FaPaperPlane /> {submitting ? 'Sending...' : 'Send Message'} <FaArrowRight />
+              </button>
+              <div className="flex items-center justify-center gap-2 text-green-600 text-xs font-semibold mt-4">
+                <FaCheck /> Your information is secure and will never be shared.
+              </div>
             </form>
           </div>
+
           <div className="space-y-6">
-            {hasCompanyContact ? (
-              <div className="card p-6">
-                <h3 className="font-bold text-lg mb-2">{settings.companyName || 'Company'}</h3>
-                {formattedAddress && (
-                  <p className="text-gray-600 text-sm">{formattedAddress}</p>
-                )}
-                {phone && <p className="text-sm mt-2">Phone: {phone}</p>}
-                {contactEmail && <p className="text-sm">Email: {contactEmail}</p>}
-                {whatsapp && (
-                  <a
-                    href={`https://wa.me/${String(whatsapp).replace(/[^\d]/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-accent-600 text-sm font-semibold"
-                  >
-                    WhatsApp: {whatsapp}
-                  </a>
-                )}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="text-blue-600 text-xl"><FaUser /></div>
+                <h3 className="text-xl font-bold text-gray-900">Contact Information</h3>
               </div>
-            ) : (
-              branches.map((b) => (
-                <div key={b.id} className="card p-6">
-                  <h3 className="font-bold text-lg mb-2">{b.name}</h3>
-                  <p className="text-gray-600 text-sm">{b.address}</p>
-                  {b.phone && <p className="text-sm mt-2">Phone: {b.phone}</p>}
-                  {b.email && <p className="text-sm">Email: {b.email}</p>}
-                  {b.whatsapp && (
-                    <a
-                      href={`https://wa.me/${b.whatsapp}`}
-                      className="text-accent-600 text-sm"
-                    >
-                      WhatsApp
-                    </a>
-                  )}
+              
+              <div className="space-y-4">
+                <div className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-blue-100 hover:bg-blue-50/50 transition-colors">
+                  <div className="bg-blue-100 text-blue-600 h-10 w-10 rounded-full flex items-center justify-center shrink-0">
+                    <FaEnvelope />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-gray-900">Email Us</div>
+                    <div className="text-xs text-gray-500">{settings.email || 'hello@appzmakers.com'}</div>
+                  </div>
                 </div>
-              ))
-            )}
-            {settings.mapEmbed && (
-              <div className="card overflow-hidden">
-                <iframe src={settings.mapEmbed} className="w-full h-64 border-0" loading="lazy" title="Map" allowFullScreen />
+                
+                <div className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-blue-100 hover:bg-blue-50/50 transition-colors">
+                  <div className="bg-blue-100 text-blue-600 h-10 w-10 rounded-full flex items-center justify-center shrink-0">
+                    <FaPhone />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-gray-900">Call Us</div>
+                    <div className="text-xs text-gray-500">{settings.phone || '+91 89397 17424'}</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-blue-100 hover:bg-blue-50/50 transition-colors">
+                  <div className="bg-blue-100 text-blue-600 h-10 w-10 rounded-full flex items-center justify-center shrink-0">
+                    <FaWhatsapp />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-gray-900">WhatsApp</div>
+                    <div className="text-xs text-gray-500">{settings.whatsapp || '+91 89397 17424'}</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-blue-100 hover:bg-blue-50/50 transition-colors">
+                  <div className="bg-blue-100 text-blue-600 h-10 w-10 rounded-full flex items-center justify-center shrink-0">
+                    <FaClock />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-gray-900">Business Hours</div>
+                    <div className="text-xs text-gray-500">Mon - Sat: 9:30 AM - 6:30 PM<br/>Sunday: Closed</div>
+                  </div>
+                </div>
               </div>
-            )}
+            </div>
+
+            <div className="bg-[#f0fdf4] rounded-2xl border border-green-100 p-8 text-center relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-green-200/50 rounded-full blur-3xl -mr-16 -mt-16" />
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 mb-4 relative z-10">
+                <FaCalendarDays className="text-xl" />
+              </div>
+              <h4 className="text-lg font-bold text-gray-900 mb-2 relative z-10">Prefer a quick conversation?</h4>
+              <p className="text-sm text-gray-600 mb-6 relative z-10">Book a free consultation call with our experts.</p>
+              <button className="bg-[#10b981] hover:bg-[#059669] text-white font-bold py-3 px-6 rounded-lg w-full flex items-center justify-center gap-2 transition-colors relative z-10">
+                <FaCalendarDays /> Book a Call <FaArrowRight />
+              </button>
+            </div>
           </div>
         </div>
       </section>
-    </>
+
+      <section className="container-custom pb-16">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl font-bold text-gray-900">Our Office Locations</h2>
+          <div className="h-1 w-10 bg-green-500 mx-auto mt-2 rounded"></div>
+        </div>
+        
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
+              <FaBuilding className="text-xl" />
+            </div>
+            <h4 className="font-bold text-gray-900 mb-4">India - Head Office</h4>
+            <p className="text-sm text-gray-500 mb-6 min-h-[60px]">
+              AppZ Makers Software Private Limited<br/>
+              No. 123, First Floor, Anna Salai,<br/>
+              Chennai - 600006, Tamil Nadu, India
+            </p>
+            <a href="#" className="text-blue-600 font-bold text-sm flex items-center gap-2 hover:text-blue-700">
+              Get Directions <FaArrowRight />
+            </a>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div className="h-12 w-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-6">
+              <FaBuilding className="text-xl" />
+            </div>
+            <h4 className="font-bold text-gray-900 mb-4">Sri Lanka Office</h4>
+            <p className="text-sm text-gray-500 mb-6 min-h-[60px]">
+              AppZ Makers (Pvt) Ltd<br/>
+              Level 5, No. 28, Duplication Road,<br/>
+              Colombo 04, Sri Lanka
+            </p>
+            <a href="#" className="text-blue-600 font-bold text-sm flex items-center gap-2 hover:text-blue-700">
+              Get Directions <FaArrowRight />
+            </a>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
+              <FaLocationDot className="text-xl" />
+            </div>
+            <h4 className="font-bold text-gray-900 mb-4">USA Office</h4>
+            <p className="text-sm text-gray-500 mb-6 min-h-[60px]">
+              AppZ Makers Inc<br/>
+              2100 Ross Avenue, Suite 2200,<br/>
+              Dallas, TX 75201, USA
+            </p>
+            <a href="#" className="text-blue-600 font-bold text-sm flex items-center gap-2 hover:text-blue-700">
+              Get Directions <FaArrowRight />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-custom pb-16">
+        <div className="grid lg:grid-cols-2 gap-8">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h3>
+            <div className="space-y-3">
+              {faqs.map((faq, i) => (
+                <div key={i} className="border border-gray-100 rounded-xl overflow-hidden">
+                  <button type="button" onClick={() => setOpenFaq(openFaq === i ? -1 : i)} className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors">
+                    <span className="font-bold text-sm text-gray-900">{faq.question}</span>
+                    <FaChevronDown className={`text-blue-600 text-xs transition-transform ${openFaq === i ? 'rotate-180' : ''}`} />
+                  </button>
+                  <AnimatePresence>
+                    {openFaq === i && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+                        <div className="p-4 pt-0 text-sm text-gray-500 border-t border-gray-100">
+                          {faq.answer}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col">
+            <h3 className="text-xl font-bold text-gray-900 mb-2">Other Ways to Connect</h3>
+            <p className="text-sm text-gray-500 mb-6">Reach out to us on our social platforms.</p>
+            
+            <div className="flex gap-4 mb-10">
+              {[
+                { icon: FaLinkedin, color: 'text-blue-700' },
+                { icon: FaFacebook, color: 'text-blue-600' },
+                { icon: FaTwitter, color: 'text-sky-500' },
+                { icon: FaInstagram, color: 'text-pink-600' },
+                { icon: FaYoutube, color: 'text-red-600' }
+              ].map((Social, i) => (
+                <a key={i} href="#" className="h-10 w-10 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 hover:shadow-sm transition-all">
+                  <Social.icon className={`${Social.color}`} />
+                </a>
+              ))}
+            </div>
+            
+            <div className="mt-auto border-t border-gray-100 pt-6 relative">
+              <div className="absolute top-0 left-0 w-10 h-1 bg-green-500 rounded-b" />
+              <h4 className="font-bold text-gray-900 mb-2">Download Company Profile</h4>
+              <p className="text-sm text-gray-500 mb-4">Learn more about AppZ Makers and our capabilities.</p>
+              <button className="border border-blue-200 text-blue-600 hover:bg-blue-50 font-bold py-2.5 px-5 rounded-lg flex items-center justify-center gap-2 text-sm transition-colors w-fit">
+                <FaDownload /> Download PDF <FaArrowRight />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-custom pb-20">
+        <div className="bg-[#0b6534] rounded-3xl p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 0% 100%, #10b981 0%, transparent 50%)' }} />
+          
+          <div className="flex items-center gap-6 relative z-10">
+            <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+              <FaRocket className="text-blue-600 text-2xl" />
+            </div>
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">Ready to Start Your Project?</h2>
+              <p className="text-green-100">Let's discuss how we can help you achieve your business goals.</p>
+            </div>
+          </div>
+          
+          <Link 
+            to="/project-enquiry"
+            className="bg-white text-green-700 hover:bg-gray-50 font-bold py-3 px-8 rounded-xl shadow-lg whitespace-nowrap transition-colors relative z-10 flex items-center justify-center">
+            Let's Work Together <FaArrowRight className="inline ml-2" />
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }
 

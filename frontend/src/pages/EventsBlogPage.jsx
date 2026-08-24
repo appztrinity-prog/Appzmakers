@@ -97,9 +97,11 @@ export function EventsPage() {
 function EventCard({ event, past = false }) {
   const image = resolveMediaUrl(event.banner) || DEFAULT_HERO;
   return (
-    <Link to={`/events/${event.slug}`} className="card group flex flex-col overflow-hidden md:flex-row">
-      <img src={image} alt="" className="h-44 w-full object-cover md:h-auto md:w-48" />
-      <div className="flex flex-1 flex-col p-5">
+    <Link to={`/events/${event.slug}`} className="card group flex h-full flex-col overflow-hidden sm:flex-row">
+      <div className="relative w-full shrink-0 bg-primary-50 sm:w-5/12 aspect-video sm:aspect-auto">
+        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="text-sm font-semibold text-primary-700">
           {formatDate(event.event_date)}
           {event.event_time ? ` · ${event.event_time}` : ''}
@@ -108,7 +110,7 @@ function EventCard({ event, past = false }) {
         <p className="mt-2 line-clamp-2 text-sm text-muted">
           {event.shortDescription || event.short_description || event.description}
         </p>
-        <p className="mt-auto pt-3 text-sm text-gray-500">
+        <p className="mt-auto pt-3 text-sm font-medium text-gray-500">
           {event.venue || (event.mode === 'online' ? 'Online' : '')}
           {past ? ' · Past' : ''}
         </p>

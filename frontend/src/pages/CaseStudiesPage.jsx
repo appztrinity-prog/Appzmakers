@@ -6,6 +6,8 @@ import { FaSearch, FaArrowRight, FaClock, FaBuilding } from 'react-icons/fa';
 import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import { DEFAULT_HERO } from '../utils/defaultImages';
+import { motion } from 'framer-motion';
+import caseStudiesHeroImg from '../assets/case-studies-hero.jpg';
 
 export function CaseStudiesPage() {
   const [search, setSearch] = useState('');
@@ -65,31 +67,87 @@ export function CaseStudiesPage() {
         />
       </Helmet>
 
-      <section className="relative overflow-hidden bg-primary-900 py-20 md:py-28">
-        <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-950/95 via-primary-900/85 to-primary-800/70" />
-        <div className="container-custom relative z-10 max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-300">Case Studies</p>
-          <h1 className="mt-3 text-4xl font-extrabold text-white md:text-5xl">
-            {featured?.title || 'Projects that deliver measurable outcomes'}
-          </h1>
-          <p className="mt-4 text-lg text-white/75">
-            {featured?.short_description ||
-              'Browse published case studies managed from the admin dashboard.'}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {featured?.slug && (
-              <Link to={`/case-studies/${featured.slug}`} className="btn-accent">
-                Read Featured Case Study <FaArrowRight className="text-xs" />
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="btn-ghost-light"
-            >
-              Explore All
-            </button>
+      <section className="relative w-full bg-[#071426] overflow-hidden lg:h-[450px] flex items-center">
+        {/* Decorative Chevron Pattern Background */}
+        <div 
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px'
+          }}
+        />
+        
+        {/* Glow Effects */}
+        <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#45D0B5] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
+        
+        <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-16 lg:py-0">
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="w-full lg:pr-10"
+          >
+            {/* Breadcrumb */}
+            <nav className="flex items-center gap-2 text-sm font-medium mb-6">
+              <Link to="/" className="text-[#45D0B5] hover:brightness-110 transition-colors">Home</Link>
+              <span className="text-[#D8E5F2]/50">{'>'}</span>
+              <span className="text-[#FFFFFF]">Case Studies</span>
+            </nav>
+
+            {/* Label */}
+            <div className="inline-block rounded-full border border-[#45D0B5] px-4 py-1.5 mb-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#45D0B5]">
+                CASE STUDIES
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#FFFFFF] leading-[1.1] tracking-tight">
+              {featured?.title ? (
+                <>{featured.title}</>
+              ) : (
+                <>Projects that <span className="text-[#45D0B5]">deliver measurable outcomes</span></>
+              )}
+            </h1>
+            <p className="mt-6 text-lg text-[#D8E5F2] leading-relaxed max-w-lg">
+              {featured?.short_description || 'Browse published case studies managed from the admin dashboard.'}
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-4 items-center">
+              {featured?.slug && (
+                <Link to={`/case-studies/${featured.slug}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#45D0B5] px-6 py-3.5 text-sm font-bold text-[#071426] shadow-lg shadow-[#45D0B5]/20 transition-all hover:-translate-y-0.5 hover:brightness-110">
+                  Read Featured Case Study <FaArrowRight className="text-xs" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-6 py-3.5 text-sm font-bold text-[#FFFFFF] transition-all hover:border-white/40 hover:bg-white/5"
+              >
+                Explore All
+              </button>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Right Side - Image and angled shapes */}
+        <div className="hidden lg:block absolute top-0 right-0 w-[55%] h-full z-0 overflow-visible">
+          {/* Angled background elements to create the teal/cyan ribbon effect */}
+          <div className="absolute inset-0 bg-[#45D0B5] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
+          <div className="absolute inset-0 bg-[#0D1B2A] z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
+          
+          {/* Main Image Container */}
+          <div 
+            className="absolute inset-0 z-20 bg-[#071426]"
+            style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
+          >
+            <img 
+              src={caseStudiesHeroImg} 
+              alt="Technology Business Solutions" 
+              className="w-full h-full object-cover"
+            />
+            {/* Subtle overlay on image to make it blend naturally with the navy design */}
+            <div className="absolute inset-0 bg-[#071426]/20 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#071426]/50" />
           </div>
         </div>
       </section>

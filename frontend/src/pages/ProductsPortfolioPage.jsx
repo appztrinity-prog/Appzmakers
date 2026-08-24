@@ -6,6 +6,8 @@ import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import { mapProductToPublic } from '../utils/productMappers';
 import { mapServiceToExplorer } from '../utils/serviceMappers';
+import { motion } from 'framer-motion';
+import heroImg from '../assets/products-hero.jpg';
 
 export function ProductsPage() {
   const { data, isLoading } = useQuery({
@@ -22,12 +24,61 @@ export function ProductsPage() {
 
   return (
     <>
-      <section className="bg-gradient-to-r from-primary-800 to-primary-900 py-20">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl font-bold text-white">Our Products</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-white/80">
-            Software products built and delivered for real client needs.
-          </p>
+      <section className="relative w-full bg-slate-900 overflow-hidden lg:h-[450px] flex items-center">
+        {/* Decorative Chevron Pattern Background */}
+        <div 
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px'
+          }}
+        />
+        
+        {/* Glow Effects */}
+        <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#48D0B3] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
+        
+        <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-16 lg:py-0">
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="w-full lg:pr-10"
+          >
+            {/* Breadcrumb */}
+            <nav className="flex items-center gap-2 text-sm font-medium mb-6">
+              <Link to="/" className="text-[#48D0B3] hover:text-[#5CE2C6] transition-colors">Home</Link>
+              <span className="text-white/50">{'>'}</span>
+              <span className="text-white">Products</span>
+            </nav>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] tracking-tight">
+              Our <span className="text-[#48D0B3]">Products</span>
+            </h1>
+            <p className="mt-6 text-lg text-slate-300 leading-relaxed max-w-lg">
+              Software products built and delivered for real client needs. We deliver innovative solutions that help businesses grow.
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Right Side - Image and angled shapes */}
+        <div className="hidden lg:block absolute top-0 right-0 w-[55%] h-full z-0 overflow-visible">
+          {/* Angled background elements to create the teal/blue ribbon effect */}
+          <div className="absolute inset-0 bg-[#48D0B3] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
+          <div className="absolute inset-0 bg-slate-800 z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
+          
+          {/* Main Image Container */}
+          <div 
+            className="absolute inset-0 z-20 bg-slate-100"
+            style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
+          >
+            <img 
+              src={heroImg} 
+              alt="Our Products" 
+              className="w-full h-full object-cover"
+            />
+            {/* Subtle overlay on image to make it look premium */}
+            <div className="absolute inset-0 bg-slate-900/10 mix-blend-multiply" />
+          </div>
         </div>
       </section>
 
@@ -126,33 +177,63 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <section className="bg-gradient-to-r from-primary-800 to-primary-900 py-16 md:py-20">
-        <div className="container-custom flex flex-col gap-6 md:flex-row md:items-center">
+      <section className="relative w-full bg-slate-900 overflow-hidden py-16 md:py-24">
+        <div 
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px'
+          }}
+        />
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-[#48D0B3] opacity-[0.05] blur-[100px] pointer-events-none" />
+        
+        <div className="container-custom relative z-10 flex flex-col gap-6 md:flex-row md:items-center">
           {product.logo ? (
-            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 p-3">
+            <motion.div 
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/10 p-3 backdrop-blur-sm border border-white/20 shadow-xl"
+            >
               <img src={product.logo} alt="" className="max-h-full max-w-full object-contain" />
-            </div>
+            </motion.div>
           ) : null}
-          <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-bold text-white md:text-4xl">{product.name}</h1>
+          <motion.div 
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="min-w-0 flex-1"
+          >
+            <nav className="flex items-center gap-2 text-sm font-medium mb-3">
+              <Link to="/products" className="text-[#48D0B3] hover:text-[#5CE2C6] transition-colors">Products</Link>
+              <span className="text-white/50">{'>'}</span>
+              <span className="text-white truncate">{product.name}</span>
+            </nav>
+            <h1 className="text-3xl font-extrabold text-white md:text-5xl tracking-tight">{product.name}</h1>
             {product.shortDescription ? (
-              <p className="mt-2 max-w-3xl text-white/80">{product.shortDescription}</p>
+              <p className="mt-4 max-w-3xl text-lg text-slate-300 leading-relaxed">{product.shortDescription}</p>
             ) : null}
             {product.clients.length > 0 ? (
-              <p className="mt-3 text-sm text-white/70">
-                Used by: {product.clients.join(' · ')}
+              <p className="mt-4 text-sm font-medium text-[#48D0B3]">
+                Trusted by: <span className="text-white">{product.clients.join(' · ')}</span>
               </p>
             ) : null}
-          </div>
+          </motion.div>
           {product.demoLink ? (
-            <a
-              href={product.demoLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary-800"
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
             >
-              View Demo <FaExternalLinkAlt className="text-xs" />
-            </a>
+              <a
+                href={product.demoLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#48D0B3] px-6 py-4 text-sm font-bold text-[#061545] shadow-lg shadow-[#48D0B3]/20 transition-all hover:-translate-y-0.5 hover:bg-[#5CE2C6]"
+              >
+                View Live Demo <FaExternalLinkAlt className="text-xs" />
+              </a>
+            </motion.div>
           ) : null}
         </div>
       </section>
@@ -248,9 +329,60 @@ export function PortfolioPage() {
 
   return (
     <>
-      <section className="bg-gradient-to-r from-primary-800 to-primary-900 py-20">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl font-bold text-white">Portfolio</h1>
+      <section className="relative w-full bg-slate-900 overflow-hidden lg:h-[400px] flex items-center">
+        {/* Decorative Chevron Pattern Background */}
+        <div 
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px'
+          }}
+        />
+        
+        {/* Glow Effects */}
+        <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#48D0B3] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
+        
+        <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-12 lg:py-0">
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="w-full lg:pr-10"
+          >
+            {/* Breadcrumb */}
+            <nav className="flex items-center gap-2 text-sm font-medium mb-4">
+              <Link to="/" className="text-[#48D0B3] hover:text-[#5CE2C6] transition-colors">Home</Link>
+              <span className="text-white/50">{'>'}</span>
+              <span className="text-white">Portfolio</span>
+            </nav>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] tracking-tight">
+              Our <span className="text-[#48D0B3]">Portfolio</span>
+            </h1>
+            <p className="mt-4 text-lg text-slate-300 leading-relaxed max-w-lg">
+              Explore our successful projects and case studies showcasing digital excellence.
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Right Side - Image and angled shapes */}
+        <div className="hidden lg:block absolute top-0 right-0 w-[55%] h-full z-0 overflow-visible">
+          {/* Angled background elements to create the teal/blue ribbon effect */}
+          <div className="absolute inset-0 bg-[#48D0B3] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
+          <div className="absolute inset-0 bg-slate-800 z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
+          
+          {/* Main Image Container */}
+          <div 
+            className="absolute inset-0 z-20 bg-slate-100"
+            style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
+          >
+            <img 
+              src={heroImg} 
+              alt="Our Portfolio" 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-slate-900/10 mix-blend-multiply" />
+          </div>
         </div>
       </section>
       <section className="section-padding">
@@ -311,10 +443,40 @@ export function PortfolioDetailPage() {
 
   return (
     <>
-      <section className="bg-gradient-to-r from-primary-800 to-primary-900 py-20">
-        <div className="container-custom">
-          <h1 className="text-4xl font-bold text-white">{item.title}</h1>
-          <p className="mt-2 text-white/80">{item.technology}</p>
+      <section className="relative w-full bg-slate-900 overflow-hidden py-16 md:py-24">
+        {/* Decorative Chevron Pattern Background */}
+        <div 
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px'
+          }}
+        />
+        
+        {/* Glow Effects */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#48D0B3] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
+        
+        <div className="container-custom relative z-10 text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="mx-auto max-w-4xl"
+          >
+            {/* Breadcrumb */}
+            <nav className="flex items-center justify-center gap-2 text-sm font-medium mb-6">
+              <Link to="/portfolio" className="text-[#48D0B3] hover:text-[#5CE2C6] transition-colors">Portfolio</Link>
+              <span className="text-white/50">{'>'}</span>
+              <span className="text-white truncate">{item.title}</span>
+            </nav>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] tracking-tight">
+              {item.title}
+            </h1>
+            <p className="mx-auto mt-6 text-xl text-[#48D0B3] font-medium leading-relaxed max-w-2xl">
+              {item.technology}
+            </p>
+          </motion.div>
         </div>
       </section>
       <section className="section-padding">
