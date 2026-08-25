@@ -49,10 +49,10 @@ const normalizeVacancy = (v) => {
   if (!v) return v;
   const min = v.minimumSalary ?? v.minimum_salary;
   const max = v.maximumSalary ?? v.maximum_salary;
-  const currency = v.currency || 'USD';
+  const currency = v.currency || '';
   let salary = v.salary || v.salaryRange || '';
   if (!salary && (min != null || max != null)) {
-    const fmt = (n) => `${currency} ${Number(n).toLocaleString()}`;
+    const fmt = (n) => (currency ? `${currency} ` : '') + Number(n).toLocaleString();
     salary =
       min != null && max != null && Number(min) !== Number(max)
         ? `${fmt(min)} - ${fmt(max)}`
@@ -858,7 +858,7 @@ export const publicApi = {
       projectDescription: raw.projectDescription || raw.message || raw.additionalNotes || null,
       additionalNotes: raw.additionalNotes || raw.message || null,
       budget: raw.budget || null,
-      currency: raw.currency || 'USD',
+      currency: raw.currency || '',
     };
 
     const managerId = raw.managerId || raw.manager_id;

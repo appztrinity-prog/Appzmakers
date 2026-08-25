@@ -86,6 +86,13 @@ class TestimonialService {
       throw new AppError('Invalid status value', HTTP_STATUS.BAD_REQUEST);
     }
 
+    if (payload.experience !== undefined && payload.experience !== null && payload.experience !== '') {
+      const expVal = String(payload.experience).trim();
+      if (!/^[0-9]+$/.test(expVal) || parseInt(expVal, 10) < 0) {
+        throw new AppError('Experience must be a valid non-negative integer', HTTP_STATUS.BAD_REQUEST);
+      }
+    }
+
     await assertRelated({
       serviceId: payload.serviceId,
       caseStudyId: payload.caseStudyId,
@@ -186,6 +193,13 @@ class TestimonialService {
       serviceId: payload.serviceId,
       caseStudyId: payload.caseStudyId,
     });
+
+    if (payload.experience !== undefined && payload.experience !== null && payload.experience !== '') {
+      const expVal = String(payload.experience).trim();
+      if (!/^[0-9]+$/.test(expVal) || parseInt(expVal, 10) < 0) {
+        throw new AppError('Experience must be a valid non-negative integer', HTTP_STATUS.BAD_REQUEST);
+      }
+    }
 
     const simpleFields = [
       'designation',

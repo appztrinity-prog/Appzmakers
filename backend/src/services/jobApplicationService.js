@@ -264,9 +264,24 @@ class JobApplicationService {
       `Application Submitted #${createdId}: ${formatted.applicationNumber}`
     );
 
-    sendApplicationSubmittedEmail(formatted).catch((err) =>
-      logger.error('Submit email failed:', err.message)
-    );
+    // Send confirmation email
+    try {
+      const emailResult = await sendApplicationSubmittedEmail(formatted);
+      if (emailResult && !emailResult.sent) {
+        logger.warn(
+          `Application confirmation email not delivered for #${formatted.applicationNumber}: SMTP may not be configured`
+        );
+      } else {
+        logger.info(
+          `Application confirmation email sent to ${formatted.email} for #${formatted.applicationNumber}`
+        );
+      }
+    } catch (emailError) {
+      logger.error(
+        `Failed to send application confirmation email for #${formatted.applicationNumber}:`,
+        emailError.message
+      );
+    }
 
     return formatted;
   }

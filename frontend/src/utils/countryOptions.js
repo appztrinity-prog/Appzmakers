@@ -46,41 +46,56 @@ export const COUNTRY_PHONE_OPTIONS = [
 ];
 
 export const CURRENCY_OPTIONS = [
-  { code: 'LKR', label: 'LKR — Sri Lankan Rupee' },
-  { code: 'USD', label: 'USD — US Dollar' },
-  { code: 'EUR', label: 'EUR — Euro' },
-  { code: 'GBP', label: 'GBP — British Pound' },
-  { code: 'AUD', label: 'AUD — Australian Dollar' },
-  { code: 'CAD', label: 'CAD — Canadian Dollar' },
-  { code: 'INR', label: 'INR — Indian Rupee' },
-  { code: 'AED', label: 'AED — UAE Dirham' },
-  { code: 'SGD', label: 'SGD — Singapore Dollar' },
-  { code: 'MYR', label: 'MYR — Malaysian Ringgit' },
-  { code: 'JPY', label: 'JPY — Japanese Yen' },
-  { code: 'CNY', label: 'CNY — Chinese Yuan' },
-  { code: 'CHF', label: 'CHF — Swiss Franc' },
-  { code: 'NZD', label: 'NZD — New Zealand Dollar' },
-  { code: 'ZAR', label: 'ZAR — South African Rand' },
-  { code: 'QAR', label: 'QAR — Qatari Riyal' },
-  { code: 'SAR', label: 'SAR — Saudi Riyal' },
-  { code: 'PKR', label: 'PKR — Pakistani Rupee' },
-  { code: 'BDT', label: 'BDT — Bangladeshi Taka' },
-  { code: 'THB', label: 'THB — Thai Baht' },
-  { code: 'PHP', label: 'PHP — Philippine Peso' },
-  { code: 'IDR', label: 'IDR — Indonesian Rupiah' },
-  { code: 'BRL', label: 'BRL — Brazilian Real' },
-  { code: 'MXN', label: 'MXN — Mexican Peso' },
-  { code: 'NGN', label: 'NGN — Nigerian Naira' },
-  { code: 'KES', label: 'KES — Kenyan Shilling' },
-  { code: 'NPR', label: 'NPR — Nepalese Rupee' },
-  { code: 'SEK', label: 'SEK — Swedish Krona' },
-  { code: 'NOK', label: 'NOK — Norwegian Krone' },
-  { code: 'PLN', label: 'PLN — Polish Zloty' },
-  { code: 'RUB', label: 'RUB — Russian Ruble' },
-  { code: 'KRW', label: 'KRW — South Korean Won' },
-  { code: 'BHD', label: 'BHD — Bahraini Dinar' },
+  { code: 'LKR', name: 'Sri Lankan Rupee', symbol: 'Rs', flag: 'LK', label: 'LKR — Sri Lankan Rupee' },
+  { code: 'USD', name: 'US Dollar', symbol: '$', flag: 'US', label: 'USD — US Dollar' },
+  { code: 'EUR', name: 'Euro', symbol: '€', flag: 'EU', label: 'EUR — Euro' },
+  { code: 'GBP', name: 'British Pound', symbol: '£', flag: 'GB', label: 'GBP — British Pound' },
+  { code: 'AUD', name: 'Australian Dollar', symbol: 'A$', flag: 'AU', label: 'AUD — Australian Dollar' },
+  { code: 'CAD', name: 'Canadian Dollar', symbol: 'C$', flag: 'CA', label: 'CAD — Canadian Dollar' },
+  { code: 'INR', name: 'Indian Rupee', symbol: '₹', flag: 'IN', label: 'INR — Indian Rupee' },
+  { code: 'AED', name: 'UAE Dirham', symbol: 'د.إ', flag: 'AE', label: 'AED — UAE Dirham' },
+  { code: 'SGD', name: 'Singapore Dollar', symbol: 'S$', flag: 'SG', label: 'SGD — Singapore Dollar' },
+  { code: 'MYR', name: 'Malaysian Ringgit', symbol: 'RM', flag: 'MY', label: 'MYR — Malaysian Ringgit' },
+  { code: 'JPY', name: 'Japanese Yen', symbol: '¥', flag: 'JP', label: 'JPY — Japanese Yen' },
+  { code: 'CNY', name: 'Chinese Yuan', symbol: '¥', flag: 'CN', label: 'CNY — Chinese Yuan' },
+  { code: 'CHF', name: 'Swiss Franc', symbol: 'CHF', flag: 'CH', label: 'CHF — Swiss Franc' },
+  { code: 'NZD', name: 'New Zealand Dollar', symbol: 'NZ$', flag: 'NZ', label: 'NZD — New Zealand Dollar' },
+  { code: 'ZAR', name: 'South African Rand', symbol: 'R', flag: 'ZA', label: 'ZAR — South African Rand' },
+  { code: 'QAR', name: 'Qatari Riyal', symbol: 'QR', flag: 'QA', label: 'QAR — Qatari Riyal' },
+  { code: 'SAR', name: 'Saudi Riyal', symbol: '﷼', flag: 'SA', label: 'SAR — Saudi Riyal' },
+  { code: 'PKR', name: 'Pakistani Rupee', symbol: '₨', flag: 'PK', label: 'PKR — Pakistani Rupee' },
+  { code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', flag: 'BD', label: 'BDT — Bangladeshi Taka' },
+  { code: 'THB', name: 'Thai Baht', symbol: '฿', flag: 'TH', label: 'THB — Thai Baht' },
+  { code: 'PHP', name: 'Philippine Peso', symbol: '₱', flag: 'PH', label: 'PHP — Philippine Peso' },
+  { code: 'IDR', name: 'Indonesian Rupiah', symbol: 'Rp', flag: 'ID', label: 'IDR — Indonesian Rupiah' },
+  { code: 'BRL', name: 'Brazilian Real', symbol: 'R$', flag: 'BR', label: 'BRL — Brazilian Real' },
+  { code: 'MXN', name: 'Mexican Peso', symbol: 'Mex$', flag: 'MX', label: 'MXN — Mexican Peso' },
+  { code: 'NGN', name: 'Nigerian Naira', symbol: '₦', flag: 'NG', label: 'NGN — Nigerian Naira' },
+  { code: 'KES', name: 'Kenyan Shilling', symbol: 'KSh', flag: 'KE', label: 'KES — Kenyan Shilling' },
+  { code: 'NPR', name: 'Nepalese Rupee', symbol: '₨', flag: 'NP', label: 'NPR — Nepalese Rupee' },
+  { code: 'SEK', name: 'Swedish Krona', symbol: 'kr', flag: 'SE', label: 'SEK — Swedish Krona' },
+  { code: 'NOK', name: 'Norwegian Krone', symbol: 'kr', flag: 'NO', label: 'NOK — Norwegian Krone' },
+  { code: 'PLN', name: 'Polish Zloty', symbol: 'zł', flag: 'PL', label: 'PLN — Polish Zloty' },
+  { code: 'RUB', name: 'Russian Ruble', symbol: '₽', flag: 'RU', label: 'RUB — Russian Ruble' },
+  { code: 'KRW', name: 'South Korean Won', symbol: '₩', flag: 'KR', label: 'KRW — South Korean Won' },
+  { code: 'BHD', name: 'Bahraini Dinar', symbol: 'BD', flag: 'BH', label: 'BHD — Bahraini Dinar' },
 ];
 
 export function findCountryByCode(code) {
   return COUNTRY_PHONE_OPTIONS.find((c) => c.code === code) || COUNTRY_PHONE_OPTIONS[0];
+}
+
+export function getFlagEmoji(countryCode) {
+  if (!countryCode || countryCode === 'OTHER' || countryCode.length !== 2) return '🌐';
+  const codePoints = countryCode
+    .toUpperCase()
+    .split('')
+    .map((char) => 127397 + char.charCodeAt(0));
+  return String.fromCodePoint(...codePoints);
+}
+
+export function findCountryByName(name) {
+  if (!name) return null;
+  const lower = name.toLowerCase().trim();
+  return COUNTRY_PHONE_OPTIONS.find((c) => c.name.toLowerCase() === lower) || null;
 }

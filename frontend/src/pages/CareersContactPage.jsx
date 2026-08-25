@@ -25,6 +25,7 @@ import {
   validateInternationalPhone,
 } from '../utils/internationalPhone';
 import { PageLoader } from '../components/ui/Skeleton';
+import CountrySelect from '../components/ui/CountrySelect';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
 import heroImage from '../assets/hero.png';
@@ -47,6 +48,7 @@ export function CareersPage({ hideHero = false }) {
   const faqItems = faqsData?.data || [];
   const employeeTestimonials = employeeTestimonialsData?.data || [];
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [avatarErrors, setAvatarErrors] = useState({});
   const [openFaq, setOpenFaq] = useState(0);
   const [query, setQuery] = useState('');
   const [department, setDepartment] = useState('All');
@@ -307,17 +309,30 @@ export function CareersPage({ hideHero = false }) {
             {employeeTestimonials.length > 0 ? (
             <div className="mt-5">
               <div className="flex items-center gap-4">
-                <img
-                  src={resolveMediaUrl(employeeTestimonials[activeTestimonial].photo || employeeTestimonials[activeTestimonial].image)}
-                  alt={employeeTestimonials[activeTestimonial].name}
-                  className="h-16 w-16 rounded-full object-cover"
-                />
+                {(() => {
+                  const t = employeeTestimonials[activeTestimonial];
+                  const imgSrc = resolveMediaUrl(t.photo || t.image);
+                  const initials = (t.name || '?').split(/\s+/).map((w) => w.charAt(0)).join('').toUpperCase().slice(0, 2);
+                  const showImg = imgSrc && !avatarErrors[activeTestimonial];
+                  return showImg ? (
+                    <img
+                      src={imgSrc}
+                      alt={t.name}
+                      className="h-16 w-16 shrink-0 rounded-full object-cover"
+                      onError={() => setAvatarErrors((prev) => ({ ...prev, [activeTestimonial]: true }))}
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-500 to-primary-700 text-lg font-bold text-white">
+                      {initials}
+                    </div>
+                  );
+                })()}
                 <div>
                   <div className="font-bold text-primary-900">{employeeTestimonials[activeTestimonial].name}</div>
                   <div className="text-sm text-muted">
                     {employeeTestimonials[activeTestimonial].role || employeeTestimonials[activeTestimonial].position}
                     {employeeTestimonials[activeTestimonial].experience
-                      ? ` • ${employeeTestimonials[activeTestimonial].experience}`
+                      ? ` • ${employeeTestimonials[activeTestimonial].experience} Years`
                       : ''}
                   </div>
                 </div>
@@ -523,6 +538,8 @@ export function ContactPage({ hideHero = false }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    
     try {
       setSubmitting(true);
       await publicApi.submitContact({
@@ -1085,17 +1102,11 @@ export function QuotationPage() {
 
               <div>
                 <label className="label">Country <span className="text-rose-500">*</span></label>
-                <select
-                  className="input-field"
+                <CountrySelect
                   value={form.country_code}
-                  onChange={(e) => handleCountryChange(e.target.value)}
-                >
-                  {COUNTRY_PHONE_OPTIONS.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  valueKey="code"
+                  onChange={(code) => handleCountryChange(code)}
+                />
                 <p className="mt-1 text-xs text-gray-400">
                   Sets your phone format and default budget currency ({selectedCountry.currency}).
                 </p>

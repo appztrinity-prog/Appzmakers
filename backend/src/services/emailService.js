@@ -646,6 +646,60 @@ export const sendNewsletterCampaignEmail = async ({
   });
 };
 
+export const sendEventRegistrationConfirmationEmail = async ({
+  registration,
+  event,
+}) => {
+  const eventDate = event.startDate
+    ? new Date(event.startDate).toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : 'TBD';
+  const eventTime = event.startDate
+    ? new Date(event.startDate).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : 'TBD';
+  const endTime = event.endDate
+    ? new Date(event.endDate).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+  const timeRange = endTime ? `${eventTime} – ${endTime}` : eventTime;
+  const venue = [event.venueName, event.city, event.country]
+    .filter(Boolean)
+    .join(', ') || 'Online';
+  const mode = event.mode
+    ? event.mode.charAt(0).toUpperCase() + event.mode.slice(1)
+    : '';
+
+  return sendMail({
+    to: registration.email,
+    subject: `Registration Confirmed – ${event.title}`,
+    html: `
+      <p>Hello ${escapeHtml(registration.fullName)},</p>
+      <p>Your registration for <strong>${escapeHtml(event.title)}</strong> has been successfully confirmed.</p>
+      <p><strong>Event Details:</strong></p>
+      <ul>
+        <li><strong>Event:</strong> ${escapeHtml(event.title)}</li>
+        <li><strong>Date:</strong> ${escapeHtml(eventDate)}</li>
+        <li><strong>Time:</strong> ${escapeHtml(timeRange)}</li>
+        <li><strong>Mode:</strong> ${escapeHtml(mode)}</li>
+        <li><strong>Venue:</strong> ${escapeHtml(venue)}</li>
+        ${registration.company ? `<li><strong>Company:</strong> ${escapeHtml(registration.company)}</li>` : ''}
+      </ul>
+      <p>We look forward to seeing you there!</p>
+      <p>Best regards,<br/>AppZ Makers Team</p>
+    `,
+    text: `Hello ${registration.fullName},\n\nYour registration for ${event.title} has been confirmed.\n\nEvent: ${event.title}\nDate: ${eventDate}\nTime: ${timeRange}\nMode: ${mode}\nVenue: ${venue}\n\nWe look forward to seeing you there!\n\nBest regards,\nAppZ Makers Team`,
+  });
+};
+
 export default {
   sendPasswordResetEmail,
   sendApplicationSubmittedEmail,
@@ -670,4 +724,5 @@ export default {
   sendNewsletterWelcomeEmail,
   sendNewsletterUnsubscribeEmail,
   sendNewsletterCampaignEmail,
+  sendEventRegistrationConfirmationEmail,
 };

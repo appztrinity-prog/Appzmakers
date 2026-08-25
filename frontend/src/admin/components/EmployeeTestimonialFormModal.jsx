@@ -61,6 +61,12 @@ export default function EmployeeTestimonialFormModal({
     if (String(form.review || '').trim().length < 10) {
       next.review = 'Story must be at least 10 characters';
     }
+    const exp = String(form.experience ?? '').trim();
+    if (exp !== '' && !/^[0-9]+$/.test(exp)) {
+      next.experience = 'Please enter a valid numeric experience value';
+    } else if (exp !== '' && parseInt(exp, 10) < 0) {
+      next.experience = 'Experience cannot be negative';
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -116,14 +122,18 @@ export default function EmployeeTestimonialFormModal({
                 {errors.position && <p className="mt-1 text-xs text-rose-500">{errors.position}</p>}
               </div>
               <div>
-                <FieldLabel htmlFor="e-experience">Experience at AppZ</FieldLabel>
+                <FieldLabel htmlFor="e-experience">Experience at AppZ (years)</FieldLabel>
                 <input
                   id="e-experience"
-                  className="input-field"
-                  value={form.experience || ''}
+                  type="number"
+                  min="0"
+                  step="1"
+                  className={`input-field ${errors.experience ? '!border-rose-400' : ''}`}
+                  value={form.experience ?? ''}
                   onChange={(e) => setField('experience', e.target.value)}
-                  placeholder="4 Years"
+                  placeholder="e.g. 4"
                 />
+                {errors.experience && <p className="mt-1 text-xs text-rose-500">{errors.experience}</p>}
               </div>
               <div className="sm:col-span-2">
                 <ImageUploadField

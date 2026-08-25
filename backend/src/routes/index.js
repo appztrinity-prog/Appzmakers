@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getHealth } from '../controllers/healthController.js';
+import { getHealth, getSmtpHealth } from '../controllers/healthController.js';
 import authRoutes from './auth.routes.js';
 import uploadRoutes, { uploadServeRouter } from './upload.routes.js';
 import settingsRoutes from './settings.routes.js';
@@ -53,6 +53,7 @@ const router = Router();
 
 // Health check
 router.get('/health', getHealth);
+router.get('/health/smtp', getSmtpHealth);
 
 // Auth & uploads
 router.use('/auth', authRoutes);

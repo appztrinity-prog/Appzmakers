@@ -276,7 +276,9 @@ export function DataTable({
               ) : (
                 <>
                   <label className="label dark:text-gray-300">{field.label}</label>
-                  {field.type === 'textarea' ? (
+                  {field.type === 'custom' ? (
+                    field.render(form, setForm)
+                  ) : field.type === 'textarea' ? (
                     <textarea className="input-field" rows={3} value={form[field.name] || ''} onChange={(e) => setForm({ ...form, [field.name]: e.target.value })} />
                   ) : field.type === 'select' ? (
                     <select className="input-field" value={form[field.name] ?? ''} onChange={(e) => setForm({ ...form, [field.name]: e.target.value })}>

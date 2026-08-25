@@ -1,21 +1,23 @@
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api/services';
 import { FaUsers, FaEnvelope, FaFileInvoice, FaClipboardList, FaNewspaper } from 'react-icons/fa';
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const { data, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: adminApi.getDashboard });
   const stats = data?.data?.stats || {};
 
   const cards = [
-    { label: 'Services', value: stats.services, color: 'bg-blue-500' },
-    { label: 'Products', value: stats.products, color: 'bg-green-500' },
+    { label: 'Services', value: stats.services, color: 'bg-blue-500', path: '/admin/services' },
+    { label: 'Products', value: stats.products, color: 'bg-green-500', path: '/admin/products' },
     { label: 'Portfolio', value: stats.portfolio, color: 'bg-purple-500' },
-    { label: 'Blogs', value: stats.blogs, color: 'bg-orange-500' },
-    { label: 'Consultations', value: stats.consultations, color: 'bg-teal-500', icon: FaEnvelope },
-    { label: 'Enquiries', value: stats.enquiries, color: 'bg-red-500', icon: FaUsers },
-    { label: 'Quotations', value: stats.quotations, color: 'bg-indigo-500', icon: FaFileInvoice },
-    { label: 'Applications', value: stats.applications, color: 'bg-pink-500', icon: FaClipboardList },
-    { label: 'Subscribers', value: stats.subscribers, color: 'bg-yellow-500', icon: FaNewspaper },
+    { label: 'Blogs', value: stats.blogs, color: 'bg-orange-500', path: '/admin/blogs' },
+    { label: 'Consultations', value: stats.consultations, color: 'bg-teal-500', icon: FaEnvelope, path: '/admin/consultations' },
+    { label: 'Enquiries', value: stats.enquiries, color: 'bg-red-500', icon: FaUsers, path: '/admin/enquiries' },
+    { label: 'Quotations', value: stats.quotations, color: 'bg-indigo-500', icon: FaFileInvoice, path: '/admin/quotation-requests' },
+    { label: 'Applications', value: stats.applications, color: 'bg-pink-500', icon: FaClipboardList, path: '/admin/job-applications' },
+    { label: 'Subscribers', value: stats.subscribers, color: 'bg-yellow-500', icon: FaNewspaper, path: '/admin/newsletter' },
   ];
 
   return (
@@ -24,13 +26,23 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
         {cards.map((card) => (
-          <div key={card.label} className="card p-4 sm:p-5 dark:bg-gray-800 dark:border-gray-700">
+          <button
+            key={card.label}
+            type="button"
+            onClick={() => card.path && navigate(card.path)}
+            disabled={!card.path}
+            className={`card p-4 sm:p-5 dark:bg-gray-800 dark:border-gray-700 text-left transition-all duration-200 ${
+              card.path
+                ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50'
+                : 'cursor-default'
+            }`}
+          >
             <div className={`w-9 h-9 sm:w-10 sm:h-10 ${card.color} rounded-xl flex items-center justify-center mb-2 sm:mb-3`}>
               {card.icon ? <card.icon className="text-white text-sm sm:text-base" /> : <span className="text-white font-bold text-sm">{card.value ?? '—'}</span>}
             </div>
             <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{isLoading ? '…' : (card.value ?? 0)}</div>
             <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{card.label}</div>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -38,28 +50,43 @@ export default function Dashboard() {
         <div className="card p-4 sm:p-6 dark:bg-gray-800 dark:border-gray-700">
           <h3 className="font-bold mb-3 sm:mb-4 dark:text-white">Recent Consultations</h3>
           {data?.data?.recentConsultations?.map((c) => (
-            <div key={c.id} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2 py-2 border-b border-gray-100 dark:border-gray-700 text-sm">
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => navigate('/admin/consultations', { state: { selectedId: c.id } })}
+              className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2 py-2 border-b border-gray-100 dark:border-gray-700 text-sm w-full text-left cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/40 -mx-2 px-2 rounded focus:outline-none focus:ring-2 focus:ring-primary-500/50"
+            >
               <span className="truncate dark:text-gray-200">{c.name} — {c.email}</span>
               <span className="text-gray-400 shrink-0 text-xs sm:text-sm">{new Date(c.created_at).toLocaleDateString()}</span>
-            </div>
+            </button>
           )) || <p className="text-gray-400 text-sm">No recent consultations</p>}
         </div>
         <div className="card p-4 sm:p-6 dark:bg-gray-800 dark:border-gray-700">
           <h3 className="font-bold mb-3 sm:mb-4 dark:text-white">Recent Enquiries</h3>
           {data?.data?.recentEnquiries?.map((e) => (
-            <div key={e.id} className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 py-2 border-b border-gray-100 dark:border-gray-700 text-sm">
+            <button
+              key={e.id}
+              type="button"
+              onClick={() => navigate('/admin/enquiries', { state: { selectedId: e.id } })}
+              className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 py-2 border-b border-gray-100 dark:border-gray-700 text-sm w-full text-left cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/40 -mx-2 px-2 rounded focus:outline-none focus:ring-2 focus:ring-primary-500/50"
+            >
               <span className="truncate dark:text-gray-200">{e.business_name}</span>
               <span className={`self-start sm:self-auto px-2 py-0.5 rounded text-xs ${e.status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>{e.status}</span>
-            </div>
+            </button>
           )) || <p className="text-gray-400 text-sm">No recent enquiries</p>}
         </div>
         <div className="card p-4 sm:p-6 dark:bg-gray-800 dark:border-gray-700">
           <h3 className="font-bold mb-3 sm:mb-4 dark:text-white">Recent Applications</h3>
           {data?.data?.recentApplications?.map((a) => (
-            <div key={a.id} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2 py-2 border-b border-gray-100 dark:border-gray-700 text-sm">
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => navigate('/admin/job-applications', { state: { selectedId: a.id } })}
+              className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2 py-2 border-b border-gray-100 dark:border-gray-700 text-sm w-full text-left cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/40 -mx-2 px-2 rounded focus:outline-none focus:ring-2 focus:ring-primary-500/50"
+            >
               <span className="truncate dark:text-gray-200">{a.name} — {a.job_title}</span>
               <span className="text-gray-400 shrink-0 text-xs sm:text-sm">{new Date(a.created_at).toLocaleDateString()}</span>
-            </div>
+            </button>
           )) || <p className="text-gray-400 text-sm">No recent applications</p>}
         </div>
         <div className="card p-4 sm:p-6 dark:bg-gray-800 dark:border-gray-700">

@@ -95,7 +95,7 @@ export const normalizeConsultationRow = (row) => {
     additionalNotes: row.additionalNotes || row.additional_notes || '',
     adminRemarks: row.adminRemarks || row.admin_remarks || '',
     budget: row.budget ?? null,
-    currency: row.currency || 'USD',
+    currency: row.currency || '',
     country_name: row.country?.countryName || row.country_name || '',
     country: row.country || null,
     manager_name: row.manager?.managerName || row.manager_name || '',
@@ -141,6 +141,7 @@ export const normalizeAdminRow = (endpoint, row) => {
       Array.isArray(v) ? v.join('\n') : (v || '');
     const min = base.minimumSalary ?? base.minimum_salary;
     const max = base.maximumSalary ?? base.maximum_salary;
+    const cur = base.currency || '';
     let salary = base.salaryRange || base.salary || '';
     if (!salary && (min != null || max != null)) {
       salary =
@@ -464,9 +465,14 @@ export const mapAdminPayload = (endpoint, data) => {
           salaryType: 'negotiable',
           minimumSalary: null,
           maximumSalary: null,
+          currency: null,
         };
       }
-      const nums = String(salary)
+      const salaryStr = String(salary).trim();
+      // Extract currency prefix (e.g. "LKR" from "LKR 55,000" or "$" from "$500")
+      const currencyMatch = salaryStr.match(/^([A-Za-z$€£¥₹]{1,5})\s/);
+      const extractedCurrency = currencyMatch ? currencyMatch[1] : null;
+      const nums = salaryStr
         .match(/[\d,.]+/g)
         ?.map((n) => Number(String(n).replace(/,/g, '')))
         .filter((n) => !Number.isNaN(n));
@@ -475,6 +481,7 @@ export const mapAdminPayload = (endpoint, data) => {
           salaryType: 'negotiable',
           minimumSalary: null,
           maximumSalary: null,
+          currency: extractedCurrency,
         };
       }
       if (nums.length === 1) {
@@ -482,12 +489,14 @@ export const mapAdminPayload = (endpoint, data) => {
           salaryType: 'fixed',
           minimumSalary: nums[0],
           maximumSalary: nums[0],
+          currency: extractedCurrency,
         };
       }
       return {
         salaryType: 'range',
         minimumSalary: Math.min(nums[0], nums[1]),
         maximumSalary: Math.max(nums[0], nums[1]),
+        currency: extractedCurrency,
       };
     };
 
@@ -524,7 +533,7 @@ export const mapAdminPayload = (endpoint, data) => {
         raw.minimumSalary ?? raw.minimum_salary ?? salaryInfo.minimumSalary,
       maximumSalary:
         raw.maximumSalary ?? raw.maximum_salary ?? salaryInfo.maximumSalary,
-      currency: raw.currency || 'USD',
+      currency: raw.currency || salaryInfo.currency || '',
       status: JOB_STATUS_MAP[raw.status] || raw.status || 'draft',
     };
   }
@@ -859,7 +868,7 @@ export const mapAdminPayload = (endpoint, data) => {
       countryCode: raw.countryCode || raw.country_code,
       isoCode: raw.isoCode || raw.iso_code || null,
       timezone: raw.timezone || 'UTC',
-      currency: raw.currency || 'USD',
+      currency: raw.currency || '',
       language: raw.language || 'en',
       isActive: toBool(raw.isActive ?? raw.is_active ?? raw.status, true),
     };

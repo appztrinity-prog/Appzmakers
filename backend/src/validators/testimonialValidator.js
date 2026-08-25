@@ -38,7 +38,12 @@ export const createTestimonialValidator = [
     .isInt({ min: 1, max: 5 }),
   body('testimonialType').optional().isIn(typeValues),
   body('type').optional().isIn(typeValues),
-  body('experience').optional({ values: 'falsy' }).isLength({ max: 100 }),
+  body('experience')
+    .optional({ values: 'falsy' })
+    .matches(/^[0-9]+$/)
+    .withMessage('Experience must be a valid non-negative integer')
+    .isInt({ min: 0 })
+    .withMessage('Experience cannot be negative'),
   body('status').optional().isIn(statusValues),
   body('designation').optional({ values: 'falsy' }).isLength({ max: 150 }),
   body('companyLogo').optional({ values: 'falsy' }).isLength({ max: 500 }),
@@ -77,7 +82,12 @@ export const updateTestimonialValidator = [
   body('displayOrder').optional().isInt({ min: 0 }),
   body('testimonialType').optional().isIn(typeValues),
   body('type').optional().isIn(typeValues),
-  body('experience').optional({ values: 'falsy' }).isLength({ max: 100 }),
+  body('experience')
+    .optional({ values: 'falsy' })
+    .matches(/^[0-9]+$/)
+    .withMessage('Experience must be a valid non-negative integer')
+    .isInt({ min: 0 })
+    .withMessage('Experience cannot be negative'),
   body('isFeatured').optional().isBoolean(),
   body('isVerified').optional().isBoolean(),
 ];

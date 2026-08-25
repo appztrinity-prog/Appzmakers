@@ -9,6 +9,7 @@ import {
   EVENT_STATUS,
   EVENT_REGISTRATION_STATUS,
 } from '../constants/index.js';
+import { sendEventRegistrationConfirmationEmail } from './emailService.js';
 import logger from '../utils/logger.js';
 
 const eventRepo = new EventRepository();
@@ -129,6 +130,19 @@ class EventRegistrationService {
       );
 
       await transaction.commit();
+
+      // Send confirmation email (non-blocking — log failures but don't fail registration)
+      try {
+        const fullEvent = await eventRepo.findById(eventId);
+        if (fullEvent) {
+          await sendEventRegistrationConfirmationEmail({
+            registration: format(registration),
+            event: typeof fullEvent.toJSON === 'function' ? fullEvent.toJSON() : fullEvent,
+          });
+        }
+      } catch (emailError) {
+        logger.error(`Failed to send registration confirmation email for Event #${eventId}:`, emailError.message);
+      }
 
       await logActivity({
         adminId: null,

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
+import CountrySelect from '../../components/ui/CountrySelect';
+import LocationAutocomplete from '../../components/ui/LocationAutocomplete';
 
 const TYPE_OPTIONS = [
   { value: 'workshop', label: 'Workshop' },
@@ -293,15 +295,15 @@ export default function EventFormModal({
                 </select>
               </div>
               <div>
-                <FieldLabel required={needsVenue} htmlFor="evt-venue">Venue</FieldLabel>
-                <input
+                <FieldLabel required={needsVenue} htmlFor="evt-venue">Venue / Location</FieldLabel>
+                <LocationAutocomplete
                   id="evt-venue"
-                  className={`input-field ${errors.venue ? '!border-rose-400' : ''}`}
                   value={form.venue || ''}
-                  onChange={(e) => setField('venue', e.target.value)}
-                  placeholder={needsVenue ? 'Hotel / office / hall name' : 'Optional for online'}
+                  onChange={(val) => setField('venue', val)}
+                  placeholder={needsVenue ? 'Search for venue or location...' : 'Search for location (optional)'}
+                  required={needsVenue}
+                  error={errors.venue}
                 />
-                {errors.venue && <p className="mt-1 text-xs text-rose-500">{errors.venue}</p>}
               </div>
               <div>
                 <FieldLabel htmlFor="evt-city">City</FieldLabel>
@@ -314,11 +316,10 @@ export default function EventFormModal({
               </div>
               <div>
                 <FieldLabel htmlFor="evt-country">Country</FieldLabel>
-                <input
+                <CountrySelect
                   id="evt-country"
-                  className="input-field"
                   value={form.country || ''}
-                  onChange={(e) => setField('country', e.target.value)}
+                  onChange={(val) => setField('country', val)}
                 />
               </div>
               <div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../api/services';
 import toast from 'react-hot-toast';
@@ -12,6 +13,7 @@ import {
 } from '../utils/sriLankaPhone';
 import { getApiErrorMessage, mapApiFieldErrors, isValidEmail, EMAIL_HELP } from '../utils/apiError';
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaStar, FaRegStar, FaSync, FaEye } from 'react-icons/fa';
+import CurrencySelect from '../components/ui/CurrencySelect';
 import ConfirmDialog from './components/ConfirmDialog';
 import Modal from './components/Modal';
 import ServiceFormModal from './components/ServiceFormModal';
@@ -1549,7 +1551,22 @@ export function AdminJobs() {
           { value: 'hybrid', label: 'Hybrid' },
           { value: 'on_site', label: 'On Site' },
         ], defaultValue: 'remote' },
-        { name: 'salary', label: 'Salary (e.g. 1000 - 2000 or Negotiable)' },
+        { name: 'currency', label: 'Currency', type: 'custom', render: (form, setForm) => (
+          <CurrencySelect
+            value={form.currency || ''}
+            onChange={(val) => setForm({ ...form, currency: val })}
+            placeholder="Select currency..."
+          />
+        ) },
+        { name: 'salary', label: 'Salary Amount (e.g. 55000 or 1000 - 2000)', type: 'custom', render: (form, setForm) => (
+          <input
+            type="text"
+            className="input-field"
+            value={form.salary ?? ''}
+            onChange={(e) => setForm({ ...form, salary: e.target.value })}
+            placeholder="e.g. 55000 or 1000 - 2000 or Negotiable"
+          />
+        ) },
         { name: 'applicationDeadline', label: 'Application Deadline', type: 'date', defaultValue: defaultDeadline() },
         { name: 'short_description', label: 'Short Description', type: 'textarea' },
         { name: 'description', label: 'Job Description', type: 'textarea' },
@@ -1588,10 +1605,11 @@ const formatAppStatus = (value) =>
 
 export function AdminJobApplications() {
   const queryClient = useQueryClient();
+  const location = useLocation();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(location.state?.selectedId || null);
   const [deleteId, setDeleteId] = useState(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const api = adminApi.crud('job-applications');
@@ -1811,7 +1829,7 @@ export function AdminJobApplications() {
 
       <Modal
         open={!!selectedId}
-        onClose={() => setSelectedId(null)}
+        onClose={() => { setSelectedId(null); window.history.replaceState({}, '', window.location.pathname); }}
         title="Application details"
         subtitle={detail?.application_number || (selectedId ? `Application #${selectedId}` : '')}
         size="lg"
@@ -1953,10 +1971,11 @@ const formatLeadStatus = (value) =>
 
 export function AdminEnquiries() {
   const queryClient = useQueryClient();
+  const location = useLocation();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(location.state?.selectedId || null);
   const [deleteId, setDeleteId] = useState(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const api = adminApi.crud('enquiries');
@@ -2109,7 +2128,7 @@ export function AdminEnquiries() {
 
       <Modal
         open={!!selectedId}
-        onClose={() => setSelectedId(null)}
+        onClose={() => { setSelectedId(null); window.history.replaceState({}, '', window.location.pathname); }}
         title="Enquiry details"
         subtitle={detail?.enquiry_number || (selectedId ? `Enquiry #${selectedId}` : '')}
         size="lg"
@@ -2406,11 +2425,12 @@ export function AdminQuotations() {
 
 export function AdminConsultations() {
   const queryClient = useQueryClient();
+  const location = useLocation();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [syncingId, setSyncingId] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(location.state?.selectedId || null);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const api = adminApi.crud('consultations');
@@ -2747,7 +2767,7 @@ export function AdminConsultations() {
 
       <Modal
         open={!!selectedId}
-        onClose={() => setSelectedId(null)}
+        onClose={() => { setSelectedId(null); window.history.replaceState({}, '', window.location.pathname); }}
         title="Consultation details"
         subtitle={detail?.booking_number || (selectedId ? `Booking #${selectedId}` : '')}
         size="lg"
