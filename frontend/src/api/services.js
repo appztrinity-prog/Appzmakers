@@ -1288,6 +1288,33 @@ export const adminApi = {
     return api.patch('/admin/settings/home-banner', fd).then(unwrap);
   },
 
+  /**
+   * PATCH /api/admin/settings/company-profile
+   * Uploads a company profile PDF for Contact Us download.
+   */
+  updateCompanyProfile: (formDataOrFile) => {
+    if (USE_MOCK) {
+      const file =
+        formDataOrFile instanceof FormData
+          ? formDataOrFile.get('file') || formDataOrFile.get('document')
+          : formDataOrFile;
+      return mock
+        .uploadMedia(file)
+        .then((r) => mock.updateSettings({ company_profile: r.data.file_url }));
+    }
+
+    const fd =
+      formDataOrFile instanceof FormData
+        ? formDataOrFile
+        : (() => {
+            const f = new FormData();
+            f.append('file', formDataOrFile);
+            return f;
+          })();
+
+    return api.patch('/admin/settings/company-profile', fd).then(unwrap);
+  },
+
   /** Retry / create Google Calendar sync for a consultation booking */
   syncConsultationCalendar: (id) => {
     if (USE_MOCK) {

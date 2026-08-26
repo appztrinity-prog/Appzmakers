@@ -10,6 +10,7 @@ const SECTION_OPTIONS = [
   { value: 'home', label: 'Home page' },
   { value: 'services', label: 'Services page' },
   { value: 'careers', label: 'Careers page' },
+  { value: 'contact', label: 'Contact Us page' },
   { value: 'all', label: 'All pages' },
 ];
 
@@ -172,7 +173,8 @@ export default function AdminFaqs() {
         <div>
           <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">FAQs</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Published questions appear on Home, Services, or Careers depending on the section you choose.
+            Published questions appear on Home, Services, Careers, or Contact Us depending on the section you choose.
+            Admins and managers can create and update FAQs here.
           </p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm">

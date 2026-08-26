@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import {
   FaArrowRight, FaChevronDown, FaXmark, FaLocationDot,
   FaBriefcase, FaGraduationCap, FaMoneyBillWave, FaBuilding,
-  FaEnvelope, FaPhone, FaWhatsapp, FaClock, FaCalendarDays,
+  FaEnvelope, FaPhone, FaWhatsapp, FaCalendarDays,
   FaLinkedin, FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaDownload,
   FaCheck, FaPaperPlane, FaUser, FaRocket
 } from 'react-icons/fa6';
@@ -525,16 +525,24 @@ export function ContactPage({ hideHero = false }) {
   const [submitting, setSubmitting] = useState(false);
   const { data: contactData } = useQuery({ queryKey: ['contact-settings'], queryFn: homeApi.getContactSettings });
   const { data: branchesData } = useQuery({ queryKey: ['branches'], queryFn: publicApi.getBranches });
+  const { data: faqsData } = useQuery({
+    queryKey: ['faqs', 'contact'],
+    queryFn: () => publicApi.getFaqs({ section: 'contact', limit: 20 }),
+  });
   const settings = normalizePublicSettings(contactData);
   const branches = branchesData?.data || [];
+  const companyProfileUrl = resolveMediaUrl(settings.companyProfile);
+  const faqItems = faqsData?.data || [];
+
+  const socialLinks = [
+    { icon: FaLinkedin, url: settings.linkedin, label: 'LinkedIn', color: 'text-blue-700' },
+    { icon: FaFacebook, url: settings.facebook, label: 'Facebook', color: 'text-blue-600' },
+    { icon: FaTwitter, url: settings.twitter, label: 'X / Twitter', color: 'text-sky-500' },
+    { icon: FaInstagram, url: settings.instagram, label: 'Instagram', color: 'text-pink-600' },
+    { icon: FaYoutube, url: settings.youtube, label: 'YouTube', color: 'text-red-600' },
+  ].filter((item) => item.url && String(item.url).trim() && item.url !== '#');
   
   const [openFaq, setOpenFaq] = useState(0);
-  const faqs = [
-    { question: 'How quickly will you respond to my inquiry?', answer: 'We typically respond within 24 hours.' },
-    { question: 'Do you offer free consultation?', answer: 'Yes, we offer a free initial consultation.' },
-    { question: 'What types of projects do you work on?', answer: 'We work on a wide variety of web and mobile applications.' },
-    { question: 'How much does it cost to start a project?', answer: 'Costs vary depending on the scope of the project.' }
-  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -720,16 +728,6 @@ export function ContactPage({ hideHero = false }) {
                     <div className="text-xs text-gray-500">{settings.whatsapp || '+91 89397 17424'}</div>
                   </div>
                 </div>
-                
-                <div className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-blue-100 hover:bg-blue-50/50 transition-colors">
-                  <div className="bg-blue-100 text-blue-600 h-10 w-10 rounded-full flex items-center justify-center shrink-0">
-                    <FaClock />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-gray-900">Business Hours</div>
-                    <div className="text-xs text-gray-500">Mon - Sat: 9:30 AM - 6:30 PM<br/>Sunday: Closed</div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -752,66 +750,13 @@ export function ContactPage({ hideHero = false }) {
       </section>
 
       <section className="container-custom pb-16">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl font-bold text-gray-900">Our Office Locations</h2>
-          <div className="h-1 w-10 bg-green-500 mx-auto mt-2 rounded"></div>
-        </div>
-        
-        <div className="grid md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
-              <FaBuilding className="text-xl" />
-            </div>
-            <h4 className="font-bold text-gray-900 mb-4">India - Head Office</h4>
-            <p className="text-sm text-gray-500 mb-6 min-h-[60px]">
-              AppZ Makers Software Private Limited<br/>
-              No. 123, First Floor, Anna Salai,<br/>
-              Chennai - 600006, Tamil Nadu, India
-            </p>
-            <a href="#" className="text-blue-600 font-bold text-sm flex items-center gap-2 hover:text-blue-700">
-              Get Directions <FaArrowRight />
-            </a>
-          </div>
-          
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div className="h-12 w-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-6">
-              <FaBuilding className="text-xl" />
-            </div>
-            <h4 className="font-bold text-gray-900 mb-4">Sri Lanka Office</h4>
-            <p className="text-sm text-gray-500 mb-6 min-h-[60px]">
-              AppZ Makers (Pvt) Ltd<br/>
-              Level 5, No. 28, Duplication Road,<br/>
-              Colombo 04, Sri Lanka
-            </p>
-            <a href="#" className="text-blue-600 font-bold text-sm flex items-center gap-2 hover:text-blue-700">
-              Get Directions <FaArrowRight />
-            </a>
-          </div>
-          
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
-              <FaLocationDot className="text-xl" />
-            </div>
-            <h4 className="font-bold text-gray-900 mb-4">USA Office</h4>
-            <p className="text-sm text-gray-500 mb-6 min-h-[60px]">
-              AppZ Makers Inc<br/>
-              2100 Ross Avenue, Suite 2200,<br/>
-              Dallas, TX 75201, USA
-            </p>
-            <a href="#" className="text-blue-600 font-bold text-sm flex items-center gap-2 hover:text-blue-700">
-              Get Directions <FaArrowRight />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-custom pb-16">
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className={`grid gap-8 ${faqItems.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+          {faqItems.length > 0 && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
             <h3 className="text-xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h3>
             <div className="space-y-3">
-              {faqs.map((faq, i) => (
-                <div key={i} className="border border-gray-100 rounded-xl overflow-hidden">
+              {faqItems.map((faq, i) => (
+                <div key={faq.id || faq.question || i} className="border border-gray-100 rounded-xl overflow-hidden">
                   <button type="button" onClick={() => setOpenFaq(openFaq === i ? -1 : i)} className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors">
                     <span className="font-bold text-sm text-gray-900">{faq.question}</span>
                     <FaChevronDown className={`text-blue-600 text-xs transition-transform ${openFaq === i ? 'rotate-180' : ''}`} />
@@ -829,32 +774,51 @@ export function ContactPage({ hideHero = false }) {
               ))}
             </div>
           </div>
+          )}
           
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col">
             <h3 className="text-xl font-bold text-gray-900 mb-2">Other Ways to Connect</h3>
             <p className="text-sm text-gray-500 mb-6">Reach out to us on our social platforms.</p>
             
-            <div className="flex gap-4 mb-10">
-              {[
-                { icon: FaLinkedin, color: 'text-blue-700' },
-                { icon: FaFacebook, color: 'text-blue-600' },
-                { icon: FaTwitter, color: 'text-sky-500' },
-                { icon: FaInstagram, color: 'text-pink-600' },
-                { icon: FaYoutube, color: 'text-red-600' }
-              ].map((Social, i) => (
-                <a key={i} href="#" className="h-10 w-10 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 hover:shadow-sm transition-all">
-                  <Social.icon className={`${Social.color}`} />
-                </a>
-              ))}
-            </div>
+            {socialLinks.length > 0 ? (
+              <div className="flex flex-wrap gap-4 mb-10">
+                {socialLinks.map(({ icon: Icon, url, label, color }) => (
+                  <a
+                    key={label}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="h-10 w-10 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 hover:shadow-sm transition-all"
+                  >
+                    <Icon className={color} />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p className="mb-10 text-sm text-gray-400">
+                Social links will appear here once they are added in Website Settings.
+              </p>
+            )}
             
             <div className="mt-auto border-t border-gray-100 pt-6 relative">
               <div className="absolute top-0 left-0 w-10 h-1 bg-green-500 rounded-b" />
               <h4 className="font-bold text-gray-900 mb-2">Download Company Profile</h4>
               <p className="text-sm text-gray-500 mb-4">Learn more about AppZ Makers and our capabilities.</p>
-              <button className="border border-blue-200 text-blue-600 hover:bg-blue-50 font-bold py-2.5 px-5 rounded-lg flex items-center justify-center gap-2 text-sm transition-colors w-fit">
-                <FaDownload /> Download PDF <FaArrowRight />
-              </button>
+              {companyProfileUrl ? (
+                <a
+                  href={companyProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="border border-blue-200 text-blue-600 hover:bg-blue-50 font-bold py-2.5 px-5 rounded-lg inline-flex items-center justify-center gap-2 text-sm transition-colors w-fit"
+                >
+                  <FaDownload /> Download PDF <FaArrowRight />
+                </a>
+              ) : (
+                <p className="text-sm text-gray-400">Company profile will be available soon.</p>
+              )}
             </div>
           </div>
         </div>

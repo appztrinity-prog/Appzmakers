@@ -903,6 +903,7 @@ export const mapAdminPayload = (endpoint, data) => {
 export const SETTINGS_UI_MAP = [
   { uiKey: 'company_logo', apiKey: 'companyLogo', label: 'Company Logo', section: 'media' },
   { uiKey: 'home_banner', apiKey: 'homeBanner', label: 'Home Page Banner', section: 'media' },
+  { uiKey: 'company_profile', apiKey: 'companyProfile', label: 'Company Profile PDF', section: 'media' },
   { uiKey: 'company_tagline', apiKey: 'companyTagline', label: 'Tagline', section: 'company', wide: true },
   {
     uiKey: 'company_description',
@@ -975,6 +976,7 @@ export const normalizePublicSettings = (raw = {}) => {
     companyDescription: s.companyDescription || s.company_description || '',
     companyLogo: s.companyLogo || s.company_logo || '',
     homeBanner: s.homeBanner || s.home_banner || '',
+    companyProfile: s.companyProfile || s.company_profile || '',
     phone: s.phoneNumber || s.phone || s.phone_number || '',
     email: s.contactEmail || s.email || s.contact_email || '',
     supportEmail: s.supportEmail || s.support_email || '',

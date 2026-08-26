@@ -1,6 +1,6 @@
 import path from 'path';
 import WebsiteSettingRepository from '../repositories/WebsiteSettingRepository.js';
-import { uploadImage, deleteFile } from '../helpers/uploadHelpers.js';
+import { uploadImage, uploadDocument, deleteFile } from '../helpers/uploadHelpers.js';
 import { AppError } from '../helpers/AppError.js';
 import { HTTP_STATUS } from '../constants/index.js';
 import logger from '../utils/logger.js';
@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS = {
   companyLogo: null,
   favicon: null,
   homeBanner: null,
+  companyProfile: null,
   contactEmail: 'info@appzmakers.com',
   supportEmail: 'support@appzmakers.com',
   phoneNumber: '+91 9876543210',
@@ -288,6 +289,39 @@ class SettingsService {
     }
 
     await settings.update({ homeBanner: uploaded.url });
+    await settings.reload();
+
+    settingsCache = formatSettings(settings);
+    return {
+      settings: settingsCache,
+      upload: uploaded,
+    };
+  }
+
+  /**
+   * Upload company profile PDF for Contact Us page download.
+   */
+  async updateCompanyProfile(file) {
+    if (!file) {
+      throw new AppError('No company profile file uploaded', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const settings = await this.ensureSettings();
+    const previous = settings.companyProfile;
+
+    const uploaded = await uploadDocument(file, {
+      prefix: 'company-profile',
+      replaceFile: previous ? path.basename(previous) : undefined,
+    });
+
+    if (previous && previous !== uploaded.url) {
+      const parts = extractUploadParts(previous);
+      if (parts && parts.folder !== 'documents') {
+        await deleteFile(parts.folder, parts.fileName);
+      }
+    }
+
+    await settings.update({ companyProfile: uploaded.url });
     await settings.reload();
 
     settingsCache = formatSettings(settings);

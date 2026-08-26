@@ -183,6 +183,7 @@ export const FAQ_SECTION = {
   HOME: 'home',
   SERVICES: 'services',
   CAREERS: 'careers',
+  CONTACT: 'contact',
   ALL: 'all',
 };
 

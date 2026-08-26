@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PremiumHero from '../components/home/PremiumHero';
-import TrustedBrands from '../components/home/TrustedBrands';
 import FeaturedServices from '../components/home/FeaturedServices';
 import WhyChoose from '../components/home/WhyChoose';
 import FeaturedProjects from '../components/home/FeaturedProjects';
@@ -27,7 +26,6 @@ export default function HomePage() {
   return (
     <>
       <PremiumHero />
-      <TrustedBrands />
       <FeaturedServices />
       <WhyChoose />
       <FeaturedProjects />

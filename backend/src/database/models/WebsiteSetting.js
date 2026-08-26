@@ -44,6 +44,11 @@ class WebsiteSetting extends BaseModel {
           allowNull: true,
           field: 'home_banner',
         },
+        companyProfile: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'company_profile',
+        },
         contactEmail: {
           type: DataTypes.STRING(191),
           allowNull: true,

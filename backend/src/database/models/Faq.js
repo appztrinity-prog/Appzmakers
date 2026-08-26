@@ -3,7 +3,7 @@ import BaseModel from './BaseModel.js';
 import { FAQ_SECTION, FAQ_STATUS } from '../../constants/index.js';
 
 /**
- * FAQ — homepage, services, and careers questions managed from admin.
+ * FAQ — homepage, services, careers, and contact questions managed from admin.
  */
 class Faq extends BaseModel {
   static initModel(sequelize) {

@@ -78,6 +78,19 @@ export const updateHomeBanner = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * PATCH /api/admin/settings/company-profile — upload company profile PDF
+ */
+export const updateCompanyProfile = asyncHandler(async (req, res) => {
+  const data = await settingsService.updateCompanyProfile(req.file);
+
+  return successResponse(res, {
+    message: 'Company profile updated successfully',
+    statusCode: HTTP_STATUS.OK,
+    data,
+  });
+});
+
 export default {
   getSettings,
   getAdminSettings,
@@ -85,4 +98,5 @@ export default {
   updateLogo,
   updateFavicon,
   updateHomeBanner,
+  updateCompanyProfile,
 };

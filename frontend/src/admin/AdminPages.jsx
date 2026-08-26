@@ -2852,6 +2852,7 @@ export function AdminSettings() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [homeBannerFile, setHomeBannerFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
+  const [companyProfileFile, setCompanyProfileFile] = useState(null);
 
   useEffect(() => {
     if (!data?.data) return;
@@ -2914,6 +2915,23 @@ export function AdminSettings() {
       setHomeBannerFile(null);
     },
     onError: () => toast.error('Failed to update banner'),
+  });
+
+  const companyProfileMutation = useMutation({
+    mutationFn: (fd) => adminApi.updateCompanyProfile(fd),
+    onSuccess: (res) => {
+      const raw = res?.data?.settings || res?.settings || res?.data || {};
+      const mapped = settingsFromApi(raw);
+      if (mapped.company_profile) {
+        setForm((prev) => ({ ...(prev || {}), company_profile: mapped.company_profile }));
+      }
+      toast.success('Company profile updated');
+      invalidateSettings();
+      setCompanyProfileFile(null);
+    },
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, 'Failed to update company profile'));
+    },
   });
 
   const setField = (key, value) => {
@@ -2989,6 +3007,7 @@ export function AdminSettings() {
     const {
       company_logo: _logo,
       home_banner: _banner,
+      company_profile: _profile,
       ...payload
     } = form;
     mutation.mutate(payload);
@@ -3157,6 +3176,55 @@ export function AdminSettings() {
                 ) : (
                   <div className="flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700 md:h-40">
                     No banner uploaded
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-gray-100 pt-4 dark:border-gray-700 md:flex-row md:items-center md:gap-6">
+              <div className="min-w-0 flex-1">
+                <label className="label dark:text-gray-300">Company Profile (Contact Us)</label>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  className="input-field w-full"
+                  onChange={(e) => setCompanyProfileFile(e.target.files?.[0] || null)}
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                  PDF or Word document shown on the Contact Us “Download Company Profile” button.
+                </p>
+                <div className="flex gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!companyProfileFile) return;
+                      const fd = new FormData();
+                      fd.append('file', companyProfileFile);
+                      companyProfileMutation.mutate(fd);
+                    }}
+                    disabled={!companyProfileFile || companyProfileMutation.isPending}
+                    className="btn-primary flex-1 cursor-pointer disabled:opacity-50"
+                  >
+                    {companyProfileMutation.isPending ? 'Uploading…' : 'Upload Company Profile'}
+                  </button>
+                </div>
+              </div>
+              <div className="w-full md:w-64">
+                {form.company_profile ? (
+                  <div className="flex h-32 flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 bg-slate-50 px-3 text-center dark:border-gray-700 dark:bg-gray-900/40 md:h-40">
+                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">Profile on file</p>
+                    <a
+                      href={resolveMediaUrl(form.company_profile)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-semibold text-primary-700 hover:underline dark:text-blue-300"
+                    >
+                      View / download
+                    </a>
+                  </div>
+                ) : (
+                  <div className="flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700 md:h-40">
+                    No profile uploaded
                   </div>
                 )}
               </div>
