@@ -93,7 +93,7 @@ export function mapServiceToDetails(apiService) {
     cta: {
       heading: `Ready to start with ${name}?`,
       description: explorer.description,
-      primaryPath: '/contact',
+      primaryPath: '/consultation',
       primaryLabel: 'Book Consultation',
       secondaryPath: '/quotation',
       secondaryLabel: 'Request Quote',

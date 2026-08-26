@@ -26,7 +26,7 @@ export default function ServiceDetailsCTA({ cta }) {
         )}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
-            to={cta.primaryPath || '/contact'}
+            to={cta.primaryPath || '/consultation'}
             className="inline-flex items-center gap-2 rounded-xl bg-[#23D5AB] px-6 py-3.5 text-sm font-bold text-[#0A1F44] shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5 hover:brightness-105"
           >
             {cta.primaryLabel || 'Book Consultation'}

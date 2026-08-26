@@ -91,7 +91,7 @@ const defaultCta = {
   heading: "Let's Build Your Next Digital Product",
   description: 'Talk with our specialists about goals, timelines, and a clear delivery plan.',
   primaryLabel: 'Book Consultation',
-  primaryPath: '/contact',
+  primaryPath: '/consultation',
   secondaryLabel: 'Contact Us',
   secondaryPath: '/project-enquiry',
 };
@@ -108,7 +108,7 @@ function createService(config) {
       floats: sharedHeroFloats,
       image:
         'DEFAULT_HERO',
-      primaryCta: { label: 'Book Consultation', path: '/contact' },
+      primaryCta: { label: 'Book Consultation', path: '/consultation' },
       secondaryCta: { label: 'Request Quote', path: '/quotation' },
       ...config.hero,
     },

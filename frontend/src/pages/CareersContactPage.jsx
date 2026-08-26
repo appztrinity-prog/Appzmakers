@@ -546,6 +546,7 @@ export function ContactPage({ hideHero = false }) {
         name: form.name,
         email: form.email,
         phone: form.phone,
+        company: form.company,
         subject: form.subject || 'Website enquiry',
         message: form.message,
       });
@@ -739,9 +740,12 @@ export function ContactPage({ hideHero = false }) {
               </div>
               <h4 className="text-lg font-bold text-gray-900 mb-2 relative z-10">Prefer a quick conversation?</h4>
               <p className="text-sm text-gray-600 mb-6 relative z-10">Book a free consultation call with our experts.</p>
-              <button className="bg-[#10b981] hover:bg-[#059669] text-white font-bold py-3 px-6 rounded-lg w-full flex items-center justify-center gap-2 transition-colors relative z-10">
+              <Link
+                to="/consultation"
+                className="bg-[#10b981] hover:bg-[#059669] text-white font-bold py-3 px-6 rounded-lg w-full flex items-center justify-center gap-2 transition-colors relative z-10"
+              >
                 <FaCalendarDays /> Book a Call <FaArrowRight />
-              </button>
+              </Link>
             </div>
           </div>
         </div>

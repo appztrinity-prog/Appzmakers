@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PremiumHero from '../components/home/PremiumHero';
 import TrustedBrands from '../components/home/TrustedBrands';
 import FeaturedServices from '../components/home/FeaturedServices';
@@ -13,6 +15,15 @@ import ConsultationForm from '../components/home/ConsultationForm';
 import NewsletterBanner from '../components/home/NewsletterBanner';
 
 export default function HomePage() {
+  const navigate = useNavigate();
+
+  // Legacy hash links from older CTAs
+  useEffect(() => {
+    if (window.location.hash === '#consultation') {
+      navigate('/consultation', { replace: true });
+    }
+  }, [navigate]);
+
   return (
     <>
       <PremiumHero />

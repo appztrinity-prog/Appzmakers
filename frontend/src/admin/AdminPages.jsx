@@ -25,6 +25,10 @@ import ConsultationDetailPanel, {
   STATUS_STYLES as CONSULTATION_STATUS_STYLES,
   CALENDAR_STYLES as CONSULTATION_CALENDAR_STYLES,
 } from './components/ConsultationDetailPanel';
+import EnquiryDetailPanel, {
+  STATUS_STYLES as ENQUIRY_STATUS_STYLES,
+  formatLabel as formatEnquiryLabel,
+} from './components/EnquiryDetailPanel';
 
 const statusOptions = [
   { value: 'active', label: 'Active' },
@@ -2047,7 +2051,7 @@ export function AdminEnquiries() {
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
           <input
             type="text"
-            placeholder="Search name, email, subject…"
+            placeholder="Search name, company, email, subject…"
             className="input-field !pl-9"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
@@ -2079,7 +2083,9 @@ export function AdminEnquiries() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 dark:bg-gray-900/50">
                 <tr>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Contact</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Full name</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Company name</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Email / Phone</th>
                   <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Subject</th>
                   <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Received</th>
                   <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
@@ -2087,31 +2093,69 @@ export function AdminEnquiries() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40">
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900 dark:text-white">{row.name}</div>
-                      <div className="text-xs text-gray-500">{row.email}</div>
-                    </td>
-                    <td className="px-4 py-3 text-gray-700 dark:text-gray-200">{row.subject || '—'}</td>
-                    <td className="px-4 py-3 text-gray-600">
-                      {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                        {formatLeadStatus(row.status)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <button type="button" onClick={() => setSelectedId(row.id)} className="mr-1 inline-flex items-center gap-1 rounded border border-primary-200 px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50">
-                        <FaEye /> View
-                      </button>
-                      <button type="button" onClick={() => setDeleteId(row.id)} className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
-                        <FaTrash /> Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {rows.map((row) => {
+                  const company =
+                    row.company_name || row.companyName || row.business_name || '';
+                  const status = row.status || 'new';
+                  return (
+                    <tr
+                      key={row.id}
+                      className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-gray-900 dark:text-white">
+                          {row.name || '—'}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                        {company || <span className="text-gray-400">—</span>}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="text-gray-700 dark:text-gray-200">{row.email || '—'}</div>
+                        {row.phone ? (
+                          <div className="text-xs text-gray-500">{row.phone}</div>
+                        ) : null}
+                      </td>
+                      <td className="max-w-[220px] px-4 py-3 text-gray-700 dark:text-gray-200">
+                        <span className="line-clamp-2">{row.subject || '—'}</span>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                        {row.created_at
+                          ? new Date(row.created_at).toLocaleDateString(undefined, {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                            })
+                          : '—'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                            ENQUIRY_STATUS_STYLES[status] || ENQUIRY_STATUS_STYLES.new
+                          }`}
+                        >
+                          {formatEnquiryLabel(status)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(row.id)}
+                          className="mr-1 inline-flex items-center gap-1 rounded border border-primary-200 px-2 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-50"
+                        >
+                          <FaEye /> View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteId(row.id)}
+                          className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                        >
+                          <FaTrash /> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -2130,47 +2174,16 @@ export function AdminEnquiries() {
         open={!!selectedId}
         onClose={() => { setSelectedId(null); window.history.replaceState({}, '', window.location.pathname); }}
         title="Enquiry details"
-        subtitle={detail?.enquiry_number || (selectedId ? `Enquiry #${selectedId}` : '')}
+        subtitle={detail?.name || (selectedId ? `Enquiry #${selectedId}` : '')}
         size="lg"
       >
-        {detailLoading && !detail ? (
-          <div className="h-32 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-700" />
-        ) : detail ? (
-          <div className="space-y-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{detail.name}</h3>
-                <p className="text-sm text-gray-500">{detail.subject || 'No subject'}</p>
-              </div>
-              <select
-                className="input-field !w-auto !py-1.5 text-sm"
-                value={detail.status || 'new'}
-                disabled={statusUpdating}
-                onChange={(e) => updateStatus(e.target.value)}
-              >
-                {ENQUIRY_STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>{formatLeadStatus(s)}</option>
-                ))}
-              </select>
-            </div>
-            <div className="grid gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-900/40">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Email</div>
-                <a href={`mailto:${detail.email}`} className="mt-1 block text-sm text-primary-700 hover:underline">{detail.email}</a>
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Phone</div>
-                <div className="mt-1 text-sm">{detail.phone || '—'}</div>
-              </div>
-              <div className="sm:col-span-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Message</div>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-100">{detail.message || '—'}</p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <p className="py-8 text-center text-sm text-gray-400">Enquiry details unavailable.</p>
-        )}
+        <EnquiryDetailPanel
+          enquiry={detail}
+          loading={detailLoading && !detail}
+          statusUpdating={statusUpdating}
+          statusOptions={ENQUIRY_STATUS_OPTIONS}
+          onStatusChange={updateStatus}
+        />
       </Modal>
 
       <ConfirmDialog

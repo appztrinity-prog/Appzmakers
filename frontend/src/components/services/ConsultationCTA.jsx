@@ -12,7 +12,7 @@ export default function ConsultationCTA() {
             Let&apos;s Build Your Next Digital Solution
           </h2>
           <div className="relative mt-8 flex flex-wrap justify-center gap-4">
-            <Link to="/contact" className="btn-accent">
+            <Link to="/consultation" className="btn-accent">
               Book Consultation <FaArrowRight className="text-xs" />
             </Link>
             <Link to="/contact" className="btn-ghost-light">

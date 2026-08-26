@@ -45,9 +45,8 @@ export const normalizeSubmissionRow = (row) => {
       row.business_name ||
       row.companyName ||
       row.company_name ||
-      row.subject ||
       '',
-    company_name: row.companyName || row.company_name || '',
+    company_name: row.companyName || row.company_name || row.businessName || row.business_name || '',
     project_title: row.projectTitle || row.project_title || '',
     project_description: row.projectDescription || row.project_description || '',
     timeline: row.timeline || '',

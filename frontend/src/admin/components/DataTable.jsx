@@ -131,8 +131,8 @@ export function DataTable({
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{title}</h1>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1 shrink-0">
-            <button type="button" onClick={() => setView('table')} className={`p-2 rounded ${view === 'table' ? 'bg-white dark:bg-gray-800 shadow text-primary-700' : 'text-gray-400'}`} aria-label="Table view"><FaTable /></button>
-            <button type="button" onClick={() => setView('card')} className={`p-2 rounded ${view === 'card' ? 'bg-white dark:bg-gray-800 shadow text-primary-700' : 'text-gray-400'}`} aria-label="Card view"><FaThLarge /></button>
+            <button type="button" onClick={() => setView('table')} className={`p-2 rounded ${view === 'table' ? 'bg-white dark:bg-gray-800 shadow text-primary-700 dark:text-blue-300' : 'text-gray-400 dark:text-gray-400'}`} aria-label="Table view"><FaTable /></button>
+            <button type="button" onClick={() => setView('card')} className={`p-2 rounded ${view === 'card' ? 'bg-white dark:bg-gray-800 shadow text-primary-700 dark:text-blue-300' : 'text-gray-400 dark:text-gray-400'}`} aria-label="Card view"><FaThLarge /></button>
           </div>
           {canEdit && (
             <button type="button" onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 flex-1 sm:flex-initial">

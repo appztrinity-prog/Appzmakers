@@ -195,7 +195,7 @@ export function MegaMenuMobileDrawer({ open, onClose }) {
           </div>
 
           <div className="border-t border-slate-100 p-4">
-            <Link to="/contact" onClick={onClose} className="btn-primary w-full">
+            <Link to="/consultation" onClick={onClose} className="btn-primary w-full">
               Book Consultation
             </Link>
           </div>

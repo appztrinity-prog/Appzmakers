@@ -183,6 +183,146 @@ body.mega-menu-open {
   }
 }
 
+/* ── Admin dark mode only (`.dark` lives on `.admin-shell`, not the public site) ── */
+.admin-shell.dark {
+  color-scheme: dark;
+}
+
+.admin-shell.dark .input-field {
+  background-color: #111827;
+  border-color: #4b5563;
+  color: #f3f4f6;
+}
+
+.admin-shell.dark .input-field::placeholder {
+  color: #9ca3af;
+}
+
+.admin-shell.dark .input-field:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.25);
+}
+
+.admin-shell.dark .input-field option {
+  background-color: #1f2937;
+  color: #f3f4f6;
+}
+
+.admin-shell.dark .label {
+  color: #d1d5db;
+}
+
+.admin-shell.dark .card {
+  background-color: #1f2937;
+  border-color: #374151;
+  color: #f3f4f6;
+  box-shadow: none;
+}
+
+.admin-shell.dark .btn-outline {
+  background-color: #1f2937;
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.admin-shell.dark .btn-outline:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.admin-shell.dark .btn-primary {
+  color: #ffffff;
+}
+
+/* Keep light status / action chips readable on dark surfaces */
+.admin-shell.dark .bg-primary-50 {
+  background-color: rgb(30 58 138 / 0.35);
+}
+
+.admin-shell.dark .hover\:bg-primary-50:hover {
+  background-color: rgb(30 58 138 / 0.5);
+}
+
+.admin-shell.dark .bg-red-50 {
+  background-color: rgb(127 29 29 / 0.35);
+}
+
+.admin-shell.dark .hover\:bg-red-50:hover {
+  background-color: rgb(127 29 29 / 0.5);
+}
+
+.admin-shell.dark .text-primary-700,
+.admin-shell.dark .text-primary-800 {
+  color: #93c5fd;
+}
+
+.admin-shell.dark .text-primary-600 {
+  color: #60a5fa;
+}
+
+.admin-shell.dark .text-red-600 {
+  color: #fca5a5;
+}
+
+.admin-shell.dark .text-red-500 {
+  color: #f87171;
+}
+
+.admin-shell.dark .border-primary-200 {
+  border-color: rgb(96 165 250 / 0.45);
+}
+
+.admin-shell.dark .border-red-200 {
+  border-color: rgb(252 165 165 / 0.4);
+}
+
+.admin-shell.dark .text-gray-900 {
+  color: #f9fafb;
+}
+
+.admin-shell.dark .text-gray-800 {
+  color: #f3f4f6;
+}
+
+.admin-shell.dark .text-gray-700 {
+  color: #e5e7eb;
+}
+
+.admin-shell.dark .text-gray-600 {
+  color: #d1d5db;
+}
+
+.admin-shell.dark .text-gray-500 {
+  color: #9ca3af;
+}
+
+.admin-shell.dark .text-slate-700 {
+  color: #e2e8f0;
+}
+
+.admin-shell.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+.admin-shell.dark .bg-white {
+  background-color: #1f2937;
+}
+
+.admin-shell.dark .bg-gray-50,
+.admin-shell.dark .bg-slate-50 {
+  background-color: #111827;
+}
+
+.admin-shell.dark .border-gray-100,
+.admin-shell.dark .border-slate-100 {
+  border-color: #374151;
+}
+
+.admin-shell.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #374151;
+}
+
 .swiper-pagination-bullet-active {
   background: #0f3dde !important;
 }

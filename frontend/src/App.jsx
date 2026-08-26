@@ -26,6 +26,7 @@ import { CaseStudiesPage } from './pages/CaseStudiesPage';
 import { CaseStudyDetailPage } from './pages/CaseStudyDetailPage';
 import { EventsPage, EventDetailPage, BlogPage, BlogDetailPage } from './pages/EventsBlogPage';
 import { CareersPage, CareerDetailPage, ContactPage, ProjectEnquiryPage, QuotationPage } from './pages/CareersContactPage';
+import ConsultationPage from './pages/ConsultationPage';
 import LegalPage from './pages/LegalPage';
 
 import AdminLogin from './admin/AdminLogin';
@@ -90,6 +91,7 @@ export default function App() {
                 <Route path="careers" element={<CareersPage />} />
                 <Route path="careers/:slug" element={<CareerDetailPage />} />
                 <Route path="contact" element={<ContactPage />} />
+                <Route path="consultation" element={<ConsultationPage />} />
                 <Route path="project-enquiry" element={<ProjectEnquiryPage />} />
                 <Route path="quotation" element={<QuotationPage />} />
                 <Route path="legal/:slug" element={<LegalPage />} />

@@ -100,7 +100,7 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex">
+    <div className={`admin-shell min-h-screen bg-gray-100 dark:bg-gray-900 flex${theme === 'dark' ? ' dark' : ''}`}>
       {isMobile && sidebarOpen && (
         <button
           type="button"
@@ -191,8 +191,9 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-lg text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-              title="Toggle theme"
+              className="p-2 rounded-lg text-gray-600 dark:text-amber-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-transparent dark:border-gray-600"
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? <FaSun /> : <FaMoon />}
             </button>

@@ -81,7 +81,7 @@ export default function PremiumHero() {
               )}
 
               <motion.div variants={fadeUp} className="mt-7 flex flex-wrap gap-4">
-                <Link to="/contact" className="btn-primary">
+                <Link to="/consultation" className="btn-primary">
                   Book Consultation <FaArrowRight className="text-xs" />
                 </Link>
                 <Link

@@ -25,7 +25,7 @@ export default function ServiceDetailsHero({ hero, serviceName }) {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to={hero.primaryCta?.path || '/contact'}
+              to={hero.primaryCta?.path || '/consultation'}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-primary-800 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary-600/25 transition-all hover:-translate-y-0.5 hover:from-accent-400 hover:to-accent-500"
             >
               {hero.primaryCta?.label || 'Book Consultation'}
