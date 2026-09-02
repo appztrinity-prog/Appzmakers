@@ -8,6 +8,7 @@ import logger from '../../utils/logger.js';
 // Models — import order follows FK dependency chain
 import Admin from './Admin.js';
 import ServiceCategory from './ServiceCategory.js';
+import ServiceSubcategory from './ServiceSubcategory.js';
 import Service from './Service.js';
 import Product from './Product.js';
 import CaseStudy from './CaseStudy.js';
@@ -29,6 +30,7 @@ import Faq from './Faq.js';
 import Director from './Director.js';
 import Award from './Award.js';
 import Partner from './Partner.js';
+import Startup from './Startup.js';
 import Vacancy from './Vacancy.js';
 import JobApplication from './JobApplication.js';
 import Country from './Country.js';
@@ -66,6 +68,7 @@ export const loadModels = () => {
   // --- Register in dependency order ---
   db.Admin = Admin.initModel(sequelize);
   db.ServiceCategory = ServiceCategory.initModel(sequelize);
+  db.ServiceSubcategory = ServiceSubcategory.initModel(sequelize);
   db.Service = Service.initModel(sequelize);
   db.Product = Product.initModel(sequelize);
   db.CaseStudy = CaseStudy.initModel(sequelize);
@@ -87,6 +90,7 @@ export const loadModels = () => {
   db.Director = Director.initModel(sequelize);
   db.Award = Award.initModel(sequelize);
   db.Partner = Partner.initModel(sequelize);
+  db.Startup = Startup.initModel(sequelize);
   db.Vacancy = Vacancy.initModel(sequelize);
   db.JobApplication = JobApplication.initModel(sequelize);
   db.Country = Country.initModel(sequelize);

@@ -1,6 +1,33 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { FaSearch } from 'react-icons/fa';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
+
+function normalizeQuery(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function teamMatchesQuery(team, query) {
+  if (!query) return true;
+  const parts = [
+    team.name,
+    team.description,
+    team.lead_name,
+    team.lead_position,
+    ...(team.members || []).flatMap((m) => [m.name, m.position]),
+    ...(team.services || []).map((s) => s.title),
+    ...(team.case_studies || []).map((c) => c.title),
+  ];
+  const haystack = parts.filter(Boolean).join(' ').toLowerCase();
+  return haystack.includes(query);
+}
+
+function personMatchesQuery(person, query) {
+  if (!query) return true;
+  const haystack = [person.name, person.position].filter(Boolean).join(' ').toLowerCase();
+  return haystack.includes(query);
+}
 
 function PersonCard({ name, position, photo, badge, delay = 0 }) {
   const img = resolveMediaUrl(photo);
@@ -43,24 +70,66 @@ function PersonCard({ name, position, photo, badge, delay = 0 }) {
  * Leadership Team section — driven by admin Teams (lead + members).
  * Falls back to flat legacy member cards if only `team` people array is provided.
  */
-export default function AboutLeadership({ teams = [], team = [] }) {
-  const hasTeams = Array.isArray(teams) && teams.length > 0;
+export default function AboutLeadership({
+  teams = [],
+  team = [],
+  sectionId = 'leadership',
+  badge = 'Leadership Team',
+  title = 'Our mentors & leaders',
+  emptyMessage = 'Leadership team details coming soon.',
+  searchPlaceholder = 'Search by name, role, or team…',
+  noResultsMessage = 'No teams or people match your search.',
+}) {
+  const [search, setSearch] = useState('');
+  const query = normalizeQuery(search);
+
+  const filteredTeams = useMemo(
+    () => (Array.isArray(teams) ? teams.filter((t) => teamMatchesQuery(t, query)) : []),
+    [teams, query]
+  );
+  const filteredPeople = useMemo(
+    () => (Array.isArray(team) ? team.filter((m) => personMatchesQuery(m, query)) : []),
+    [team, query]
+  );
+
+  const hasTeams = filteredTeams.length > 0;
+  const hasPeople = filteredPeople.length > 0;
+  const hasAnyData = (Array.isArray(teams) && teams.length > 0) || (Array.isArray(team) && team.length > 0);
+  const showNoResults = query && hasAnyData && !hasTeams && !hasPeople;
 
   return (
-    <section id="leadership" className="scroll-mt-44 section-padding bg-[#F8FAFC]">
+    <section id={sectionId} className="scroll-mt-44 section-padding bg-[#F8FAFC]">
       <div className="container-custom">
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#34D399]">
-            Leadership Team
+            {badge}
           </p>
           <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">
-            People behind the craft
+            {title}
           </h2>
         </div>
 
-        {hasTeams ? (
+        {hasAnyData ? (
+          <div className="mx-auto mb-10 max-w-xl">
+            <div className="relative">
+              <FaSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={searchPlaceholder}
+                aria-label="Search teams"
+                className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-[#0A1F44] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0F4ED8] focus:ring-2 focus:ring-[#0F4ED8]/15"
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {showNoResults ? (
+          <p className="text-center text-slate-500">{noResultsMessage}</p>
+        ) : hasTeams ? (
           <div className="space-y-14">
-            {teams.map((t) => {
+            {filteredTeams.map((t) => {
               const services = t.services || [];
               const caseStudies = t.case_studies || [];
               const members = t.members || [];
@@ -131,9 +200,9 @@ export default function AboutLeadership({ teams = [], team = [] }) {
               );
             })}
           </div>
-        ) : team.length > 0 ? (
+        ) : hasPeople ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {team.map((member, i) => (
+            {filteredPeople.map((member, i) => (
               <PersonCard
                 key={member.id}
                 name={member.name}
@@ -144,7 +213,7 @@ export default function AboutLeadership({ teams = [], team = [] }) {
             ))}
           </div>
         ) : (
-          <p className="text-center text-slate-500">Leadership team details coming soon.</p>
+          <p className="text-center text-slate-500">{emptyMessage}</p>
         )}
       </div>
     </section>

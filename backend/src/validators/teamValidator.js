@@ -1,7 +1,8 @@
 import { body, param, query } from 'express-validator';
-import { TEAM_STATUS } from '../constants/index.js';
+import { TEAM_STATUS, TEAM_SECTION } from '../constants/index.js';
 
 const statusValues = Object.values(TEAM_STATUS);
+const sectionValues = Object.values(TEAM_SECTION);
 
 const optionalIdArray = (field) =>
   body(field)
@@ -60,6 +61,10 @@ export const createTeamValidator = [
   body('leadPosition').optional({ values: 'falsy' }).isLength({ max: 150 }),
   body('leadImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('description').optional({ values: 'falsy' }).isLength({ max: 5000 }),
+  body('section')
+    .optional()
+    .isIn(sectionValues)
+    .withMessage(`section must be one of: ${sectionValues.join(', ')}`),
   body('displayOrder').optional().isInt({ min: 0 }),
   body('status')
     .optional()
@@ -86,6 +91,10 @@ export const updateTeamValidator = [
   body('leadPosition').optional({ values: 'falsy' }).isLength({ max: 150 }),
   body('leadImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('description').optional({ values: 'falsy' }).isLength({ max: 5000 }),
+  body('section')
+    .optional()
+    .isIn(sectionValues)
+    .withMessage(`section must be one of: ${sectionValues.join(', ')}`),
   body('displayOrder').optional().isInt({ min: 0 }),
   body('status').optional().isIn(statusValues),
   optionalMembers,
@@ -110,6 +119,7 @@ export const listTeamsValidator = [
   query('page').optional({ values: 'falsy' }).isInt({ min: 1 }),
   query('limit').optional({ values: 'falsy' }).isInt({ min: 1, max: 100 }),
   query('status').optional({ values: 'falsy' }).isIn(statusValues),
+  query('section').optional({ values: 'falsy' }).isIn(sectionValues),
   query('search').optional({ values: 'falsy' }).isLength({ max: 200 }),
   query('sort').optional({ values: 'falsy' }).isString(),
   query('order').optional({ values: 'falsy' }).isIn(['ASC', 'DESC', 'asc', 'desc']),

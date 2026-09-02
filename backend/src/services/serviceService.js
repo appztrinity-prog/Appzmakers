@@ -1,5 +1,7 @@
 import sequelize from '../config/database.js';
 import ServiceRepository from '../repositories/ServiceRepository.js';
+import ServiceCategoryRepository from '../repositories/ServiceCategoryRepository.js';
+import serviceCategoryService from './serviceCategoryService.js';
 import { logActivity } from './activityLogService.js';
 import { slugify, ensureUniqueSlug } from '../utils/slugify.js';
 import { buildPaginationMeta } from '../utils/pagination.js';
@@ -12,6 +14,7 @@ import {
 import logger from '../utils/logger.js';
 
 const serviceRepo = new ServiceRepository();
+const categoryRepo = new ServiceCategoryRepository();
 
 const parseJsonArray = (value, fieldName) => {
   if (value === undefined || value === null || value === '') return undefined;
@@ -31,15 +34,67 @@ const parseJsonArray = (value, fieldName) => {
   throw new AppError(`${fieldName} must be an array`, HTTP_STATUS.BAD_REQUEST);
 };
 
+const formatCategory = (category) => {
+  if (!category) return null;
+  const data = typeof category.toJSON === 'function' ? category.toJSON() : { ...category };
+  return {
+    id: data.id,
+    name: data.name,
+    slug: data.slug,
+    icon: data.icon || '',
+    description: data.description || '',
+  };
+};
+
+const formatSubcategory = (subcategory) => {
+  if (!subcategory) return null;
+  const data = typeof subcategory.toJSON === 'function' ? subcategory.toJSON() : { ...subcategory };
+  return {
+    id: data.id,
+    categoryId: data.categoryId ?? data.category_id,
+    name: data.name,
+    slug: data.slug,
+    description: data.description || '',
+  };
+};
+
 const formatService = (record) => {
   if (!record) return null;
   const data = typeof record.toJSON === 'function' ? record.toJSON() : { ...record };
   delete data.seoTitle;
   delete data.seoDescription;
   delete data.seoKeywords;
-  delete data.categoryId;
-  delete data.category;
+  if (data.category) {
+    data.category = formatCategory(data.category);
+  }
+  if (data.subcategory) {
+    data.subcategory = formatSubcategory(data.subcategory);
+  }
   return data;
+};
+
+const parseCategoryId = (value) => {
+  if (value === undefined || value === null || value === '') return null;
+  const parsed = parseInt(value, 10);
+  return Number.isNaN(parsed) || parsed < 1 ? null : parsed;
+};
+
+const readNewMainCategoryPayload = (payload) => {
+  const nested = payload.newMainCategory || payload.new_main_category;
+  if (nested && typeof nested === 'object') {
+    return {
+      name: nested.name || nested.mainCategoryName,
+      description: nested.description,
+      icon: nested.icon,
+    };
+  }
+  const name = payload.mainCategoryName || payload.new_main_category_name || payload.newMainCategoryName;
+  if (!name) return null;
+  return {
+    name,
+    description: payload.new_main_category_description || payload.mainCategoryDescription,
+    icon: payload.new_main_category_icon || payload.mainCategoryIcon,
+  };
 };
 
 class ServiceService {
@@ -75,10 +130,6 @@ class ServiceService {
       technologies: parseJsonArray(payload.technologies, 'technologies') ?? [],
       keyBenefits: parseJsonArray(payload.keyBenefits, 'keyBenefits') ?? [],
       idealFor: parseJsonArray(payload.idealFor, 'idealFor') ?? [],
-      businessBenefits:
-        parseJsonArray(payload.businessBenefits, 'businessBenefits') ?? [],
-      relatedServices:
-        parseJsonArray(payload.relatedServices, 'relatedServices') ?? [],
       startingPrice:
         payload.startingPrice !== undefined && payload.startingPrice !== ''
           ? payload.startingPrice
@@ -97,19 +148,38 @@ class ServiceService {
       throw new AppError('Invalid status value', HTTP_STATUS.BAD_REQUEST);
     }
 
+    const categoryId = parseCategoryId(payload.categoryId);
+    const newMain = readNewMainCategoryPayload(payload);
+
+    if (!categoryId && newMain?.name) {
+      const createdMain = await serviceCategoryService.createMainCategory(newMain, admin, meta);
+      data.categoryId = createdMain.id;
+    } else if (categoryId) {
+      const category = await categoryRepo.findById(categoryId);
+      if (!category) {
+        throw new AppError('Service category not found', HTTP_STATUS.BAD_REQUEST);
+      }
+      data.categoryId = categoryId;
+    }
+
     const service = await serviceRepo.create(data);
+    const created = await serviceRepo.findByIdWithRelations(service.id);
 
     await logActivity({
       adminId: admin?.id,
       action: 'service.created',
       entityType: 'Service',
-      entityId: service.id,
-      details: { title: service.title, slug: service.slug },
+      entityId: created.id,
+      details: {
+        title: created.title,
+        slug: created.slug,
+        categoryId: data.categoryId ?? null,
+      },
       ipAddress: meta.ip,
     });
 
-    logger.info(`Created Service #${service.id}: ${service.title}`);
-    return formatService(service);
+    logger.info(`Created Service #${created.id}: ${created.title}`);
+    return formatService(created);
   }
 
   async updateService(id, payload, admin, meta = {}) {
@@ -172,14 +242,6 @@ class ServiceService {
     if (payload.idealFor !== undefined) {
       updates.idealFor = parseJsonArray(payload.idealFor, 'idealFor') ?? [];
     }
-    if (payload.businessBenefits !== undefined) {
-      updates.businessBenefits =
-        parseJsonArray(payload.businessBenefits, 'businessBenefits') ?? [];
-    }
-    if (payload.relatedServices !== undefined) {
-      updates.relatedServices =
-        parseJsonArray(payload.relatedServices, 'relatedServices') ?? [];
-    }
     if (payload.startingPrice !== undefined) {
       updates.startingPrice =
         payload.startingPrice === '' || payload.startingPrice === null
@@ -203,22 +265,45 @@ class ServiceService {
       updates.status = payload.status;
     }
 
+    if (payload.categoryId !== undefined) {
+      const categoryId = parseCategoryId(payload.categoryId);
+      if (categoryId) {
+        const category = await categoryRepo.findById(categoryId);
+        if (!category) {
+          throw new AppError('Service category not found', HTTP_STATUS.BAD_REQUEST);
+        }
+        updates.categoryId = categoryId;
+      } else {
+        const newMain = readNewMainCategoryPayload(payload);
+        if (newMain?.name) {
+          const createdMain = await serviceCategoryService.createMainCategory(
+            newMain,
+            admin,
+            meta
+          );
+          updates.categoryId = createdMain.id;
+        } else {
+          updates.categoryId = null;
+        }
+      }
+    }
+
     updates.updatedBy = admin?.id ?? null;
 
     await service.update(updates);
-    await service.reload();
+    const updated = await serviceRepo.findByIdWithRelations(service.id);
 
     await logActivity({
       adminId: admin?.id,
       action: 'service.updated',
       entityType: 'Service',
       entityId: service.id,
-      details: { title: service.title, fields: Object.keys(updates) },
+      details: { title: updated.title, fields: Object.keys(updates) },
       ipAddress: meta.ip,
     });
 
-    logger.info(`Updated Service #${service.id}: ${service.title}`);
-    return formatService(service);
+    logger.info(`Updated Service #${service.id}: ${updated.title}`);
+    return formatService(updated);
   }
 
   async deleteService(id, admin, meta = {}) {
@@ -244,7 +329,7 @@ class ServiceService {
   }
 
   async getServiceById(id) {
-    const service = await serviceRepo.findById(id);
+    const service = await serviceRepo.findByIdWithRelations(id);
     if (!service) {
       throw new AppError('Service not found', HTTP_STATUS.NOT_FOUND);
     }

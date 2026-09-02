@@ -4,10 +4,17 @@ import { FaArrowRight } from 'react-icons/fa6';
 
 const PREVIEW_LIMIT = 5;
 
+function itemHref(item, fallback) {
+  if (item?.href) return item.href;
+  if (item?.slug) return `/services/${item.slug}`;
+  return fallback;
+}
+
 export default function BusinessSolutions({ category }) {
   if (!category) return null;
 
-  const portfolioHref = category.portfolioPath || '/services';
+  const catalogHref = category.catalogPath || '/services';
+  const portfolioHref = category.portfolioPath || catalogHref;
   const items = (category.businessSolutions || []).slice(0, PREVIEW_LIMIT);
 
   return (
@@ -24,23 +31,23 @@ export default function BusinessSolutions({ category }) {
             Business Solutions
           </p>
           <Link
-            to={portfolioHref}
+            to={catalogHref}
             className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#1D4ED8] transition-colors hover:text-[#0F3DDE]"
           >
-            View Portfolio
+            View Category
             <FaArrowRight className="text-[9px]" />
           </Link>
         </div>
 
         {items.length === 0 ? (
           <p className="text-[13px] text-slate-500">
-            See how this service delivers measurable business outcomes.
+            See how our services deliver measurable business outcomes.
           </p>
         ) : (
           <ul className="space-y-3">
             {items.map((item) => (
               <li key={item.title}>
-                <Link to={portfolioHref} className="group block">
+                <Link to={itemHref(item, portfolioHref)} className="group block">
                   <p className="text-[14px] font-semibold leading-snug text-slate-800 transition-colors group-hover:text-[#22C55E]">
                     {item.title}
                   </p>

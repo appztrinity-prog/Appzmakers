@@ -187,6 +187,7 @@ const ADMIN_ENDPOINT_MAP = {
   directors: '/admin/directors',
   awards: '/admin/awards',
   partners: '/admin/partners',
+  startups: '/admin/startups',
   'legal-pages': '/admin/legal-pages',
   managers: '/admin/managers',
   jobs: '/admin/vacancies',
@@ -339,20 +340,22 @@ export const homeApi = {
   getAbout: () =>
     safeGet(
       async () => {
-        const [settings, teams, teamMembers, testimonials, directors, awards, partners] = await Promise.all([
+        const [settings, teams, teamMembers, testimonials, directors, awards] = await Promise.all([
           api.get('/settings').then(unwrap),
           api.get('/teams', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/team-members', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/testimonials', { params: { limit: 20 } }).then(unwrap),
           api.get('/directors', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/awards', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
-          api.get('/partners', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
         ]);
 
-        const leadershipTeams = (teams.data || [])
+        const allTeams = (teams.data || [])
           .map(mapTeamToPublic)
           .filter(Boolean)
           .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+
+        const leadershipTeams = allTeams.filter((t) => (t.section || 'family') === 'leadership');
+        const appzFamilyTeams = allTeams.filter((t) => (t.section || 'family') === 'family');
 
         return {
           success: true,
@@ -362,6 +365,7 @@ export const homeApi = {
             timeline: [],
             achievements: [],
             leadershipTeams,
+            appzFamilyTeams,
             managementTeam: (teamMembers.data || []).map(normalizeTeamMember),
             boardOfDirectors: (directors.data || []).map((d) => ({
               ...d,
@@ -384,12 +388,6 @@ export const homeApi = {
               experience: Array.isArray(d.experience) ? d.experience : [],
               achievements: Array.isArray(d.achievements) ? d.achievements : [],
               specialties: Array.isArray(d.specialties) ? d.specialties : [],
-            })),
-            partners: (partners.data || []).map((p) => ({
-              ...p,
-              logo: p.logo || '',
-              website: p.website || '',
-              display_order: p.displayOrder ?? p.display_order ?? 0,
             })),
             awards: (awards.data || []).map((a) => ({
               ...a,
@@ -420,9 +418,9 @@ export const homeApi = {
             timeline: active(mock.raw('about_timeline')),
             achievements: active(mock.raw('about_achievements')),
             leadershipTeams: [],
+            appzFamilyTeams: [],
             managementTeam: mock.raw('team').filter((t) => t.status === 'active'),
             boardOfDirectors: active(mock.raw('board_of_directors')),
-            partners: active(mock.raw('about_partners')),
             awards: active(mock.raw('about_awards')),
             gallery: active(mock.raw('about_gallery')),
             branches: active(mock.raw('branches')),
@@ -483,10 +481,34 @@ export const publicApi = {
       () => Promise.resolve({ success: true, data: [] })
     ),
 
+  getStartups: (params) =>
+    safeGet(
+      () => api.get('/startups', { params }).then(unwrap).then(withMetaAsPagination),
+      () => Promise.resolve({ success: true, data: [] })
+    ),
+
+  getStartup: (slug) =>
+    safeGet(
+      () => api.get(`/startups/${slug}`).then(unwrap),
+      () => Promise.resolve({ success: true, data: null })
+    ),
+
   getServices: (params) =>
     safeGet(
       () => api.get('/services', { params }).then(unwrap).then(withMetaAsPagination),
       () => mock.getActive('services', params)
+    ),
+
+  getServiceCategories: () =>
+    safeGet(
+      () => api.get('/service-categories').then(unwrap),
+      () => Promise.resolve({ success: true, data: { categories: [], uncategorized: [] } })
+    ),
+
+  getServiceCategory: (slug) =>
+    safeGet(
+      () => api.get(`/service-categories/${slug}`).then(unwrap),
+      () => Promise.resolve({ success: true, data: null })
     ),
 
   getService: (slug) =>
@@ -1408,6 +1430,12 @@ export const adminApi = {
 
   getNewsletterStats: () =>
     api.get('/admin/newsletter/stats').then(unwrap),
+
+  getServiceCategories: () =>
+    api.get('/admin/service-categories').then(unwrap),
+
+  createAdminServiceCategory: (payload) =>
+    api.post('/admin/service-categories', payload).then(unwrap),
 
   getNewsletterSubscribers: (params) =>
     api

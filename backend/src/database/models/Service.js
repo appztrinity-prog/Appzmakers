@@ -20,6 +20,11 @@ class Service extends BaseModel {
           allowNull: true,
           field: 'category_id',
         },
+        subcategoryId: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: true,
+          field: 'subcategory_id',
+        },
         title: {
           type: DataTypes.STRING(255),
           allowNull: false,
@@ -87,18 +92,6 @@ class Service extends BaseModel {
           defaultValue: [],
           field: 'ideal_for',
         },
-        businessBenefits: {
-          type: DataTypes.JSON,
-          allowNull: true,
-          defaultValue: [],
-          field: 'business_benefits',
-        },
-        relatedServices: {
-          type: DataTypes.JSON,
-          allowNull: true,
-          defaultValue: [],
-          field: 'related_services',
-        },
         startingPrice: {
           type: DataTypes.DECIMAL(12, 2),
           allowNull: true,
@@ -154,6 +147,7 @@ class Service extends BaseModel {
         ...BaseModel.baseOptions({ paranoid: true }),
         indexes: [
           { fields: ['category_id'] },
+          { fields: ['subcategory_id'] },
           { fields: ['status'] },
           { fields: ['is_featured'] },
           { fields: ['display_order'] },
@@ -169,6 +163,10 @@ class Service extends BaseModel {
     Service.belongsTo(models.ServiceCategory, {
       foreignKey: 'categoryId',
       as: 'category',
+    });
+    Service.belongsTo(models.ServiceSubcategory, {
+      foreignKey: 'subcategoryId',
+      as: 'subcategory',
     });
     Service.belongsTo(models.Admin, {
       foreignKey: 'createdBy',

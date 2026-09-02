@@ -5,7 +5,7 @@ import { logActivity } from './activityLogService.js';
 import { slugify, ensureUniqueSlug } from '../utils/slugify.js';
 import { buildPaginationMeta } from '../utils/pagination.js';
 import { AppError } from '../helpers/AppError.js';
-import { HTTP_STATUS, TEAM_STATUS } from '../constants/index.js';
+import { HTTP_STATUS, TEAM_STATUS, TEAM_SECTION } from '../constants/index.js';
 import logger from '../utils/logger.js';
 
 const teamRepo = new TeamRepository();
@@ -177,6 +177,11 @@ class TeamService {
       throw new AppError('Invalid status value', HTTP_STATUS.BAD_REQUEST);
     }
 
+    const section = payload.section || TEAM_SECTION.FAMILY;
+    if (!Object.values(TEAM_SECTION).includes(section)) {
+      throw new AppError('Invalid section value', HTTP_STATUS.BAD_REQUEST);
+    }
+
     const caseStudyIds = await assertCaseStudiesExist(
       normalizeIdList(payload.caseStudyIds) || []
     );
@@ -195,6 +200,7 @@ class TeamService {
           leadPosition: payload.leadPosition?.trim() || null,
           leadImage: payload.leadImage || null,
           description: payload.description ?? null,
+          section,
           displayOrder: payload.displayOrder ?? 0,
           status,
         },
@@ -274,6 +280,12 @@ class TeamService {
     if (payload.description !== undefined) {
       updates.description =
         payload.description === '' ? null : payload.description;
+    }
+    if (payload.section !== undefined) {
+      if (!Object.values(TEAM_SECTION).includes(payload.section)) {
+        throw new AppError('Invalid section value', HTTP_STATUS.BAD_REQUEST);
+      }
+      updates.section = payload.section;
     }
     if (payload.displayOrder !== undefined) {
       updates.displayOrder = parseInt(payload.displayOrder, 10) || 0;

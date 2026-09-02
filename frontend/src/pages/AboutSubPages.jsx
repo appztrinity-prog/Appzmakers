@@ -6,7 +6,6 @@ import {
   AboutMissionVision,
   AboutLeadership,
   AboutBoardOfDirectors,
-  AboutPartners,
   AboutAwards,
   AboutTestimonials,
 } from '../components/about';
@@ -36,7 +35,11 @@ export function AboutLeadershipTeamPage() {
   const { leadershipTeams, managementTeam } = useOutletContext();
   return (
     <>
-      <AboutLeadership teams={leadershipTeams} team={managementTeam} />
+      <AboutLeadership
+        teams={leadershipTeams}
+        team={managementTeam}
+        searchPlaceholder="Search mentors by name or role…"
+      />
     </>
   );
 }
@@ -50,9 +53,4 @@ export function AboutBoardOfDirectorsPage() {
 export function AboutAwardsPage() {
   const { awards } = useOutletContext();
   return <AboutAwards awards={awards} />;
-}
-
-export function AboutPartnersPage() {
-  const { partners } = useOutletContext();
-  return <AboutPartners partners={partners} />;
 }

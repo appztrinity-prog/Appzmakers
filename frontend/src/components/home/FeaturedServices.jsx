@@ -64,7 +64,7 @@ export default function FeaturedServices() {
                 <h3 className="mb-3 text-xl font-bold text-primary-900">{service.title}</h3>
                 <p className="mb-6 text-sm leading-relaxed text-muted">{service.desc}</p>
                 <Link
-                  to={`/services/${service.slug}`}
+                  to={service.slug ? `/services/${service.slug}` : '/services'}
                   className="inline-flex items-center gap-2 text-sm font-bold text-primary-600 transition-all group-hover:gap-3"
                 >
                   Learn More <FaArrowRight className="text-xs" />

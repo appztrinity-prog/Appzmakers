@@ -9,6 +9,8 @@ import adminLegalPagesRoutes from './adminLegalPages.routes.js';
 import adminManagersRoutes from './adminManagers.routes.js';
 import servicesRoutes from './services.routes.js';
 import adminServicesRoutes from './adminServices.routes.js';
+import serviceCategoriesRoutes from './serviceCategories.routes.js';
+import adminServiceCategoriesRoutes from './adminServiceCategories.routes.js';
 import productsRoutes from './products.routes.js';
 import adminProductsRoutes from './adminProducts.routes.js';
 import caseStudiesRoutes from './caseStudies.routes.js';
@@ -32,6 +34,8 @@ import awardsRoutes from './awards.routes.js';
 import adminAwardsRoutes from './adminAwards.routes.js';
 import partnersRoutes from './partners.routes.js';
 import adminPartnersRoutes from './adminPartners.routes.js';
+import startupsRoutes from './startups.routes.js';
+import adminStartupsRoutes from './adminStartups.routes.js';
 import vacanciesRoutes from './vacancies.routes.js';
 import adminVacanciesRoutes from './adminVacancies.routes.js';
 import jobsRoutes from './jobs.routes.js';
@@ -74,6 +78,8 @@ router.use('/admin/managers', adminManagersRoutes);
 // Services (public + admin)
 router.use('/services', servicesRoutes);
 router.use('/admin/services', adminServicesRoutes);
+router.use('/service-categories', serviceCategoriesRoutes);
+router.use('/admin/service-categories', adminServiceCategoriesRoutes);
 
 // Products (public + admin)
 router.use('/products', productsRoutes);
@@ -115,6 +121,8 @@ router.use('/awards', awardsRoutes);
 router.use('/admin/awards', adminAwardsRoutes);
 router.use('/partners', partnersRoutes);
 router.use('/admin/partners', adminPartnersRoutes);
+router.use('/startups', startupsRoutes);
+router.use('/admin/startups', adminStartupsRoutes);
 
 // Vacancies / Careers (public + admin)
 router.use('/vacancies', vacanciesRoutes);

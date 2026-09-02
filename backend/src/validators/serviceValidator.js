@@ -82,10 +82,21 @@ export const createServiceValidator = [
   optionalJsonArray('technologies'),
   optionalJsonArray('keyBenefits'),
   optionalJsonArray('idealFor'),
-  optionalJsonArray('businessBenefits'),
-  optionalJsonArray('relatedServices'),
 
   body('heading').optional({ values: 'falsy' }).isLength({ max: 255 }),
+
+  body('categoryId')
+    .optional({ values: 'null' })
+    .isInt({ min: 1 })
+    .withMessage('categoryId must be a positive integer'),
+
+  body('mainCategoryName')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 150 }),
+
+  body('newMainCategory.name')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 150 }),
 ];
 
 export const updateServiceValidator = [
@@ -146,10 +157,17 @@ export const updateServiceValidator = [
   optionalJsonArray('technologies'),
   optionalJsonArray('keyBenefits'),
   optionalJsonArray('idealFor'),
-  optionalJsonArray('businessBenefits'),
-  optionalJsonArray('relatedServices'),
 
   body('heading').optional({ values: 'falsy' }).isLength({ max: 255 }),
+
+  body('categoryId')
+    .optional({ values: 'null' })
+    .isInt({ min: 1 })
+    .withMessage('categoryId must be a positive integer'),
+
+  body('mainCategoryName')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 150 }),
 ];
 
 export const idParamValidator = [
@@ -193,6 +211,8 @@ export const listServicesValidator = [
   query('search').optional().isLength({ max: 200 }),
   query('sort').optional().isString(),
   query('order').optional().isIn(['ASC', 'DESC', 'asc', 'desc']),
+  query('categoryId').optional().isInt({ min: 1 }),
+  query('categorySlug').optional().isLength({ max: 191 }),
 ];
 
 export default {

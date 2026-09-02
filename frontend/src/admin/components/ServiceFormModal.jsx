@@ -38,19 +38,20 @@ const STATUS_OPTIONS = [
 
 const EMPTY_FORM = {
   title: '',
-  slug: '',
   heading: '',
   short_description: '',
   description: '',
   icon: 'FaCode',
   image: '',
   banner_image: '',
+  main_category_mode: 'existing',
+  category_id: '',
+  new_main_category_name: '',
+  new_main_category_description: '',
   key_benefits: '',
   features: '',
   technologies: '',
   ideal_for: '',
-  business_benefits: '',
-  related_services: '',
   starting_price: '',
   is_featured: false,
   status: 'active',
@@ -95,43 +96,21 @@ export default function ServiceFormModal({
   initialForm,
   onSubmit,
   isPending,
-  existingServices = [],
-  onSelectExisting,
+  serviceCategories = [],
 }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [section, setSection] = useState('basics');
-  const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState({});
-  /** 'existing' = pick from list, 'new' = type a new title */
-  const [titleMode, setTitleMode] = useState('new');
-
-  const serviceOptions = useMemo(() => {
-    return (existingServices || [])
-      .filter((s) => s?.id != null && s?.title)
-      .slice()
-      .sort((a, b) => String(a.title).localeCompare(String(b.title)));
-  }, [existingServices]);
 
   useEffect(() => {
     if (!open) return;
     setForm({ ...EMPTY_FORM, ...(initialForm || {}) });
     setSection('basics');
-    setSlugTouched(Boolean(initialForm?.slug));
     setErrors({});
-    setTitleMode(editItem ? 'new' : 'existing');
   }, [open, initialForm, editItem]);
 
-  const effectiveTitleMode =
-    !editItem && titleMode === 'existing' && !serviceOptions.length ? 'new' : titleMode;
-
   const setField = (name, value) => {
-    setForm((prev) => {
-      const next = { ...prev, [name]: value };
-      if (name === 'title' && !slugTouched) {
-        next.slug = slugify(value);
-      }
-      return next;
-    });
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -141,40 +120,13 @@ export default function ServiceFormModal({
     }
   };
 
-  const switchTitleMode = (mode) => {
-    setTitleMode(mode);
-    if (mode === 'new' && !editItem) {
-      setSlugTouched(false);
-      setForm((prev) => ({ ...prev, title: '', slug: '' }));
-    }
-    if (errors.title) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next.title;
-        return next;
-      });
-    }
-  };
-
-  const handlePickExisting = (serviceId) => {
-    if (!serviceId) return;
-    const selected = serviceOptions.find((s) => String(s.id) === String(serviceId));
-    if (!selected) return;
-    if (typeof onSelectExisting === 'function') {
-      onSelectExisting(selected);
-      return;
-    }
-    setTitleMode('new');
-    setSlugTouched(false);
-    setForm((prev) => ({
-      ...prev,
-      title: selected.title,
-      slug: slugify(selected.title),
-    }));
-  };
-
   const completion = useMemo(() => {
+    const hasCategory =
+      form.main_category_mode === 'new'
+        ? Boolean(form.new_main_category_name?.trim())
+        : Boolean(form.category_id);
     const checks = [
+      hasCategory,
       Boolean(form.title?.trim()),
       Boolean(form.short_description?.trim() || form.description?.trim()),
       Boolean(form.features || form.technologies || form.key_benefits),
@@ -183,22 +135,53 @@ export default function ServiceFormModal({
     return Math.round((checks.filter(Boolean).length / checks.length) * 100);
   }, [form]);
 
-  const validate = () => {
-    const next = {};
-    if (!editItem && effectiveTitleMode === 'existing') {
-      next.title = 'Select an existing service, or switch to Add new';
-    } else if (!String(form.title || '').trim()) {
+  const validateBasics = (next) => {
+    if (!String(form.title || '').trim()) {
       next.title = 'Title is required';
     }
+    if (!editItem) {
+      if (form.main_category_mode === 'existing' && !form.category_id) {
+        next.category_id = 'Select a main category or switch to Create new';
+      }
+      if (form.main_category_mode === 'new' && !String(form.new_main_category_name || '').trim()) {
+        next.new_main_category_name = 'Enter a name for the new main category';
+      }
+    }
+  };
+
+  const validateContent = (next) => {
     const desc = String(form.description || form.short_description || '').trim();
     if (desc.length < 10) next.description = 'Add a description (at least 10 characters)';
+  };
+
+  const validate = () => {
+    const next = {};
+    validateBasics(next);
+    validateContent(next);
     setErrors(next);
     if (Object.keys(next).length) {
-      if (next.title) setSection('basics');
+      if (next.category_id || next.new_main_category_name || next.title) setSection('basics');
       else setSection('content');
       return false;
     }
     return true;
+  };
+
+  const sectionIndex = SECTIONS.findIndex((s) => s.id === section);
+  const isLastSection = sectionIndex === SECTIONS.length - 1;
+  const nextSection = SECTIONS[sectionIndex + 1];
+
+  const handleContinue = () => {
+    const next = {};
+    if (section === 'basics') validateBasics(next);
+    else if (section === 'content') validateContent(next);
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    if (nextSection) setSection(nextSection.id);
+  };
+
+  const handleBack = () => {
+    if (sectionIndex > 0) setSection(SECTIONS[sectionIndex - 1].id);
   };
 
   const handleSubmit = (e) => {
@@ -206,7 +189,6 @@ export default function ServiceFormModal({
     if (!validate()) return;
     onSubmit({
       ...form,
-      slug: form.slug || slugify(form.title),
       is_featured: form.is_featured ? 1 : 0,
       display_order: Number(form.display_order) || 0,
     });
@@ -270,113 +252,97 @@ export default function ServiceFormModal({
             <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
               <SectionCard
                 title="Identity"
-                description="The name and short summary visitors see first in navigation and listings."
+                description="Start with the main category, then add the service name and summary."
               >
                 <div>
-                  <FieldLabel required htmlFor={titleMode === 'existing' ? 'svc-title-select' : 'svc-title'}>
-                    Service title
-                  </FieldLabel>
+                  <FieldLabel required={!editItem}>Main category</FieldLabel>
+                  <div className="mb-2 inline-flex rounded-xl bg-slate-100 p-1 dark:bg-gray-900/60">
+                    <button
+                      type="button"
+                      onClick={() => setField('main_category_mode', 'existing')}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        form.main_category_mode !== 'new'
+                          ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
+                          : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      Select existing
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setField('main_category_mode', 'new')}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        form.main_category_mode === 'new'
+                          ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
+                          : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      Create new
+                    </button>
+                  </div>
 
-                  {!editItem && (
-                    <div className="mb-2 inline-flex rounded-xl bg-slate-100 p-1 dark:bg-gray-900/60">
-                      <button
-                        type="button"
-                        onClick={() => switchTitleMode('existing')}
-                        disabled={!serviceOptions.length}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                          effectiveTitleMode === 'existing'
-                            ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
-                            : 'text-slate-500 hover:text-slate-800 disabled:opacity-40 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        Select existing
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => switchTitleMode('new')}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                          effectiveTitleMode === 'new'
-                            ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
-                            : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        Add new
-                      </button>
+                  {form.main_category_mode === 'new' ? (
+                    <div className="space-y-3">
+                      <div>
+                        <input
+                          id="svc-new-main-category"
+                          className={`input-field ${errors.new_main_category_name ? '!border-rose-400' : ''}`}
+                          value={form.new_main_category_name}
+                          onChange={(e) => setField('new_main_category_name', e.target.value)}
+                          placeholder="e.g. Web Development"
+                          autoFocus={!editItem}
+                        />
+                        {errors.new_main_category_name && (
+                          <p className="mt-1 text-xs text-rose-500">{errors.new_main_category_name}</p>
+                        )}
+                      </div>
+                      <textarea
+                        rows={2}
+                        className="input-field resize-y"
+                        value={form.new_main_category_description}
+                        onChange={(e) => setField('new_main_category_description', e.target.value)}
+                        placeholder="Optional description for the new main category"
+                      />
                     </div>
-                  )}
-
-                  {!editItem && effectiveTitleMode === 'existing' ? (
-                    <>
+                  ) : (
+                    <div>
                       <select
-                        id="svc-title-select"
-                        className={`input-field ${errors.title ? '!border-rose-400' : ''}`}
-                        value=""
-                        onChange={(e) => handlePickExisting(e.target.value)}
+                        id="svc-category"
+                        className={`input-field ${errors.category_id ? '!border-rose-400' : ''}`}
+                        value={form.category_id || ''}
+                        onChange={(e) => setField('category_id', e.target.value)}
+                        autoFocus={!editItem}
                       >
-                        <option value="">Choose a service…</option>
-                        {serviceOptions.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.title}
+                        <option value="">Select main category</option>
+                        {serviceCategories.map((cat) => (
+                          <option key={cat.id} value={String(cat.id)}>
+                            {cat.name}
                           </option>
                         ))}
                       </select>
-                      <p className="mt-1.5 text-xs text-gray-500">
-                        Pick an existing service to edit it, or switch to{' '}
-                        <button
-                          type="button"
-                          className="font-semibold text-blue-600 hover:underline"
-                          onClick={() => switchTitleMode('new')}
-                        >
-                          Add new
-                        </button>
-                        .
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <input
-                        id="svc-title"
-                        className={`input-field ${errors.title ? '!border-rose-400' : ''}`}
-                        value={form.title}
-                        onChange={(e) => setField('title', e.target.value)}
-                        placeholder="e.g. Web Development"
-                        autoFocus={effectiveTitleMode === 'new' || Boolean(editItem)}
-                      />
-                      {!editItem && serviceOptions.length > 0 && (
-                        <p className="mt-1.5 text-xs text-gray-500">
-                          Creating a new service.{' '}
-                          <button
-                            type="button"
-                            className="font-semibold text-blue-600 hover:underline"
-                            onClick={() => switchTitleMode('existing')}
-                          >
-                            Select an existing one instead
-                          </button>
-                        </p>
+                      {errors.category_id && (
+                        <p className="mt-1 text-xs text-rose-500">{errors.category_id}</p>
                       )}
-                    </>
+                    </div>
                   )}
-                  {errors.title && <p className="mt-1 text-xs text-rose-500">{errors.title}</p>}
+                  <p className="mt-1.5 text-xs text-gray-500">
+                    Top-level grouping shown in the Services nav and on /services.
+                  </p>
                 </div>
 
                 <div>
-                  <FieldLabel htmlFor="svc-slug">URL slug</FieldLabel>
-                  <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-600">
-                    <span className="hidden items-center bg-slate-50 px-3 text-xs text-slate-400 sm:inline-flex dark:bg-gray-900/50">
-                      /services/
-                    </span>
-                    <input
-                      id="svc-slug"
-                      className="input-field !rounded-none !border-0 flex-1"
-                      value={form.slug}
-                      onChange={(e) => {
-                        setSlugTouched(true);
-                        setField('slug', slugify(e.target.value));
-                      }}
-                      placeholder="web-development"
-                    />
-                  </div>
-                  <p className="mt-1.5 text-xs text-gray-500">Auto-generated from the title. Edit anytime.</p>
+                  <FieldLabel required htmlFor="svc-title">
+                    Service title
+                  </FieldLabel>
+                  <input
+                    id="svc-title"
+                    className={`input-field ${errors.title ? '!border-rose-400' : ''}`}
+                    value={form.title}
+                    onChange={(e) => setField('title', e.target.value)}
+                    placeholder="e.g. Web Development"
+                    autoFocus={!editItem}
+                  />
+                  {errors.title && <p className="mt-1 text-xs text-rose-500">{errors.title}</p>}
                 </div>
 
                 <div>
@@ -420,7 +386,7 @@ export default function ServiceFormModal({
                       'Your short description will appear here for quick scanning.'}
                   </p>
                   <p className="mt-4 text-xs font-medium text-blue-600">
-                    /services/{form.slug || 'service-slug'}
+                    /services/{slugify(form.title) || 'service-slug'}
                   </p>
                 </div>
               </SectionCard>
@@ -482,19 +448,6 @@ export default function ServiceFormModal({
                     onChange={(v) => setField('ideal_for', v)}
                     placeholder="Add an audience segment"
                     hint="Examples: Startups, Enterprises, Healthcare"
-                  />
-                  <TagInput
-                    label="Business benefits"
-                    value={form.business_benefits}
-                    onChange={(v) => setField('business_benefits', v)}
-                    placeholder="Add a business outcome"
-                  />
-                  <TagInput
-                    label="Related service slugs"
-                    value={form.related_services}
-                    onChange={(v) => setField('related_services', v)}
-                    placeholder="e.g. ui-ux-design"
-                    hint="Use existing service slugs to cross-link pages."
                   />
                   <div>
                     <FieldLabel htmlFor="svc-price">Starting price (optional)</FieldLabel>
@@ -649,41 +602,30 @@ export default function ServiceFormModal({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-gray-700 dark:bg-gray-800">
-          <div className="flex gap-2">
-            {section !== 'basics' && (
-              <button
-                type="button"
-                className="btn-outline !py-2 !px-4 text-sm"
-                onClick={() => {
-                  const idx = SECTIONS.findIndex((s) => s.id === section);
-                  setSection(SECTIONS[Math.max(0, idx - 1)].id);
-                }}
-              >
-                Back
-              </button>
-            )}
-            {section !== 'publish' && (
-              <button
-                type="button"
-                className="btn-outline !py-2 !px-4 text-sm"
-                onClick={() => {
-                  const idx = SECTIONS.findIndex((s) => s.id === section);
-                  setSection(SECTIONS[Math.min(SECTIONS.length - 1, idx + 1)].id);
-                }}
-              >
-                Continue
-              </button>
-            )}
-          </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <button type="button" onClick={onClose} className="btn-outline !py-2 !px-4 text-sm">
-              Cancel
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-100 bg-white px-4 py-4 sm:px-6 dark:border-gray-700 dark:bg-gray-800">
+          {sectionIndex > 0 && (
+            <button type="button" onClick={handleBack} className="btn-outline !py-2.5 !px-4 text-sm">
+              Back
             </button>
-            <button type="submit" disabled={isPending} className="btn-primary !py-2 !px-5 text-sm">
+          )}
+
+          {isEdit || isLastSection ? (
+            <button
+              type="submit"
+              disabled={isPending}
+              className="btn-primary !py-2.5 !px-6 text-sm sm:min-w-[180px]"
+            >
               {isPending ? 'Saving…' : isEdit ? 'Save changes' : 'Create service'}
             </button>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleContinue}
+              className="btn-primary !py-2.5 !px-6 text-sm sm:min-w-[180px]"
+            >
+              Continue to {nextSection?.label}
+            </button>
+          )}
         </div>
       </form>
     </Modal>

@@ -114,6 +114,12 @@ export const TEAM_STATUS = {
   INACTIVE: 'inactive',
 };
 
+/** About page team grouping */
+export const TEAM_SECTION = {
+  LEADERSHIP: 'leadership',
+  FAMILY: 'family',
+};
+
 /** Blog post status */
 export const BLOG_STATUS = {
   DRAFT: 'draft',
@@ -210,6 +216,21 @@ export const AWARD_STATUS = {
 export const PARTNER_STATUS = {
   ACTIVE: 'active',
   INACTIVE: 'inactive',
+};
+
+/** Startup / incubator project status */
+export const STARTUP_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
+/** Startup project development stage */
+export const STARTUP_STAGE = {
+  IDEA: 'idea',
+  PROTOTYPING: 'prototyping',
+  DEVELOPMENT: 'development',
+  BETA: 'beta',
+  LAUNCHED: 'launched',
 };
 
 /** Legal page publish status */
@@ -528,6 +549,7 @@ export default {
   PRODUCT_STATUS,
   CASE_STUDY_STATUS,
   TEAM_STATUS,
+  TEAM_SECTION,
   BLOG_STATUS,
   BLOG_CATEGORY_STATUS,
   EVENT_TYPE,
@@ -541,6 +563,8 @@ export default {
   DIRECTOR_STATUS,
   AWARD_STATUS,
   PARTNER_STATUS,
+  STARTUP_STATUS,
+  STARTUP_STAGE,
   LEGAL_PAGE_STATUS,
   FORM_STATUS,
   ENQUIRY_STATUS,

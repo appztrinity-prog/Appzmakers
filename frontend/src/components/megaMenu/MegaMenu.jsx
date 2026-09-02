@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa6';
 import CategoryList from './CategoryList';
 import FeaturedServices from './FeaturedServices';
-import BusinessSolutions from './BusinessSolutions';
 import { useServicesMegaMenu } from '../../hooks/useServicesMegaMenu';
 
 export default function MegaMenu() {
@@ -43,8 +42,8 @@ export default function MegaMenu() {
 
   return (
     <div
-      className="grid w-full grid-cols-[25%_45%_30%] bg-[#FFFFFF]"
-      style={{ height: 'min(520px, calc(100vh - var(--navbar-height)))' }}
+      className="grid w-full grid-cols-[32%_68%] bg-[#FFFFFF]"
+      style={{ height: 'min(420px, calc(100vh - var(--navbar-height)))' }}
     >
       <div className="mega-scroll flex flex-col border-r border-[#ECECEC] bg-[#FAFAFA]">
         <CategoryList
@@ -63,12 +62,8 @@ export default function MegaMenu() {
         </div>
       </div>
 
-      <div className="mega-scroll border-r border-[#ECECEC] bg-white px-6 py-5">
+      <div className="mega-scroll bg-white px-6 py-5">
         <FeaturedServices category={active} />
-      </div>
-
-      <div className="mega-scroll bg-white px-5 py-5">
-        <BusinessSolutions category={active} />
       </div>
     </div>
   );

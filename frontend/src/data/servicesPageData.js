@@ -12,7 +12,6 @@ export const serviceExplorerItems = [
     features: ['Custom Web Applications', 'Enterprise Websites', 'E-Commerce Platforms', 'CMS & Headless CMS', 'SaaS Product Development'],
     technologies: ['React', 'Next.js', 'Node.js', 'Laravel', 'MySQL', 'MongoDB'],
     idealFor: ['Startups launching products', 'SMEs scaling operations', 'Enterprises modernizing legacy portals'],
-    businessBenefits: ['Faster launch cycles', 'Improved user conversion', 'Lower maintenance cost'],
     related: ['mobile', 'cloud', 'ai', 'design'],
   },
   {
@@ -26,7 +25,6 @@ export const serviceExplorerItems = [
     features: ['iOS & Android Apps', 'React Native Apps', 'Flutter Apps', 'Enterprise Mobility Solutions', 'App Maintenance'],
     technologies: ['Flutter', 'React Native', 'Swift', 'Kotlin', 'Firebase', 'Node.js'],
     idealFor: ['Product startups', 'Customer-facing brands', 'Field teams and operations'],
-    businessBenefits: ['Higher engagement', 'Stronger retention', 'Mobile-first revenue channels'],
     related: ['web', 'design', 'analytics', 'cloud'],
   },
   {
@@ -40,7 +38,6 @@ export const serviceExplorerItems = [
     features: ['UX Research', 'Wireframes & Prototypes', 'Design Systems', 'Web & Mobile UI', 'Usability Testing'],
     technologies: ['Figma', 'Adobe XD', 'Framer', 'Storybook', 'Miro'],
     idealFor: ['New product launches', 'SaaS UX optimization', 'Enterprise app redesign'],
-    businessBenefits: ['Higher conversion rates', 'Reduced churn', 'Better customer satisfaction'],
     related: ['web', 'mobile', 'ai', 'enterprise'],
   },
   {
@@ -54,7 +51,6 @@ export const serviceExplorerItems = [
     features: ['AI Chatbots', 'Predictive Analytics', 'Computer Vision', 'NLP Solutions', 'AI Integration'],
     technologies: ['Python', 'TensorFlow', 'OpenAI APIs', 'LangChain', 'Azure AI'],
     idealFor: ['Support operations', 'Data-heavy teams', 'Digital transformation programs'],
-    businessBenefits: ['Reduced manual effort', 'Operational efficiency', 'Innovation advantage'],
     related: ['analytics', 'cloud', 'enterprise', 'web'],
   },
   {
@@ -68,7 +64,6 @@ export const serviceExplorerItems = [
     features: ['Cloud Migration', 'Cloud-native Architecture', 'DevOps Enablement', 'Monitoring & Observability', 'Cloud Security'],
     technologies: ['AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'Terraform'],
     idealFor: ['Legacy modernization', 'Scaling products', 'Multi-region deployments'],
-    businessBenefits: ['Better uptime', 'Faster deployments', 'Lower infrastructure risk'],
     related: ['security', 'devops', 'web', 'ai'],
   },
   {
@@ -82,7 +77,6 @@ export const serviceExplorerItems = [
     features: ['Business Intelligence', 'Executive Dashboards', 'Data Warehousing', 'Reporting Automation', 'Data Pipeline Setup'],
     technologies: ['Power BI', 'Tableau', 'Python', 'SQL', 'BigQuery', 'Snowflake'],
     idealFor: ['Leadership reporting', 'Operations analytics', 'Sales and marketing intelligence'],
-    businessBenefits: ['Faster decisions', 'Improved forecasting', 'Higher ROI tracking'],
     related: ['ai', 'marketing', 'enterprise', 'cloud'],
   },
   {
@@ -96,7 +90,6 @@ export const serviceExplorerItems = [
     features: ['SEO', 'PPC Campaigns', 'Social Media Marketing', 'Content Strategy', 'Email Automation'],
     technologies: ['Google Ads', 'Meta Ads', 'GA4', 'HubSpot', 'SEMrush'],
     idealFor: ['B2B lead generation', 'E-commerce growth', 'Brand expansion'],
-    businessBenefits: ['More qualified leads', 'Lower CAC', 'Higher campaign ROI'],
     related: ['analytics', 'web', 'design', 'ai'],
   },
   {
@@ -110,7 +103,6 @@ export const serviceExplorerItems = [
     features: ['Bug Fixes', 'Version Upgrades', 'Performance Optimization', 'Security Patching', 'Monitoring & Alerts'],
     technologies: ['Datadog', 'Sentry', 'New Relic', 'Docker', 'CI/CD'],
     idealFor: ['Mission-critical products', 'Enterprise software teams', 'Long-term digital platforms'],
-    businessBenefits: ['Improved uptime', 'Lower incident impact', 'Predictable operations'],
     related: ['security', 'cloud', 'devops', 'enterprise'],
   },
   {
@@ -124,7 +116,6 @@ export const serviceExplorerItems = [
     features: ['Security Audits', 'Penetration Testing', 'SIEM Setup', 'Compliance Consulting', 'Incident Response'],
     technologies: ['OWASP', 'WAF', 'SIEM', 'IAM', 'SOC2 Controls'],
     idealFor: ['Regulated industries', 'Cloud-native systems', 'Critical customer data platforms'],
-    businessBenefits: ['Stronger trust', 'Reduced breach exposure', 'Compliance confidence'],
     related: ['cloud', 'maintenance', 'enterprise', 'web'],
   },
   {
@@ -138,7 +129,6 @@ export const serviceExplorerItems = [
     features: ['ERP Development', 'CRM Platforms', 'Legacy Modernization', 'Workflow Automation', 'API Integrations'],
     technologies: ['Java', '.NET', 'Node.js', 'PostgreSQL', 'SAP Integrations'],
     idealFor: ['Large enterprises', 'Operational transformation', 'Multi-team organizations'],
-    businessBenefits: ['Operational efficiency', 'Lower system fragmentation', 'Scalable business growth'],
     related: ['web', 'cloud', 'ai', 'analytics'],
   },
 ];

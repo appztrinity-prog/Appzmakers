@@ -28,6 +28,7 @@ class TeamRepository extends BaseRepository {
   async search({
     search,
     status,
+    section,
     page = 1,
     limit = 50,
     sort = 'display_order',
@@ -42,15 +43,22 @@ class TeamRepository extends BaseRepository {
       where.status = status;
     }
 
+    if (section) {
+      where.section = section;
+    }
+
     if (search && String(search).trim()) {
       const term = `%${String(search).trim()}%`;
-      where[Op.or] = [
+      const searchConditions = [
         { name: { [Op.like]: term } },
         { description: { [Op.like]: term } },
         { slug: { [Op.like]: term } },
         { leadName: { [Op.like]: term } },
         { leadPosition: { [Op.like]: term } },
+        { '$members.fullName$': { [Op.like]: term } },
+        { '$members.designation$': { [Op.like]: term } },
       ];
+      where[Op.or] = searchConditions;
     }
 
     const sortMap = {
@@ -82,9 +90,10 @@ class TeamRepository extends BaseRepository {
       limit: parsedLimit,
       offset,
       distinct: true,
+      subQuery: false,
     };
 
-    if (includeRelations) {
+    if (includeRelations || (search && String(search).trim())) {
       options.include = [
         {
           model: TeamMember,

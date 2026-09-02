@@ -5,7 +5,7 @@ import { fadeUp } from '../home/motion';
 import ServiceBenefits from './ServiceBenefits';
 import RelatedServices from './RelatedServices';
 
-export default function ServiceContent({ activeService, relatedItems, onSelectRelated }) {
+export default function ServiceContent({ activeService, relatedItems }) {
   if (!activeService) return null;
 
   return (
@@ -32,16 +32,19 @@ export default function ServiceContent({ activeService, relatedItems, onSelectRe
         </div>
 
         <motion.div variants={fadeUp} initial="hidden" animate="show" className="mt-6 rounded-2xl border border-[#E8EEF8] bg-white p-5 shadow-sm">
-          <h4 className="text-base font-extrabold text-primary-900">Business Benefits</h4>
-          <p className="mt-2 text-sm text-muted">
-            {(activeService.businessBenefits || []).join(' • ') || 'Custom solutions tailored to your business goals.'}
-          </p>
-          <Link to="/quotation" className="btn-primary mt-4">
-            Get Free Quote <FaArrowRight className="text-xs" />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {activeService.slug && (
+              <Link to={`/services/${activeService.slug}`} className="btn-outline">
+                Full Service Page
+              </Link>
+            )}
+            <Link to="/quotation" className="btn-primary">
+              Get Free Quote <FaArrowRight className="text-xs" />
+            </Link>
+          </div>
         </motion.div>
 
-        <RelatedServices relatedItems={relatedItems} activeId={activeService.id} onChange={onSelectRelated} />
+        <RelatedServices relatedItems={relatedItems} activeId={activeService.id} />
       </motion.div>
     </AnimatePresence>
   );

@@ -16,8 +16,8 @@ import {
   AboutLeadershipTeamPage,
   AboutBoardOfDirectorsPage,
   AboutAwardsPage,
-  AboutPartnersPage,
 } from './pages/AboutSubPages';
+import { AboutAppZFamilyPage } from './pages/AboutAppZFamilyPage';
 import ServicesPage from './pages/ServicesPage';
 import ServiceDetailsPage from './pages/ServiceDetailsPage';
 import { ProductsPage, ProductDetailPage, PortfolioPage, PortfolioDetailPage } from './pages/ProductsPortfolioPage';
@@ -27,6 +27,7 @@ import { CaseStudyDetailPage } from './pages/CaseStudyDetailPage';
 import { EventsPage, EventDetailPage, BlogPage, BlogDetailPage } from './pages/EventsBlogPage';
 import { CareersPage, CareerDetailPage, ContactPage, ProjectEnquiryPage, QuotationPage } from './pages/CareersContactPage';
 import ConsultationPage from './pages/ConsultationPage';
+import { StartupPage, StartupDetailPage } from './pages/StartupPage';
 import LegalPage from './pages/LegalPage';
 
 import AdminLogin from './admin/AdminLogin';
@@ -44,6 +45,7 @@ import AdminNewsletter from './admin/AdminNewsletter';
 import AdminDirectors from './admin/AdminDirectors';
 import AdminAwards from './admin/AdminAwards';
 import AdminPartners from './admin/AdminPartners';
+import AdminStartups from './admin/AdminStartups';
 import AdminLegalPages from './admin/AdminLegalPages';
 import AdminManagers from './admin/AdminManagers';
 
@@ -66,10 +68,11 @@ export default function App() {
                   <Route path="overview" element={<AboutOverviewPage />} />
                   <Route path="company-info" element={<AboutCompanyInfoPage />} />
                   <Route path="leadership-team" element={<AboutLeadershipTeamPage />} />
+                  <Route path="appz-family" element={<AboutAppZFamilyPage />} />
                   <Route path="director" element={<AboutBoardOfDirectorsPage />} />
                   <Route path="board-of-directors" element={<Navigate to="/about/director" replace />} />
                   <Route path="awards" element={<AboutAwardsPage />} />
-                  <Route path="partners" element={<AboutPartnersPage />} />
+                  <Route path="partners" element={<Navigate to="/about/overview" replace />} />
                   <Route path="careers" element={<CareersPage hideHero />} />
                   <Route path="contact" element={<ContactPage hideHero />} />
                 </Route>
@@ -81,6 +84,8 @@ export default function App() {
                 <Route path="portfolio/:slug" element={<PortfolioDetailPage />} />
                 <Route path="case-studies" element={<CaseStudiesPage />} />
                 <Route path="case-studies/:slug" element={<CaseStudyDetailPage />} />
+                <Route path="startup" element={<StartupPage />} />
+                <Route path="startup/:slug" element={<StartupDetailPage />} />
                 <Route path="team" element={<TeamPage />} />
                 <Route path="team/:slug" element={<TeamDetailPage />} />
                 <Route path="founder" element={<FounderPage />} />
@@ -117,6 +122,7 @@ export default function App() {
                 <Route path="directors" element={<AdminDirectors />} />
                 <Route path="awards" element={<AdminAwards />} />
                 <Route path="partners" element={<AdminPartners />} />
+                <Route path="startups" element={<AdminStartups />} />
                 <Route path="legal-pages" element={<AdminLegalPages />} />
                 <Route path="jobs" element={<AdminJobs />} />
                 <Route path="job-applications" element={<AdminJobApplications />} />

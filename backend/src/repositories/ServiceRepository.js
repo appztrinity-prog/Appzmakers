@@ -8,11 +8,54 @@ class ServiceRepository extends BaseRepository {
     super(Service);
   }
 
+  async findByIdWithRelations(id, options = {}) {
+    const { ServiceCategory, ServiceSubcategory } = getModels();
+    return this.findById(id, {
+      ...options,
+      include: [
+        {
+          model: ServiceCategory,
+          as: 'category',
+          required: false,
+          attributes: ['id', 'name', 'slug', 'icon', 'description'],
+        },
+        {
+          model: ServiceSubcategory,
+          as: 'subcategory',
+          required: false,
+          attributes: ['id', 'categoryId', 'name', 'slug', 'description'],
+        },
+        ...(options.include || []),
+      ],
+    });
+  }
+
+  /** @deprecated use findByIdWithRelations */
+  async findByIdWithCategory(id, options = {}) {
+    return this.findByIdWithRelations(id, options);
+  }
+
   async findBySlug(slug, options = {}) {
-    const { where: extraWhere, ...rest } = options;
+    const { ServiceCategory, ServiceSubcategory } = getModels();
+    const { where: extraWhere, include: extraInclude, ...rest } = options;
     return this.findOne({
       ...rest,
       where: { slug, ...extraWhere },
+      include: [
+        {
+          model: ServiceCategory,
+          as: 'category',
+          required: false,
+          attributes: ['id', 'name', 'slug', 'icon', 'description'],
+        },
+        {
+          model: ServiceSubcategory,
+          as: 'subcategory',
+          required: false,
+          attributes: ['id', 'categoryId', 'name', 'slug', 'description'],
+        },
+        ...(extraInclude || []),
+      ],
     });
   }
 
@@ -32,12 +75,15 @@ class ServiceRepository extends BaseRepository {
     search,
     status,
     isFeatured,
+    categoryId,
+    categorySlug,
     page = 1,
     limit = 10,
     sort = 'display_order',
     order = 'ASC',
     includeDeleted = false,
   } = {}) {
+    const { ServiceCategory } = getModels();
     const where = {};
 
     if (status) {
@@ -50,6 +96,28 @@ class ServiceRepository extends BaseRepository {
         isFeatured === 'true' ||
         isFeatured === '1' ||
         isFeatured === 1;
+    }
+
+    if (categoryId) {
+      where.categoryId = parseInt(categoryId, 10);
+    }
+
+    const include = [];
+    if (categorySlug) {
+      include.push({
+        model: ServiceCategory,
+        as: 'category',
+        required: true,
+        where: { slug: String(categorySlug).trim(), isActive: true },
+        attributes: ['id', 'name', 'slug', 'icon'],
+      });
+    } else {
+      include.push({
+        model: ServiceCategory,
+        as: 'category',
+        required: false,
+        attributes: ['id', 'name', 'slug', 'icon', 'description'],
+      });
     }
 
     if (search && String(search).trim()) {
@@ -85,9 +153,11 @@ class ServiceRepository extends BaseRepository {
 
     const options = {
       where,
+      include,
       order: [[sortField, sortDir], ['id', 'ASC']],
       limit: parsedLimit,
       offset,
+      distinct: true,
     };
 
     if (includeDeleted) {

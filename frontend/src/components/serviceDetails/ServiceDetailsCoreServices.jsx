@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 import DynamicIcon from '../ui/DynamicIcon';
+import { resolveCoreServiceHref } from '../../utils/serviceMappers';
 
 const themes = {
   blue: {
@@ -21,7 +22,7 @@ function resolveAccent(item, index) {
   return index % 2 === 0 ? 'blue' : 'green';
 }
 
-export default function ServiceDetailsCoreServices({ items, portfolioPath }) {
+export default function ServiceDetailsCoreServices({ items, currentSlug, services = [] }) {
   if (!items?.length) return null;
 
   return (
@@ -42,10 +43,11 @@ export default function ServiceDetailsCoreServices({ items, portfolioPath }) {
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {items.map((item, index) => {
             const theme = themes[resolveAccent(item, index)];
+            const href = resolveCoreServiceHref(item, { currentSlug, services });
 
             return (
               <motion.article
-                key={item.title}
+                key={item.id || item.slug || item.title}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
@@ -64,8 +66,8 @@ export default function ServiceDetailsCoreServices({ items, portfolioPath }) {
                   {item.description}
                 </p>
                 <Link
-                  to={portfolioPath || '/contact'}
-                  className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-[250ms] group-hover:text-white ${theme.link}`}
+                  to={href}
+                  className={`relative z-10 mt-5 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-[250ms] group-hover:text-white ${theme.link}`}
                 >
                   Learn More
                   <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />

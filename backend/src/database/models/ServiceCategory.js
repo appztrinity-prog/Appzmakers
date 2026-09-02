@@ -52,8 +52,12 @@ class ServiceCategory extends BaseModel {
 
   static associate(models) {
     ServiceCategory.hasMany(models.Service, {
-      foreignKey: 'category_id',
+      foreignKey: 'categoryId',
       as: 'services',
+    });
+    ServiceCategory.hasMany(models.ServiceSubcategory, {
+      foreignKey: 'categoryId',
+      as: 'subcategories',
     });
   }
 }

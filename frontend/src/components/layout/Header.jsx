@@ -19,9 +19,9 @@ const navLinks = [
   { label: 'Services', path: '/services', megaMenu: 'services' },
   { label: 'Products', path: '/products' },
   { label: 'Case Studies', path: '/case-studies' },
+  { label: 'Start Up', path: '/startup' },
   { label: 'Resources', path: '/blog', megaMenu: 'resources' },
   { label: 'Careers', path: '/careers' },
-  { label: 'Contact', path: '/contact' },
 ];
 
 function isActive(pathname, path) {
@@ -236,12 +236,17 @@ export default function Header() {
       >
         {/* Navbar — cream bar only; no dim layer when mega opens */}
         <div className="relative z-20 border-b border-[#E8E4DF] bg-[#FAF9F6]">
-          <div className="mx-auto flex h-[92px] w-full max-w-[1280px] items-center justify-between gap-4 px-4 xl:px-8">
-            <div className="shrink-0 -ml-2 xl:-ml-6">
-              <Logo imgClass="h-[78px] w-auto" />
+          <div className="mx-auto grid h-[92px] w-full max-w-[1320px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:gap-4 xl:px-6">
+            {/* Brand */}
+            <div className="flex shrink-0 items-center">
+              <Logo imgClass="h-[72px] w-auto xl:h-[78px]" />
             </div>
 
-            <nav className="hidden h-[92px] items-center gap-5 xl:gap-[32px] lg:flex" aria-label="Primary">
+            {/* Primary navigation — centered in the middle column */}
+            <nav
+              className="hidden h-[92px] min-w-0 items-center justify-center gap-x-3 lg:flex xl:gap-x-5 2xl:gap-x-6"
+              aria-label="Primary"
+            >
               {visibleNavLinks.map((link) => {
                 const active = isNavItemActive(link, location.pathname, activeMegaMenu);
                 const isOpen = activeMegaMenu === link.megaMenu;
@@ -256,7 +261,7 @@ export default function Header() {
                       <button
                         type="button"
                         onClick={() => handleMegaToggle(link.megaMenu)}
-                        className={`group relative flex h-full select-none items-center gap-1 text-[16px] whitespace-nowrap transition-colors duration-200 ${
+                        className={`group relative flex h-full select-none items-center gap-1 text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${
                           active
                             ? 'font-bold text-slate-900'
                             : 'font-medium text-slate-600 hover:text-slate-900'
@@ -282,7 +287,7 @@ export default function Header() {
                     key={link.path}
                     to={link.path}
                     onMouseEnter={scheduleCloseMega}
-                    className={`group relative flex h-full items-center text-[16px] whitespace-nowrap transition-colors duration-200 ${
+                    className={`group relative flex h-full items-center text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${
                       active
                         ? 'font-bold text-slate-900'
                         : 'font-medium text-slate-600 hover:text-slate-900'
@@ -294,19 +299,34 @@ export default function Header() {
               })}
             </nav>
 
-            <div className="flex items-center gap-4 xl:gap-[24px] shrink-0">
-              <Link
-                to="/project-enquiry"
-                onMouseEnter={scheduleCloseMega}
-                className="hidden items-center gap-1.5 rounded-[12px] bg-primary-600 px-[24px] xl:px-[28px] py-[14px] xl:py-[16px] text-[14px] xl:text-[15px] font-semibold text-white whitespace-nowrap shadow-[0_4px_12px_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-[0_6px_16px_rgba(29,78,216,0.22)] lg:inline-flex"
-              >
-                Let&apos;s Work Together →
-              </Link>
+            {/* Actions — separated from nav with a divider */}
+            <div className="flex shrink-0 items-center justify-end">
+              <div className="hidden h-11 items-stretch gap-3 border-l border-slate-200/90 pl-4 lg:flex xl:gap-4 xl:pl-5">
+                <Link
+                  to="/contact"
+                  onMouseEnter={scheduleCloseMega}
+                  className={`inline-flex h-11 min-w-[124px] items-center justify-center rounded-xl border bg-white px-4 text-sm font-semibold whitespace-nowrap transition-all duration-200 xl:h-12 xl:min-w-[132px] xl:px-5 xl:text-[15px] ${
+                    isActive(location.pathname, '/contact')
+                      ? 'border-primary-400 text-primary-700 shadow-sm'
+                      : 'border-slate-200 text-slate-700 hover:border-primary-300 hover:text-primary-700'
+                  }`}
+                >
+                  Contact Us
+                </Link>
+                <Link
+                  to="/project-enquiry"
+                  onMouseEnter={scheduleCloseMega}
+                  className="inline-flex h-11 min-w-[168px] items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-5 text-sm font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(29,78,216,0.18)] transition-all duration-200 hover:bg-primary-700 hover:shadow-[0_6px_18px_rgba(29,78,216,0.24)] xl:h-12 xl:min-w-[188px] xl:px-6 xl:text-[15px]"
+                >
+                  Let&apos;s Work Together
+                  <span aria-hidden className="text-base leading-none">→</span>
+                </Link>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="rounded-lg p-2 text-[#1E293B] hover:bg-slate-50 lg:hidden"
+                className="ml-1 rounded-lg p-2.5 text-[#1E293B] hover:bg-slate-100 lg:hidden"
                 aria-label="Toggle menu"
                 aria-expanded={open}
               >
@@ -431,13 +451,32 @@ export default function Header() {
                     </Link>
                   );
                 })}
-                <Link
-                  to="/project-enquiry"
-                  onClick={closeMobile}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-primary-600 px-5 py-3.5 text-[15px] font-semibold text-white"
-                >
-                  Let&apos;s Work Together →
-                </Link>
+                <div className="mt-5 border-t border-slate-200 pt-5">
+                  <p className="mb-3 px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    Get in touch
+                  </p>
+                  <div className="space-y-3 px-1">
+                    <Link
+                      to="/contact"
+                      onClick={closeMobile}
+                      className={`flex w-full items-center justify-center rounded-xl border bg-white px-5 py-3.5 text-[15px] font-semibold transition-colors ${
+                        isActive(location.pathname, '/contact')
+                          ? 'border-primary-400 text-primary-700'
+                          : 'border-slate-200 text-slate-700 hover:border-primary-300 hover:text-primary-700'
+                      }`}
+                    >
+                      Contact Us
+                    </Link>
+                    <Link
+                      to="/project-enquiry"
+                      onClick={closeMobile}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(29,78,216,0.2)]"
+                    >
+                      Let&apos;s Work Together
+                      <span aria-hidden>→</span>
+                    </Link>
+                  </div>
+                </div>
               </div>
             </motion.nav>
           )}

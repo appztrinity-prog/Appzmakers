@@ -1,6 +1,6 @@
 import { DataTypes } from 'sequelize';
 import BaseModel from './BaseModel.js';
-import { TEAM_STATUS } from '../../constants/index.js';
+import { TEAM_STATUS, TEAM_SECTION } from '../../constants/index.js';
 
 /**
  * Team Model — delivery / project teams with lead, members, services, and case studies.
@@ -53,6 +53,11 @@ class Team extends BaseModel {
           type: DataTypes.TEXT,
           allowNull: true,
         },
+        section: {
+          type: DataTypes.ENUM(...Object.values(TEAM_SECTION)),
+          allowNull: false,
+          defaultValue: TEAM_SECTION.FAMILY,
+        },
         displayOrder: {
           type: DataTypes.INTEGER.UNSIGNED,
           allowNull: false,
@@ -72,6 +77,7 @@ class Team extends BaseModel {
         ...BaseModel.baseOptions({ paranoid: true }),
         indexes: [
           { fields: ['status'] },
+          { fields: ['section'] },
           { fields: ['display_order'] },
           { fields: ['slug'], unique: true, name: 'teams_slug_unique' },
         ],

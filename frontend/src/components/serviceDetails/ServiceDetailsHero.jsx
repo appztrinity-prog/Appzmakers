@@ -2,12 +2,16 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 
-export default function ServiceDetailsHero({ hero, serviceName }) {
+export default function ServiceDetailsHero({ hero, serviceName, compactTop = false }) {
   if (!hero) return null;
 
   return (
     <section className="relative overflow-hidden bg-white">
-      <div className="container-custom relative grid items-center gap-12 pb-24 pt-32 md:pb-28 md:pt-36 lg:grid-cols-2 lg:gap-16 lg:pb-32 lg:pt-40">
+      <div
+        className={`container-custom relative grid items-center gap-12 pb-24 md:pb-28 lg:grid-cols-2 lg:gap-16 lg:pb-32 ${
+          compactTop ? 'pt-8 md:pt-10' : 'pt-32 md:pt-36 lg:pt-40'
+        }`}
+      >
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}

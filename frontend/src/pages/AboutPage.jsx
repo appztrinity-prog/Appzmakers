@@ -3,23 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Outlet } from 'react-router-dom';
 import { homeApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
-import {
-  AboutHero,
-  AboutStickyNav,
-  AboutOverview,
-  AboutStatistics,
-  AboutJourney,
-  AboutMissionVision,
-  AboutLeadership,
-  AboutPartners,
-  AboutAwards,
-  AboutGlobalPresence,
-  AboutTechStack,
-  AboutGallery,
-  AboutCTA,
-  AboutBoardOfDirectors,
-  AboutOfficeLocations,
-} from '../components/about';
+import { AboutHero, AboutStickyNav } from '../components/about';
 
 /**
  * Enterprise About Us page.
@@ -36,7 +20,6 @@ export default function AboutPage() {
     timeline,
     achievements,
     managementTeam,
-    partners,
     awards,
     gallery,
     boardOfDirectors,
@@ -49,7 +32,7 @@ export default function AboutPage() {
         <title>About AppZ Makers | Enterprise Software Company</title>
         <meta
           name="description"
-          content="Learn about AppZ Makers — our mission, leadership, partners, journey, and the technology behind enterprise digital products."
+          content="Learn about AppZ Makers — our mission, leadership, AppZ Family teams, journey, and the technology behind enterprise digital products."
         />
       </Helmet>
 

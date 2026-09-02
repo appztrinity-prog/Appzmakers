@@ -112,7 +112,7 @@ export default function ServiceDetailsPage() {
         </Helmet>
         <h1 className="text-3xl font-extrabold text-[#0A1F44]">Service not found</h1>
         <p className="mt-3 max-w-md text-slate-500">
-          We couldn&apos;t find a portfolio page for this service. Explore our services or return home.
+          We couldn&apos;t find a detail page for this service. Browse our catalog or return home.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/services" className="btn-primary">
@@ -136,12 +136,36 @@ export default function ServiceDetailsPage() {
         <meta name="description" content={service.hero?.description || ''} />
       </Helmet>
 
-      <ServiceDetailsHero hero={service.hero} serviceName={service.name} />
+      {service.category?.name && (
+        <div className="border-b border-[#E8EEF8] bg-white pt-24 md:pt-28">
+          <div className="container-custom py-3 text-sm text-slate-500">
+            <Link to="/services" className="hover:text-primary-600">
+              Services
+            </Link>
+            <span className="mx-2">/</span>
+            <Link
+              to={`/services?category=${service.category.slug}`}
+              className="hover:text-primary-600"
+            >
+              {service.category.name}
+            </Link>
+            <span className="mx-2">/</span>
+            <span className="font-semibold text-primary-900">{service.name}</span>
+          </div>
+        </div>
+      )}
+
+      <ServiceDetailsHero
+        hero={service.hero}
+        serviceName={service.name}
+        compactTop={Boolean(service.category?.name)}
+      />
       <ServiceDetailsOverview overview={service.overview} />
       <ServiceDetailsStats stats={service.stats} />
       <ServiceDetailsCoreServices
         items={service.coreServices}
-        portfolioPath={`/services/${service.slug}`}
+        currentSlug={service.slug}
+        services={(allServicesData?.data || []).map((s) => mapServiceToExplorer(s))}
       />
       <ServiceDetailsTechnologies items={technologyItems} />
       <ServiceDetailsProcess process={service.process} />

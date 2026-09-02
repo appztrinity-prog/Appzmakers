@@ -48,6 +48,7 @@ export function mapTeamToAdminForm(team) {
     lead_position: team.leadPosition || team.lead_position || '',
     lead_image: resolveMediaUrl(team.leadImage || team.lead_image || ''),
     description: team.description || '',
+    section: team.section || 'family',
     members,
     case_study_ids: caseStudies.map((c) => c.id).filter(Boolean),
     service_ids: services.map((s) => s.id).filter(Boolean),
@@ -88,9 +89,10 @@ export function mapTeamAdminPayload(raw = {}) {
   const has = (...keys) => keys.some((k) => Object.prototype.hasOwnProperty.call(raw, k));
 
   // Partial status toggle
-  if (!has('name', 'lead_name', 'leadName', 'members', 'logo')) {
+  if (!has('name', 'lead_name', 'leadName', 'members', 'logo', 'section')) {
     const partial = {};
     if (has('status')) partial.status = raw.status;
+    if (has('section')) partial.section = raw.section || 'family';
     if (has('display_order', 'displayOrder')) {
       partial.displayOrder = Number(raw.display_order ?? raw.displayOrder) || 0;
     }
@@ -115,6 +117,7 @@ export function mapTeamAdminPayload(raw = {}) {
     leadPosition: String(raw.lead_position || raw.leadPosition || '').trim() || null,
     leadImage: raw.lead_image || raw.leadImage || null,
     description: raw.description || null,
+    section: raw.section || 'family',
     members,
     caseStudyIds: toIdList(raw.case_study_ids ?? raw.caseStudyIds),
     serviceIds: toIdList(raw.service_ids ?? raw.serviceIds),

@@ -63,17 +63,18 @@ export function AdminServices() {
       }),
   });
 
-  const { data: allServicesData } = useQuery({
-    queryKey: ['services-title-options'],
-    queryFn: () => api.getAll({ page: 1, limit: 100 }),
+  const { data: categoriesData } = useQuery({
+    queryKey: ['admin-service-categories'],
+    queryFn: () => adminApi.getServiceCategories(),
   });
 
-  const existingServices = allServicesData?.data || [];
+  const serviceCategories = categoriesData?.data || [];
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['services'] });
-    queryClient.invalidateQueries({ queryKey: ['services-title-options'] });
     queryClient.invalidateQueries({ queryKey: ['services-mega-menu'] });
+    queryClient.invalidateQueries({ queryKey: ['service-categories-catalog'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-service-categories'] });
     queryClient.invalidateQueries({ queryKey: ['services-explorer'] });
   };
 
@@ -129,7 +130,6 @@ export function AdminServices() {
     setEditItem(null);
     setInitialForm({
       title: '',
-      slug: '',
       heading: '',
       short_description: '',
       description: '',
@@ -140,9 +140,11 @@ export function AdminServices() {
       features: '',
       technologies: '',
       ideal_for: '',
-      business_benefits: '',
-      related_services: '',
       starting_price: '',
+      main_category_mode: 'existing',
+      category_id: '',
+      new_main_category_name: '',
+      new_main_category_description: '',
       is_featured: false,
       status: 'active',
       display_order: 0,
@@ -154,7 +156,6 @@ export function AdminServices() {
     setEditItem(item);
     setInitialForm({
       title: item.title || '',
-      slug: item.slug || '',
       heading: item.heading || '',
       short_description: item.short_description || item.shortDescription || '',
       description: item.description || '',
@@ -165,9 +166,11 @@ export function AdminServices() {
       features: item.features || '',
       technologies: item.technologies || '',
       ideal_for: item.ideal_for || '',
-      business_benefits: item.business_benefits || '',
-      related_services: item.related_services || '',
       starting_price: item.starting_price ?? item.startingPrice ?? '',
+      main_category_mode: 'existing',
+      category_id: String(item.category_id ?? item.categoryId ?? item.category?.id ?? ''),
+      new_main_category_name: '',
+      new_main_category_description: '',
       is_featured: !!(item.is_featured ?? item.isFeatured),
       status: item.status || 'active',
       display_order: item.display_order ?? item.displayOrder ?? 0,
@@ -271,6 +274,7 @@ export function AdminServices() {
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Service</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Slug</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Category</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Order</th>
                     <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
@@ -302,6 +306,9 @@ export function AdminServices() {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-gray-500">{row.slug}</td>
+                        <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
+                          {row.category_name || '—'}
+                        </td>
                         <td className="px-4 py-3">
                           <button
                             type="button"
@@ -422,8 +429,7 @@ export function AdminServices() {
         onClose={closeForm}
         editItem={editItem}
         initialForm={initialForm}
-        existingServices={existingServices}
-        onSelectExisting={openEdit}
+        serviceCategories={serviceCategories}
         onSubmit={handleSubmit}
         isPending={createMutation.isPending || updateMutation.isPending}
       />
@@ -946,16 +952,6 @@ export function AdminCaseStudies() {
     else createMutation.mutate(form);
   };
 
-  const handleResetSeed = () => {
-    if (window.confirm('Are you sure you want to reset the mock database? This will restore original seed data.')) {
-      import('../services/mockClient').then((m) => {
-        m.resetMockDb();
-        invalidate();
-        toast.success('Database reset successfully!');
-      });
-    }
-  };
-
   const toggleFeatured = (row) => {
     const next = row.is_featured ? 0 : 1;
     updateMutation.mutate({ id: row.id, data: { is_featured: next } });
@@ -977,9 +973,6 @@ export function AdminCaseStudies() {
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Manage case studies, project details, and client reviews.</p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-          <button onClick={handleResetSeed} className="btn-outline !py-2 !px-4 flex items-center justify-center gap-2 text-sm text-amber-600 border-amber-500 hover:bg-amber-50 cursor-pointer">
-            <FaSync /> <span className="hidden sm:inline">Reset Seed Data</span><span className="sm:hidden">Reset Seed</span>
-          </button>
           <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 cursor-pointer">
             <FaPlus /> Add Case Study
           </button>
@@ -1135,7 +1128,9 @@ export function AdminCaseStudies() {
 export function AdminTeam() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [sectionFilter, setSectionFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [initialForm, setInitialForm] = useState(null);
@@ -1144,14 +1139,23 @@ export function AdminTeam() {
   const queryClient = useQueryClient();
   const api = adminApi.crud('teams');
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-teams', page, search, statusFilter],
+    queryKey: ['admin-teams', page, search, statusFilter, sectionFilter],
     queryFn: () =>
       api.getAll({
         page,
         limit: 10,
         ...(search ? { search } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
+        ...(sectionFilter ? { section: sectionFilter } : {}),
       }),
   });
 
@@ -1225,6 +1229,7 @@ export function AdminTeam() {
       lead_position: '',
       lead_image: '',
       description: '',
+      section: 'family',
       members: [{ name: '', position: '', image: '' }],
       case_study_ids: [],
       service_ids: [],
@@ -1244,6 +1249,7 @@ export function AdminTeam() {
       lead_position: item.lead_position || '',
       lead_image: item.lead_image || '',
       description: item.description || '',
+      section: item.section || 'family',
       members:
         Array.isArray(item.members) && item.members.length
           ? item.members.map((m) => ({
@@ -1289,7 +1295,7 @@ export function AdminTeam() {
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Teams</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            Manage teams, leads, members, case studies, and services.
+            Manage leadership mentors and AppZ Family teams (development, marketing, etc.).
           </p>
         </div>
         <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 cursor-pointer">
@@ -1302,15 +1308,26 @@ export function AdminTeam() {
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
           <input
             type="text"
-            placeholder="Search teams, leads…"
+            placeholder="Search team, lead, or member…"
             className="input-field !pl-9"
-            value={search}
+            value={searchInput}
             onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
+              setSearchInput(e.target.value);
             }}
           />
         </div>
+        <select
+          className="input-field w-full sm:w-auto sm:max-w-[180px]"
+          value={sectionFilter}
+          onChange={(e) => {
+            setSectionFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All Sections</option>
+          <option value="leadership">Leadership Team</option>
+          <option value="family">AppZ Family</option>
+        </select>
         <select
           className="input-field w-full sm:w-auto sm:max-w-[180px]"
           value={statusFilter}
@@ -1342,6 +1359,7 @@ export function AdminTeam() {
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Logo</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Team</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Section</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Lead</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Members</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
@@ -1361,6 +1379,17 @@ export function AdminTeam() {
                       <td className="px-4 py-3">
                         <div className="font-semibold text-gray-900 dark:text-white">{row.name}</div>
                         <div className="max-w-[200px] truncate text-xs text-gray-400">{row.slug}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                            row.section === 'leadership'
+                              ? 'bg-indigo-100 text-indigo-700'
+                              : 'bg-sky-100 text-sky-700'
+                          }`}
+                        >
+                          {row.section === 'leadership' ? 'Leadership' : 'AppZ Family'}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="text-gray-700 dark:text-gray-200">{row.lead_name || '—'}</div>
@@ -1429,6 +1458,15 @@ export function AdminTeam() {
                   </div>
                 </div>
                 <div className="mb-3 flex flex-wrap gap-2 text-xs">
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-semibold ${
+                      row.section === 'leadership'
+                        ? 'bg-indigo-100 text-indigo-700'
+                        : 'bg-sky-100 text-sky-700'
+                    }`}
+                  >
+                    {row.section === 'leadership' ? 'Leadership' : 'AppZ Family'}
+                  </span>
                   <span className="rounded bg-gray-100 px-2 py-0.5 dark:bg-gray-700">
                     {(row.member_count ?? row.members?.length ?? 0)} members
                   </span>

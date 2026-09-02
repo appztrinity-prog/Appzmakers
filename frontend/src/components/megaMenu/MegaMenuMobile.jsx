@@ -6,34 +6,34 @@ import DynamicIcon from '../ui/DynamicIcon';
 import { megaMenuQuickLinks } from '../../data/megaMenuData';
 import { useServicesMegaMenu } from '../../hooks/useServicesMegaMenu';
 
-const MAX_FEATURED = 4;
-
 function CategoryPreview({ cat, onClose }) {
-  const portfolioHref = cat.portfolioPath || '/services';
-  const featured = (cat.featuredServices || []).slice(0, MAX_FEATURED);
+  const catalogHref = cat.catalogPath || '/services';
+  const services = cat.serviceLinks || [];
 
   return (
     <div className="space-y-1 px-2 pb-3 pt-1">
-      <p className="px-2 pb-2 text-[13px] leading-relaxed text-slate-500">{cat.description}</p>
-
-      {featured.map((s) => (
-        <Link
-          key={s.slug}
-          to={portfolioHref}
-          onClick={onClose}
-          className="block rounded-lg px-3 py-2.5 hover:bg-primary-50"
-        >
-          <div className="text-sm font-semibold text-slate-800">{s.title}</div>
-          <p className="mt-0.5 text-xs text-slate-500">{s.desc}</p>
-        </Link>
-      ))}
+      {services.length === 0 ? (
+        <p className="px-2 py-2 text-[13px] text-slate-500">No services in this category yet.</p>
+      ) : (
+        services.map((s) => (
+          <Link
+            key={s.slug || s.title}
+            to={s.href || `/services/${s.slug}`}
+            onClick={onClose}
+            className="flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-primary-50"
+          >
+            <span className="text-sm font-semibold text-slate-800">{s.title}</span>
+            <FaArrowRight className="text-[10px] text-slate-400" />
+          </Link>
+        ))
+      )}
 
       <Link
-        to={portfolioHref}
+        to={catalogHref}
         onClick={onClose}
         className="mt-1 flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-primary-600 hover:text-primary-800"
       >
-        View Service
+        View {cat.label}
         <FaArrowRight className="text-[10px]" />
       </Link>
     </div>
@@ -96,7 +96,7 @@ export function MegaMenuAccordion({ onClose }) {
   );
 }
 
-/** Mobile side drawer — white panel only, no page dim / backdrop */
+/** Mobile side drawer */
 export function MegaMenuMobileDrawer({ open, onClose }) {
   const { categories, hasMore, total } = useServicesMegaMenu();
   const [expanded, setExpanded] = useState(null);

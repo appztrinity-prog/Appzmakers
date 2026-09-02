@@ -10,6 +10,11 @@ const STATUS_OPTIONS = [
   { value: 'inactive', label: 'Inactive', desc: 'Hidden until reactivated' },
 ];
 
+const SECTION_OPTIONS = [
+  { value: 'leadership', label: 'Leadership Team', desc: 'Mentors — shown on About → Leadership Team' },
+  { value: 'family', label: 'AppZ Family', desc: 'Operational teams — shown on About → AppZ Family' },
+];
+
 const EMPTY_FORM = {
   name: '',
   slug: '',
@@ -18,6 +23,7 @@ const EMPTY_FORM = {
   lead_position: '',
   lead_image: '',
   description: '',
+  section: 'family',
   members: [{ name: '', position: '', image: '' }],
   case_study_ids: [],
   service_ids: [],
@@ -307,6 +313,25 @@ export default function TeamFormModal({
                     placeholder="product-engineering"
                   />
                 </div>
+              </div>
+
+              <div className="sm:col-span-2">
+                <FieldLabel required htmlFor="team-section">About page section</FieldLabel>
+                <select
+                  id="team-section"
+                  className="input-field"
+                  value={form.section || 'family'}
+                  onChange={(e) => setField('section', e.target.value)}
+                >
+                  {SECTION_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-gray-500">
+                  {SECTION_OPTIONS.find((o) => o.value === (form.section || 'family'))?.desc}
+                </p>
               </div>
 
               <div className="sm:col-span-2">

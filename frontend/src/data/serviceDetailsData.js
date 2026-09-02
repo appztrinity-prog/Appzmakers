@@ -4,7 +4,7 @@ import { DEFAULT_HERO, DEFAULT_LOGO } from '../utils/defaultImages';
  * Shape mirrors future Admin CMS + API payloads — swap getServiceDetailsBySlug with an API call.
  */
 
-const sharedProcess = [
+export const sharedProcess = [
   { step: 1, title: 'Discovery', description: 'We analyze goals, users, constraints, and success metrics.' },
   { step: 2, title: 'Planning', description: 'Roadmaps, architecture decisions, and delivery milestones.' },
   { step: 3, title: 'UI/UX Design', description: 'Wireframes, prototypes, and design systems that convert.' },
@@ -14,7 +14,7 @@ const sharedProcess = [
   { step: 7, title: 'Support', description: 'Ongoing optimization, SLA support, and continuous improvement.' },
 ];
 
-const sharedIndustries = [
+export const sharedIndustries = [
   { title: 'Healthcare', icon: 'FaHeartbeat', description: 'Secure patient systems and digital care platforms.' },
   { title: 'Finance', icon: 'FaLandmark', description: 'Compliant fintech and banking experiences.' },
   { title: 'Retail', icon: 'FaStore', description: 'Omnichannel commerce and loyalty platforms.' },
@@ -27,7 +27,7 @@ const sharedIndustries = [
   { title: 'Insurance', icon: 'FaShieldHalved', description: 'Claims, underwriting, and policy platforms.' },
 ];
 
-const sharedStats = [
+export const sharedStats = [
   { value: 12, suffix: '+', label: 'Years Experience' },
   { value: 500, suffix: '+', label: 'Happy Clients' },
   { value: 250, suffix: '+', label: 'Projects Delivered' },

@@ -235,6 +235,21 @@ export const normalizeAdminRow = (endpoint, row) => {
     };
   }
 
+  if (endpoint === 'startups') {
+    return {
+      ...base,
+      tagline: base.tagline || '',
+      image: base.image || '',
+      category: base.category || '',
+      stage: base.stage || 'idea',
+      technology: base.technology || '',
+      project_url: base.projectUrl || base.project_url || '',
+      demo_url: base.demoUrl || base.demo_url || '',
+      is_featured: !!(base.isFeatured ?? base.is_featured),
+      display_order: base.displayOrder ?? base.display_order,
+    };
+  }
+
   if (endpoint === 'legal-pages') {
     return {
       ...base,
@@ -323,11 +338,11 @@ export const normalizeAdminRow = (endpoint, row) => {
       technologies: toListString(base.technologies),
       key_benefits: toListString(base.keyBenefits || base.key_benefits),
       ideal_for: toListString(base.idealFor || base.ideal_for),
-      business_benefits: toListString(base.businessBenefits || base.business_benefits),
-      related_services: toListString(base.relatedServices || base.related_services),
       starting_price: base.startingPrice ?? base.starting_price ?? '',
       is_featured: base.isFeatured ?? base.is_featured,
       display_order: base.displayOrder ?? base.display_order,
+      category_id: base.categoryId ?? base.category_id ?? base.category?.id ?? '',
+      category_name: base.category?.name || base.categoryName || base.category_name || '',
     };
   }
 
@@ -635,6 +650,24 @@ export const mapAdminPayload = (endpoint, data) => {
     };
   }
 
+  if (endpoint === 'startups') {
+    return {
+      title: String(raw.title || '').trim(),
+      slug: String(raw.slug || '').trim() || undefined,
+      tagline: raw.tagline || null,
+      description: raw.description || null,
+      image: raw.image || null,
+      category: raw.category || null,
+      stage: raw.stage || 'idea',
+      technology: raw.technology || null,
+      projectUrl: raw.project_url || raw.projectUrl || null,
+      demoUrl: raw.demo_url || raw.demoUrl || null,
+      isFeatured: !!(raw.isFeatured ?? raw.is_featured),
+      displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
+      status: raw.status || 'active',
+    };
+  }
+
   if (endpoint === 'legal-pages') {
     return {
       title: String(raw.title || '').trim(),
@@ -775,15 +808,27 @@ export const mapAdminPayload = (endpoint, data) => {
       technologies: toList(raw.technologies),
       keyBenefits: toList(raw.keyBenefits || raw.key_benefits),
       idealFor: toList(raw.idealFor || raw.ideal_for),
-      businessBenefits: toList(raw.businessBenefits || raw.business_benefits),
-      relatedServices: toList(raw.relatedServices || raw.related_services),
       isFeatured: !!(raw.isFeatured ?? raw.is_featured),
       displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
       status: raw.status || 'active',
     };
 
-    const slug = String(raw.slug || '').trim();
-    if (slug) payload.slug = slug;
+    const mainMode = raw.main_category_mode || raw.mainCategoryMode || 'existing';
+    const categoryId = Number(raw.categoryId ?? raw.category_id);
+    if (mainMode === 'existing' && Number.isFinite(categoryId) && categoryId > 0) {
+      payload.categoryId = categoryId;
+    } else if (mainMode === 'new') {
+      const mainName = String(
+        raw.new_main_category_name || raw.newMainCategoryName || raw.mainCategoryName || ''
+      ).trim();
+      if (mainName) {
+        payload.mainCategoryName = mainName;
+        const mainDesc = raw.new_main_category_description || raw.newMainCategoryDescription;
+        if (mainDesc) payload.newMainCategory = { name: mainName, description: mainDesc };
+      }
+    } else if (Number.isFinite(categoryId) && categoryId > 0) {
+      payload.categoryId = categoryId;
+    }
 
     const starting =
       raw.startingPrice !== undefined && raw.startingPrice !== '' && raw.startingPrice !== null
@@ -1049,6 +1094,7 @@ const STATUS_TOGGLE_MAP = {
   directors: { active: 'inactive', inactive: 'active' },
   awards: { active: 'inactive', inactive: 'active' },
   partners: { active: 'inactive', inactive: 'active' },
+  startups: { active: 'inactive', inactive: 'active' },
   'legal-pages': { published: 'draft', draft: 'published', archived: 'draft' },
   managers: { active: 'inactive', inactive: 'active' },
   jobs: { published: 'draft', draft: 'published', closed: 'draft', archived: 'draft' },
@@ -1093,6 +1139,7 @@ export const STATUS_PATCH_ENDPOINTS = new Set([
   'directors',
   'awards',
   'partners',
+  'startups',
   'legal-pages',
   'managers',
   'jobs',
