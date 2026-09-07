@@ -15,17 +15,6 @@ export default function AboutPage() {
 
   if (isLoading) return <PageLoader />;
 
-  const {
-    sections,
-    timeline,
-    achievements,
-    managementTeam,
-    awards,
-    gallery,
-    boardOfDirectors,
-    branches,
-  } = data?.data || {};
-
   return (
     <>
       <Helmet>

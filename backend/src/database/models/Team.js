@@ -53,6 +53,12 @@ class Team extends BaseModel {
           type: DataTypes.TEXT,
           allowNull: true,
         },
+        mentorshipTopics: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: null,
+          field: 'mentorship_topics',
+        },
         section: {
           type: DataTypes.ENUM(...Object.values(TEAM_SECTION)),
           allowNull: false,

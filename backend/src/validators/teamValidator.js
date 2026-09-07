@@ -46,6 +46,25 @@ const optionalMembers = body('members')
     return true;
   });
 
+const optionalJsonArray = (field) =>
+  body(field)
+    .optional({ values: 'null' })
+    .custom((value) => {
+      if (value === null || value === undefined || value === '') return true;
+      if (Array.isArray(value)) {
+        return value.every((v) => typeof v === 'string' || typeof v === 'number');
+      }
+      if (typeof value === 'string') {
+        try {
+          const parsed = JSON.parse(value);
+          if (Array.isArray(parsed)) return true;
+        } catch {
+          return true; // comma-separated strings accepted server-side
+        }
+      }
+      throw new Error(`${field} must be an array`);
+    });
+
 export const createTeamValidator = [
   body('name')
     .trim()
@@ -61,6 +80,7 @@ export const createTeamValidator = [
   body('leadPosition').optional({ values: 'falsy' }).isLength({ max: 150 }),
   body('leadImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('description').optional({ values: 'falsy' }).isLength({ max: 5000 }),
+  optionalJsonArray('mentorshipTopics'),
   body('section')
     .optional()
     .isIn(sectionValues)
@@ -91,6 +111,7 @@ export const updateTeamValidator = [
   body('leadPosition').optional({ values: 'falsy' }).isLength({ max: 150 }),
   body('leadImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('description').optional({ values: 'falsy' }).isLength({ max: 5000 }),
+  optionalJsonArray('mentorshipTopics'),
   body('section')
     .optional()
     .isIn(sectionValues)

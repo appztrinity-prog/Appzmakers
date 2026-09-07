@@ -15,6 +15,28 @@ const formatTeam = (record) => {
   return typeof record.toJSON === 'function' ? record.toJSON() : { ...record };
 };
 
+const parseJsonArray = (value) => {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return [];
+  if (Array.isArray(value)) {
+    return value.map((v) => String(v).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v).trim()).filter(Boolean);
+      }
+    } catch {
+      return value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  }
+  return [];
+};
+
 const normalizeIdList = (value) => {
   if (value === undefined || value === null || value === '') return undefined;
   if (Array.isArray(value)) {
@@ -200,6 +222,10 @@ class TeamService {
           leadPosition: payload.leadPosition?.trim() || null,
           leadImage: payload.leadImage || null,
           description: payload.description ?? null,
+          mentorshipTopics:
+            payload.mentorshipTopics !== undefined
+              ? parseJsonArray(payload.mentorshipTopics)
+              : null,
           section,
           displayOrder: payload.displayOrder ?? 0,
           status,
@@ -280,6 +306,9 @@ class TeamService {
     if (payload.description !== undefined) {
       updates.description =
         payload.description === '' ? null : payload.description;
+    }
+    if (payload.mentorshipTopics !== undefined) {
+      updates.mentorshipTopics = parseJsonArray(payload.mentorshipTopics);
     }
     if (payload.section !== undefined) {
       if (!Object.values(TEAM_SECTION).includes(payload.section)) {

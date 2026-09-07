@@ -1229,7 +1229,8 @@ export function AdminTeam() {
       lead_position: '',
       lead_image: '',
       description: '',
-      section: 'family',
+      mentorship_topics: '',
+      section: '',
       members: [{ name: '', position: '', image: '' }],
       case_study_ids: [],
       service_ids: [],
@@ -1249,6 +1250,7 @@ export function AdminTeam() {
       lead_position: item.lead_position || '',
       lead_image: item.lead_image || '',
       description: item.description || '',
+      mentorship_topics: item.mentorship_topics || '',
       section: item.section || 'family',
       members:
         Array.isArray(item.members) && item.members.length

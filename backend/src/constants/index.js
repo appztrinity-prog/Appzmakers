@@ -492,6 +492,7 @@ export const UPLOAD_FOLDERS = {
   AWARDS: 'awards',
   PARTNERS: 'partners',
   LOGOS: 'logos',
+  STARTUPS: 'startups',
   DOCUMENTS: 'documents',
   RESUMES: 'resumes',
   ENQUIRIES: 'enquiries',
@@ -514,6 +515,7 @@ export const IMAGE_FOLDERS = [
   UPLOAD_FOLDERS.AWARDS,
   UPLOAD_FOLDERS.PARTNERS,
   UPLOAD_FOLDERS.LOGOS,
+  UPLOAD_FOLDERS.STARTUPS,
 ];
 
 export const UPLOAD_LIMITS = {

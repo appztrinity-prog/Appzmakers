@@ -340,10 +340,9 @@ export const homeApi = {
   getAbout: () =>
     safeGet(
       async () => {
-        const [settings, teams, teamMembers, testimonials, directors, awards] = await Promise.all([
+        const [settings, teams, testimonials, directors, awards] = await Promise.all([
           api.get('/settings').then(unwrap),
           api.get('/teams', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
-          api.get('/team-members', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/testimonials', { params: { limit: 20 } }).then(unwrap),
           api.get('/directors', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/awards', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
@@ -354,8 +353,9 @@ export const homeApi = {
           .filter(Boolean)
           .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
-        const leadershipTeams = allTeams.filter((t) => (t.section || 'family') === 'leadership');
-        const appzFamilyTeams = allTeams.filter((t) => (t.section || 'family') === 'family');
+        // Section is team-level: leadership → About Leadership; family → About AppZ Family
+        const leadershipTeams = allTeams.filter((t) => t.section === 'leadership');
+        const appzFamilyTeams = allTeams.filter((t) => t.section !== 'leadership');
 
         return {
           success: true,
@@ -366,7 +366,6 @@ export const homeApi = {
             achievements: [],
             leadershipTeams,
             appzFamilyTeams,
-            managementTeam: (teamMembers.data || []).map(normalizeTeamMember),
             boardOfDirectors: (directors.data || []).map((d) => ({
               ...d,
               image: d.image || d.photo || '',
@@ -419,7 +418,6 @@ export const homeApi = {
             achievements: active(mock.raw('about_achievements')),
             leadershipTeams: [],
             appzFamilyTeams: [],
-            managementTeam: mock.raw('team').filter((t) => t.status === 'active'),
             boardOfDirectors: active(mock.raw('board_of_directors')),
             awards: active(mock.raw('about_awards')),
             gallery: active(mock.raw('about_gallery')),

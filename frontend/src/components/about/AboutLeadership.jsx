@@ -8,6 +8,19 @@ function normalizeQuery(value) {
   return String(value || '').trim().toLowerCase();
 }
 
+function topicsList(team) {
+  if (Array.isArray(team.mentorshipTopics) && team.mentorshipTopics.length) {
+    return team.mentorshipTopics;
+  }
+  if (Array.isArray(team.mentorship_topics) && team.mentorship_topics.length) {
+    return team.mentorship_topics;
+  }
+  if (typeof team.mentorship_topics === 'string' && team.mentorship_topics.trim()) {
+    return team.mentorship_topics.split(',').map((t) => t.trim()).filter(Boolean);
+  }
+  return [];
+}
+
 function teamMatchesQuery(team, query) {
   if (!query) return true;
   const parts = [
@@ -15,6 +28,7 @@ function teamMatchesQuery(team, query) {
     team.description,
     team.lead_name,
     team.lead_position,
+    ...topicsList(team),
     ...(team.members || []).flatMap((m) => [m.name, m.position]),
     ...(team.services || []).map((s) => s.title),
     ...(team.case_studies || []).map((c) => c.title),
@@ -66,9 +80,60 @@ function PersonCard({ name, position, photo, badge, delay = 0 }) {
   );
 }
 
+function MentorCard({ mentor, delay = 0 }) {
+  const name = mentor.lead_name || mentor.name;
+  const position = mentor.lead_position || 'Mentor';
+  const photo = mentor.lead_image;
+  const message = mentor.description || '';
+  const topics = topicsList(mentor);
+  const img = resolveMediaUrl(photo);
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay }}
+      className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5"
+    >
+      <div className="grid gap-0 sm:grid-cols-[220px_1fr]">
+        <div className="relative min-h-[240px] bg-slate-100">
+          {img ? (
+            <img src={img} alt={name} loading="lazy" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full min-h-[240px] items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-5xl font-bold text-slate-400">
+              {(name || '?').charAt(0).toUpperCase()}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col justify-center p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34D399]">Mentor</p>
+          <h3 className="mt-2 text-2xl font-bold text-[#0A1F44]">{name}</h3>
+          <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{position}</p>
+          {message ? (
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">{message}</p>
+          ) : null}
+          {topics.length > 0 ? (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {topics.map((topic) => (
+                <span
+                  key={topic}
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600"
+                >
+                  {topic}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 /**
- * Leadership Team section — driven by admin Teams (lead + members).
- * Falls back to flat legacy member cards if only `team` people array is provided.
+ * About teams / mentors section.
+ * Leadership uses mentor cards; AppZ Family uses team groups (lead + members).
  */
 export default function AboutLeadership({
   teams = [],
@@ -82,6 +147,7 @@ export default function AboutLeadership({
 }) {
   const [search, setSearch] = useState('');
   const query = normalizeQuery(search);
+  const isMentorsView = sectionId === 'leadership';
 
   const filteredTeams = useMemo(
     () => (Array.isArray(teams) ? teams.filter((t) => teamMatchesQuery(t, query)) : []),
@@ -127,6 +193,12 @@ export default function AboutLeadership({
 
         {showNoResults ? (
           <p className="text-center text-slate-500">{noResultsMessage}</p>
+        ) : hasTeams && isMentorsView ? (
+          <div className="mx-auto grid max-w-5xl gap-6">
+            {filteredTeams.map((t, i) => (
+              <MentorCard key={t.id || t.slug} mentor={t} delay={i * 0.05} />
+            ))}
+          </div>
         ) : hasTeams ? (
           <div className="space-y-14">
             {filteredTeams.map((t) => {

@@ -32,15 +32,13 @@ export function AboutCompanyInfoPage() {
 }
 
 export function AboutLeadershipTeamPage() {
-  const { leadershipTeams, managementTeam } = useOutletContext();
+  const { leadershipTeams } = useOutletContext();
   return (
-    <>
-      <AboutLeadership
-        teams={leadershipTeams}
-        team={managementTeam}
-        searchPlaceholder="Search mentors by name or role…"
-      />
-    </>
+    <AboutLeadership
+      teams={leadershipTeams}
+      emptyMessage="Leadership mentors will appear here once published."
+      searchPlaceholder="Search mentors by name or role…"
+    />
   );
 }
 

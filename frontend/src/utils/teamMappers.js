@@ -38,6 +38,13 @@ export function mapTeamToAdminForm(team) {
     ? team.caseStudies || team.case_studies
     : [];
   const services = Array.isArray(team.services) ? team.services : [];
+  const topicsRaw = team.mentorshipTopics ?? team.mentorship_topics ?? [];
+  const mentorshipTopics = Array.isArray(topicsRaw)
+    ? topicsRaw.map((t) => String(t).trim()).filter(Boolean)
+    : String(topicsRaw || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
 
   return {
     id: team.id,
@@ -48,6 +55,8 @@ export function mapTeamToAdminForm(team) {
     lead_position: team.leadPosition || team.lead_position || '',
     lead_image: resolveMediaUrl(team.leadImage || team.lead_image || ''),
     description: team.description || '',
+    mentorship_topics: mentorshipTopics.join(', '),
+    mentorshipTopics,
     section: team.section || 'family',
     members,
     case_study_ids: caseStudies.map((c) => c.id).filter(Boolean),
@@ -69,6 +78,7 @@ export function mapTeamToPublic(team) {
 
   return {
     ...mapped,
+    mentorshipTopics: mapped.mentorshipTopics || [],
     services: (mapped.services || []).map((s) => ({
       id: s.id,
       title: s.title || s.name || '',
@@ -110,17 +120,32 @@ export function mapTeamAdminPayload(raw = {}) {
         .filter((m) => m.name && m.position)
     : [];
 
+  const toTopics = (v) => {
+    if (Array.isArray(v)) return v.map((t) => String(t).trim()).filter(Boolean);
+    if (typeof v === 'string' && v.trim()) {
+      return v.split(',').map((s) => s.trim()).filter(Boolean);
+    }
+    return [];
+  };
+
+  const section = raw.section || 'family';
+  const mentorName = String(raw.lead_name || raw.leadName || '').trim();
+
   const payload = {
-    name: String(raw.name || '').trim(),
+    name:
+      section === 'leadership'
+        ? mentorName || String(raw.name || '').trim()
+        : String(raw.name || '').trim(),
     logo: raw.logo || null,
-    leadName: String(raw.lead_name || raw.leadName || '').trim() || null,
+    leadName: mentorName || null,
     leadPosition: String(raw.lead_position || raw.leadPosition || '').trim() || null,
     leadImage: raw.lead_image || raw.leadImage || null,
     description: raw.description || null,
-    section: raw.section || 'family',
-    members,
-    caseStudyIds: toIdList(raw.case_study_ids ?? raw.caseStudyIds),
-    serviceIds: toIdList(raw.service_ids ?? raw.serviceIds),
+    mentorshipTopics: toTopics(raw.mentorship_topics ?? raw.mentorshipTopics),
+    section,
+    members: section === 'leadership' ? [] : members,
+    caseStudyIds: section === 'leadership' ? [] : toIdList(raw.case_study_ids ?? raw.caseStudyIds),
+    serviceIds: section === 'leadership' ? [] : toIdList(raw.service_ids ?? raw.serviceIds),
     displayOrder: Number(raw.display_order ?? raw.displayOrder) || 0,
     status: raw.status || 'active',
   };
