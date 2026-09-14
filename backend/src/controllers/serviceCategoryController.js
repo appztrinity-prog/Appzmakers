@@ -34,7 +34,7 @@ export const getAdminServiceCategories = asyncHandler(async (req, res) => {
 export const createAdminServiceCategory = asyncHandler(async (req, res) => {
   const data = await serviceCategoryService.createMainCategory(
     req.body,
-    req.admin,
+    req.admin || req.user,
     { ip: req.ip }
   );
   return successResponse(res, {
@@ -44,9 +44,52 @@ export const createAdminServiceCategory = asyncHandler(async (req, res) => {
   });
 });
 
+export const updateAdminServiceCategory = asyncHandler(async (req, res) => {
+  const data = await serviceCategoryService.updateMainCategory(
+    req.params.id,
+    req.body,
+    req.admin || req.user,
+    { ip: req.ip }
+  );
+  return successResponse(res, {
+    message: 'Service category updated successfully',
+    data,
+  });
+});
+
+export const deleteAdminServiceCategory = asyncHandler(async (req, res) => {
+  const data = await serviceCategoryService.deleteMainCategory(
+    req.params.id,
+    req.admin || req.user,
+    { ip: req.ip }
+  );
+  return successResponse(res, {
+    message: 'Service category deleted successfully',
+    data,
+  });
+});
+
+export const changeAdminServiceCategoryStatus = asyncHandler(async (req, res) => {
+  const status =
+    req.body?.isActive !== undefined ? req.body.isActive : req.body?.status;
+  const data = await serviceCategoryService.changeStatus(
+    req.params.id,
+    status,
+    req.admin || req.user,
+    { ip: req.ip }
+  );
+  return successResponse(res, {
+    message: 'Service category status updated successfully',
+    data,
+  });
+});
+
 export default {
   getPublicServiceCatalog,
   getPublicServiceCategory,
   getAdminServiceCategories,
   createAdminServiceCategory,
+  updateAdminServiceCategory,
+  deleteAdminServiceCategory,
+  changeAdminServiceCategoryStatus,
 };

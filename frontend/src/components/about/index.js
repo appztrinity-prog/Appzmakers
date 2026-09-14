@@ -5,7 +5,6 @@ export { default as AboutStatistics } from './AboutStatistics';
 export { default as AboutJourney } from './AboutJourney';
 export { default as AboutMissionVision } from './AboutMissionVision';
 export { default as AboutLeadership } from './AboutLeadership';
-export { default as AboutPartners } from './AboutPartners';
 export { default as AboutAwards } from './AboutAwards';
 export { default as AboutGlobalPresence } from './AboutGlobalPresence';
 export { default as AboutTechStack } from './AboutTechStack';

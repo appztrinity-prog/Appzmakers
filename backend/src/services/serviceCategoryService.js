@@ -81,7 +81,12 @@ class ServiceCategoryService {
         description: payload.description ?? null,
         icon: payload.icon ?? null,
         sortOrder: payload.sortOrder ?? 0,
-        isActive: true,
+        isActive:
+          payload.isActive !== undefined
+            ? Boolean(payload.isActive)
+            : payload.status !== undefined
+              ? payload.status === 'active'
+              : true,
       },
       transaction ? { transaction } : undefined
     );
@@ -196,13 +201,148 @@ class ServiceCategoryService {
   }
 
   async getAdminCategories() {
+    const { Service } = getModels();
     const rows = await categoryRepo.findAll({
       order: [
         ['sortOrder', 'ASC'],
         ['id', 'ASC'],
       ],
+      include: [
+        {
+          model: Service,
+          as: 'services',
+          attributes: ['id'],
+          required: false,
+        },
+      ],
     });
-    return rows.map(formatCategory);
+
+    return rows.map((row) => {
+      const cat = formatCategory(row);
+      const serviceCount = Array.isArray(cat.services) ? cat.services.length : 0;
+      delete cat.services;
+      return {
+        ...cat,
+        isActive: cat.isActive ?? cat.is_active ?? true,
+        serviceCount,
+      };
+    });
+  }
+
+  async updateMainCategory(id, payload, admin, meta = {}) {
+    const category = await categoryRepo.findById(id);
+    if (!category) {
+      throw new AppError('Service category not found', HTTP_STATUS.NOT_FOUND);
+    }
+
+    const updates = {};
+    if (payload.name !== undefined) {
+      const name = String(payload.name || '').trim();
+      if (!name) {
+        throw new AppError('Main category name is required', HTTP_STATUS.BAD_REQUEST);
+      }
+      updates.name = name;
+    }
+    if (payload.description !== undefined) {
+      updates.description = payload.description === '' ? null : payload.description;
+    }
+    if (payload.icon !== undefined) {
+      updates.icon = payload.icon === '' ? null : payload.icon;
+    }
+    if (payload.sortOrder !== undefined) {
+      updates.sortOrder = parseInt(payload.sortOrder, 10) || 0;
+    }
+    if (payload.isActive !== undefined) {
+      updates.isActive = Boolean(payload.isActive);
+    }
+    if (payload.status !== undefined) {
+      updates.isActive = payload.status === 'active' || payload.status === true;
+    }
+    if (payload.slug !== undefined || payload.name !== undefined) {
+      const baseSlug = payload.slug?.trim()
+        ? slugify(payload.slug)
+        : slugify(payload.name ?? category.name);
+      updates.slug = await ensureUniqueSlug(baseSlug, (candidate) =>
+        categoryRepo.slugExists(candidate, category.id)
+      );
+    }
+
+    if (Object.keys(updates).length) {
+      await category.update(updates);
+    }
+
+    await logActivity({
+      adminId: admin?.id,
+      action: 'service_category.updated',
+      entityType: 'ServiceCategory',
+      entityId: category.id,
+      details: { name: category.name, updates },
+      ipAddress: meta.ip,
+    });
+
+    const refreshed = await categoryRepo.findById(id);
+    return formatCategory(refreshed);
+  }
+
+  async changeStatus(id, statusOrActive, admin, meta = {}) {
+    let isActive;
+    if (typeof statusOrActive === 'boolean') {
+      isActive = statusOrActive;
+    } else if (statusOrActive === 'active' || statusOrActive === true || statusOrActive === 'true') {
+      isActive = true;
+    } else if (statusOrActive === 'inactive' || statusOrActive === false || statusOrActive === 'false') {
+      isActive = false;
+    } else {
+      throw new AppError('Status must be active or inactive', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const category = await categoryRepo.findById(id);
+    if (!category) {
+      throw new AppError('Service category not found', HTTP_STATUS.NOT_FOUND);
+    }
+
+    await category.update({ isActive });
+
+    await logActivity({
+      adminId: admin?.id,
+      action: 'service_category.status_changed',
+      entityType: 'ServiceCategory',
+      entityId: category.id,
+      details: { isActive },
+      ipAddress: meta.ip,
+    });
+
+    return formatCategory(category);
+  }
+
+  async deleteMainCategory(id, admin, meta = {}) {
+    const { Service, ServiceSubcategory } = getModels();
+    const category = await categoryRepo.findById(id);
+    if (!category) {
+      throw new AppError('Service category not found', HTTP_STATUS.NOT_FOUND);
+    }
+
+    const snapshot = formatCategory(category);
+
+    await Service.update(
+      { categoryId: null, subcategoryId: null },
+      { where: { categoryId: id } }
+    );
+
+    await ServiceSubcategory.destroy({ where: { categoryId: id } });
+    await category.destroy();
+
+    await logActivity({
+      adminId: admin?.id,
+      action: 'service_category.deleted',
+      entityType: 'ServiceCategory',
+      entityId: id,
+      details: { name: snapshot.name, slug: snapshot.slug },
+      ipAddress: meta.ip,
+    });
+
+    logger.info(`Deleted Service Category #${id}: ${snapshot.name}`);
+    return snapshot;
   }
 
   async getCategoryBySlug(slug) {

@@ -32,8 +32,6 @@ import directorsRoutes from './directors.routes.js';
 import adminDirectorsRoutes from './adminDirectors.routes.js';
 import awardsRoutes from './awards.routes.js';
 import adminAwardsRoutes from './adminAwards.routes.js';
-import partnersRoutes from './partners.routes.js';
-import adminPartnersRoutes from './adminPartners.routes.js';
 import startupsRoutes from './startups.routes.js';
 import adminStartupsRoutes from './adminStartups.routes.js';
 import vacanciesRoutes from './vacancies.routes.js';
@@ -116,11 +114,9 @@ router.use('/admin/faqs', adminFaqsRoutes);
 router.use('/directors', directorsRoutes);
 router.use('/admin/directors', adminDirectorsRoutes);
 
-// Awards & Partners (public + admin)
+// Awards (public + admin)
 router.use('/awards', awardsRoutes);
 router.use('/admin/awards', adminAwardsRoutes);
-router.use('/partners', partnersRoutes);
-router.use('/admin/partners', adminPartnersRoutes);
 router.use('/startups', startupsRoutes);
 router.use('/admin/startups', adminStartupsRoutes);
 

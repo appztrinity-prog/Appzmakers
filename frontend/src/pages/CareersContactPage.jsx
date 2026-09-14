@@ -839,7 +839,7 @@ export function ContactPage({ hideHero = false }) {
           </div>
           
           <Link 
-            to="/project-enquiry"
+            to="/quotation"
             className="bg-white text-green-700 hover:bg-gray-50 font-bold py-3 px-8 rounded-xl shadow-lg whitespace-nowrap transition-colors relative z-10 flex items-center justify-center">
             Let's Work Together <FaArrowRight className="inline ml-2" />
           </Link>

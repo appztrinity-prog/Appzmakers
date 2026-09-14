@@ -212,12 +212,6 @@ export const AWARD_STATUS = {
   INACTIVE: 'inactive',
 };
 
-/** Partner (About page) status */
-export const PARTNER_STATUS = {
-  ACTIVE: 'active',
-  INACTIVE: 'inactive',
-};
-
 /** Startup / incubator project status */
 export const STARTUP_STATUS = {
   ACTIVE: 'active',
@@ -490,7 +484,6 @@ export const UPLOAD_FOLDERS = {
   FOUNDERS: 'founders',
   DIRECTORS: 'directors',
   AWARDS: 'awards',
-  PARTNERS: 'partners',
   LOGOS: 'logos',
   STARTUPS: 'startups',
   DOCUMENTS: 'documents',
@@ -513,7 +506,6 @@ export const IMAGE_FOLDERS = [
   UPLOAD_FOLDERS.FOUNDERS,
   UPLOAD_FOLDERS.DIRECTORS,
   UPLOAD_FOLDERS.AWARDS,
-  UPLOAD_FOLDERS.PARTNERS,
   UPLOAD_FOLDERS.LOGOS,
   UPLOAD_FOLDERS.STARTUPS,
 ];
@@ -564,7 +556,6 @@ export default {
   FAQ_STATUS,
   DIRECTOR_STATUS,
   AWARD_STATUS,
-  PARTNER_STATUS,
   STARTUP_STATUS,
   STARTUP_STAGE,
   LEGAL_PAGE_STATUS,

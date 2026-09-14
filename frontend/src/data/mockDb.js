@@ -526,16 +526,7 @@ export const seed = {
     { id: 2, title: 'Client Satisfaction', description: 'Trusted outcomes', value: '98%', numeric_value: 98, suffix: '%', icon: 'FaFaceSmile', display_order: 2, status: 'active' },
     { id: 3, title: 'Years Experience', description: 'Industry experience', value: '12+', numeric_value: 12, suffix: '+', icon: 'FaClock', display_order: 3, status: 'active' },
     { id: 4, title: 'Countries Served', description: 'Global presence', value: '20+', numeric_value: 20, suffix: '+', icon: 'FaGlobe', display_order: 4, status: 'active' },
-    { id: 5, title: 'Enterprise Clients', description: 'Long-term partners', value: '100+', numeric_value: 100, suffix: '+', icon: 'FaBuilding', display_order: 5, status: 'active' },
-  ],
-
-  about_partners: [
-    { id: 1, name: 'Amazon Web Services', category: 'Cloud Partner', logo: img(160, 80, 'AWS', 'FF9900'), website: '#', display_order: 1, status: 'active' },
-    { id: 2, name: 'Microsoft Azure', category: 'Cloud Partner', logo: img(160, 80, 'Azure', '0078D4'), website: '#', display_order: 2, status: 'active' },
-    { id: 3, name: 'Google Cloud', category: 'Technology Partner', logo: img(160, 80, 'GCP', '4285F4'), website: '#', display_order: 3, status: 'active' },
-    { id: 4, name: 'MongoDB', category: 'Technology Partner', logo: img(160, 80, 'MongoDB', '47A248'), website: '#', display_order: 4, status: 'active' },
-    { id: 5, name: 'Salesforce', category: 'Business Partner', logo: img(160, 80, 'SF', '00A1E0'), website: '#', display_order: 5, status: 'active' },
-    { id: 6, name: 'Stripe', category: 'Business Partner', logo: img(160, 80, 'Stripe', '635BFF'), website: '#', display_order: 6, status: 'active' },
+    { id: 5, title: 'Enterprise Clients', description: 'Long-term clients', value: '100+', numeric_value: 100, suffix: '+', icon: 'FaBuilding', display_order: 5, status: 'active' },
   ],
 
   about_awards: [

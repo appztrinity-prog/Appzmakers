@@ -314,11 +314,18 @@ export default function ServiceFormModal({
                         autoFocus={!editItem}
                       >
                         <option value="">Select main category</option>
-                        {serviceCategories.map((cat) => (
-                          <option key={cat.id} value={String(cat.id)}>
-                            {cat.name}
-                          </option>
-                        ))}
+                        {serviceCategories.map((cat) => {
+                          const hidden =
+                            cat.isActive === false ||
+                            cat.is_active === false ||
+                            cat.status === 'inactive';
+                          return (
+                            <option key={cat.id} value={String(cat.id)}>
+                              {cat.name}
+                              {hidden ? ' (hidden)' : ''}
+                            </option>
+                          );
+                        })}
                       </select>
                       {errors.category_id && (
                         <p className="mt-1 text-xs text-rose-500">{errors.category_id}</p>

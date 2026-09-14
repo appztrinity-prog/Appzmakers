@@ -227,14 +227,6 @@ export const normalizeAdminRow = (endpoint, row) => {
     };
   }
 
-  if (endpoint === 'partners') {
-    return {
-      ...base,
-      logo: base.logo || '',
-      display_order: base.displayOrder ?? base.display_order,
-    };
-  }
-
   if (endpoint === 'startups') {
     return {
       ...base,
@@ -632,18 +624,6 @@ export const mapAdminPayload = (endpoint, data) => {
       organization: raw.organization || null,
       year: raw.year || null,
       image: raw.image || null,
-      description: raw.description || null,
-      displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
-      status: raw.status || 'active',
-    };
-  }
-
-  if (endpoint === 'partners') {
-    return {
-      name: String(raw.name || '').trim(),
-      category: raw.category || null,
-      logo: raw.logo || null,
-      website: raw.website || null,
       description: raw.description || null,
       displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
       status: raw.status || 'active',
@@ -1093,7 +1073,6 @@ const STATUS_TOGGLE_MAP = {
   faqs: { published: 'draft', draft: 'published', archived: 'draft' },
   directors: { active: 'inactive', inactive: 'active' },
   awards: { active: 'inactive', inactive: 'active' },
-  partners: { active: 'inactive', inactive: 'active' },
   startups: { active: 'inactive', inactive: 'active' },
   'legal-pages': { published: 'draft', draft: 'published', archived: 'draft' },
   managers: { active: 'inactive', inactive: 'active' },
@@ -1138,7 +1117,6 @@ export const STATUS_PATCH_ENDPOINTS = new Set([
   'faqs',
   'directors',
   'awards',
-  'partners',
   'startups',
   'legal-pages',
   'managers',

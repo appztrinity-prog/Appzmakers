@@ -314,7 +314,7 @@ export default function Header() {
                   Contact Us
                 </Link>
                 <Link
-                  to="/project-enquiry"
+                  to="/quotation"
                   onMouseEnter={scheduleCloseMega}
                   className="inline-flex h-11 min-w-[168px] items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-5 text-sm font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(29,78,216,0.18)] transition-all duration-200 hover:bg-primary-700 hover:shadow-[0_6px_18px_rgba(29,78,216,0.24)] xl:h-12 xl:min-w-[188px] xl:px-6 xl:text-[15px]"
                 >
@@ -468,7 +468,7 @@ export default function Header() {
                       Contact Us
                     </Link>
                     <Link
-                      to="/project-enquiry"
+                      to="/quotation"
                       onClick={closeMobile}
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(29,78,216,0.2)]"
                     >

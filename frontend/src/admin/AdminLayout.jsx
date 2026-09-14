@@ -5,7 +5,7 @@ import { canAccessWebsiteSettings } from '../utils/adminRoles';
 import {
   FaTachometerAlt, FaCogs, FaBox, FaFileAlt, FaUsers, FaCalendar, FaBlog, FaQuoteRight,
   FaUserTie, FaEnvelope, FaClipboardList, FaFileInvoice, FaNewspaper, FaQuestionCircle,
-  FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaHandshake, FaUserShield, FaLightbulb,
+  FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaUserShield, FaLightbulb,
 } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
 
@@ -39,7 +39,6 @@ const menuSections = [
       { label: 'FAQs', path: '/admin/faqs', icon: FaQuestionCircle },
       { label: 'Director', path: '/admin/directors', icon: FaUserTie },
       { label: 'Awards', path: '/admin/awards', icon: FaTrophy },
-      { label: 'Partners', path: '/admin/partners', icon: FaHandshake },
     ],
   },
   {

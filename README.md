@@ -172,11 +172,11 @@ Public pages are filled from admin. Common CMS screens:
 - **Website Settings** — company info, banners
 - **Services / Products / Case Studies / Teams**
 - **Blogs / Events / Testimonials / FAQs**
-- **Director / Awards / Partners** — About Us
+- **Director / Awards** — About Us
 - **Career / Jobs, Job Applications**
 - **Enquiries, Quotations, Consultations, Newsletter**
 
-Public About tabs: Overview, Corporate Info, Leadership Team, Director, Awards, Partners.
+Public About tabs: Overview, Corporate Info, Leadership Team, AppZ Family, Director, Awards.
 
 ---
 
@@ -198,7 +198,7 @@ The rest of the app works without these.
 | Database does not exist | Create `appz_makers` (step 2) |
 | Access denied for MySQL | Wrong `DB_USER` / `DB_PASSWORD` in `backend/.env` |
 | Admin login fails | Run `npm run db:seed` in `backend/` |
-| Empty Awards / Partners / Director | Run `npm run db:migrate` so later modules exist |
+| Empty Awards / Director | Run `npm run db:migrate` so later modules exist |
 | Images 404 | Backend must be running; uploads go through the Vite `/uploads` proxy |
 | PowerShell rejects `&&` | Run commands one at a time, or use `;` |
 

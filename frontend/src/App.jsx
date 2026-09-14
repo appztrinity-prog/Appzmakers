@@ -44,7 +44,6 @@ import AdminEmployeeTestimonials from './admin/AdminEmployeeTestimonials';
 import AdminNewsletter from './admin/AdminNewsletter';
 import AdminDirectors from './admin/AdminDirectors';
 import AdminAwards from './admin/AdminAwards';
-import AdminPartners from './admin/AdminPartners';
 import AdminStartups from './admin/AdminStartups';
 import AdminLegalPages from './admin/AdminLegalPages';
 import AdminManagers from './admin/AdminManagers';
@@ -72,7 +71,6 @@ export default function App() {
                   <Route path="director" element={<AboutBoardOfDirectorsPage />} />
                   <Route path="board-of-directors" element={<Navigate to="/about/director" replace />} />
                   <Route path="awards" element={<AboutAwardsPage />} />
-                  <Route path="partners" element={<Navigate to="/about/overview" replace />} />
                   <Route path="careers" element={<CareersPage hideHero />} />
                   <Route path="contact" element={<ContactPage hideHero />} />
                 </Route>
@@ -111,6 +109,7 @@ export default function App() {
                 <Route path="settings" element={<SettingsRoute><AdminSettings /></SettingsRoute>} />
                 <Route path="managers" element={<SettingsRoute><AdminManagers /></SettingsRoute>} />
                 <Route path="services" element={<AdminServices />} />
+                <Route path="service-categories" element={<Navigate to="/admin/services" replace />} />
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="case-studies" element={<AdminCaseStudies />} />
                 <Route path="team" element={<AdminTeam />} />
@@ -121,7 +120,6 @@ export default function App() {
                 <Route path="faqs" element={<AdminFaqs />} />
                 <Route path="directors" element={<AdminDirectors />} />
                 <Route path="awards" element={<AdminAwards />} />
-                <Route path="partners" element={<AdminPartners />} />
                 <Route path="startups" element={<AdminStartups />} />
                 <Route path="legal-pages" element={<AdminLegalPages />} />
                 <Route path="jobs" element={<AdminJobs />} />

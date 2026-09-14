@@ -186,7 +186,6 @@ const ADMIN_ENDPOINT_MAP = {
   faqs: '/admin/faqs',
   directors: '/admin/directors',
   awards: '/admin/awards',
-  partners: '/admin/partners',
   startups: '/admin/startups',
   'legal-pages': '/admin/legal-pages',
   managers: '/admin/managers',
@@ -472,12 +471,6 @@ export const publicApi = {
 
   getCountryManagers: (countryId) =>
     api.get(`/countries/${countryId}/managers`).then(unwrap),
-
-  getPartners: (params) =>
-    safeGet(
-      () => api.get('/partners', { params }).then(unwrap).then(withMetaAsPagination),
-      () => Promise.resolve({ success: true, data: [] })
-    ),
 
   getStartups: (params) =>
     safeGet(
@@ -1434,6 +1427,20 @@ export const adminApi = {
 
   createAdminServiceCategory: (payload) =>
     api.post('/admin/service-categories', payload).then(unwrap),
+
+  updateServiceCategory: (id, payload) =>
+    api.put(`/admin/service-categories/${id}`, payload).then(unwrap),
+
+  deleteServiceCategory: (id) =>
+    api.delete(`/admin/service-categories/${id}`).then(unwrap),
+
+  patchServiceCategoryStatus: (id, status) =>
+    api
+      .patch(`/admin/service-categories/${id}/status`, {
+        status,
+        isActive: status === 'active',
+      })
+      .then(unwrap),
 
   getNewsletterSubscribers: (params) =>
     api

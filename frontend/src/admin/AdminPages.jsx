@@ -17,6 +17,7 @@ import CurrencySelect from '../components/ui/CurrencySelect';
 import ConfirmDialog from './components/ConfirmDialog';
 import Modal from './components/Modal';
 import ServiceFormModal from './components/ServiceFormModal';
+import AdminServiceCategories from './AdminServiceCategories';
 import ProductFormModal from './components/ProductFormModal';
 import CaseStudyFormModal from './components/CaseStudyFormModal';
 import TeamFormModal from './components/TeamFormModal';
@@ -49,6 +50,7 @@ export function AdminServices() {
   const [editItem, setEditItem] = useState(null);
   const [initialForm, setInitialForm] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
+  const [activeTab, setActiveTab] = useState('services'); // services | categories
   const queryClient = useQueryClient();
   const api = adminApi.crud('services');
 
@@ -203,18 +205,49 @@ export function AdminServices() {
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">Services</h1>
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-            Manage offerings shown on the site, mega menu, and homepage.
+            Manage offerings and main categories shown on the site, mega menu, and homepage.
           </p>
         </div>
+        {activeTab === 'services' && (
+          <button
+            type="button"
+            onClick={openCreate}
+            className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm"
+          >
+            <FaPlus /> Add Service
+          </button>
+        )}
+      </div>
+
+      <div className="mb-5 inline-flex rounded-xl bg-slate-100 p-1 dark:bg-gray-900/60">
         <button
           type="button"
-          onClick={openCreate}
-          className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm"
+          onClick={() => setActiveTab('services')}
+          className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+            activeTab === 'services'
+              ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
+              : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+          }`}
         >
-          <FaPlus /> Add Service
+          Services
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('categories')}
+          className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+            activeTab === 'categories'
+              ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
+              : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+          }`}
+        >
+          Service categories
         </button>
       </div>
 
+      {activeTab === 'categories' ? (
+        <AdminServiceCategories embedded />
+      ) : (
+        <>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
@@ -439,6 +472,8 @@ export function AdminServices() {
         onClose={() => setDeleteId(null)}
         onConfirm={() => deleteMutation.mutate(deleteId)}
       />
+        </>
+      )}
     </div>
   );
 }

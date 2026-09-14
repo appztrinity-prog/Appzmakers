@@ -29,7 +29,6 @@ import Testimonial from './Testimonial.js';
 import Faq from './Faq.js';
 import Director from './Director.js';
 import Award from './Award.js';
-import Partner from './Partner.js';
 import Startup from './Startup.js';
 import Vacancy from './Vacancy.js';
 import JobApplication from './JobApplication.js';
@@ -89,7 +88,6 @@ export const loadModels = () => {
   db.Faq = Faq.initModel(sequelize);
   db.Director = Director.initModel(sequelize);
   db.Award = Award.initModel(sequelize);
-  db.Partner = Partner.initModel(sequelize);
   db.Startup = Startup.initModel(sequelize);
   db.Vacancy = Vacancy.initModel(sequelize);
   db.JobApplication = JobApplication.initModel(sequelize);
