@@ -277,7 +277,7 @@ export default function AdminNewsletter() {
         title="Send Newsletter"
         subtitle={`${activeCount} active subscriber${activeCount === 1 ? '' : 's'} will receive this email.`}
         size="lg"
-        closeOnBackdrop={!sendMutation.isPending}
+        closeOnBackdrop={false}
       >
         <form onSubmit={openSendConfirm} className="space-y-4">
           <div>

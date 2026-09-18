@@ -58,14 +58,6 @@ const EMPTY_FORM = {
   display_order: 0,
 };
 
-function slugify(text) {
-  return String(text || '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
-
 function FieldLabel({ children, required, htmlFor }) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -191,6 +183,16 @@ export default function ServiceFormModal({
       ...form,
       is_featured: form.is_featured ? 1 : 0,
       display_order: Number(form.display_order) || 0,
+    });
+  };
+
+  const handleSaveDraft = () => {
+    if (!validate()) return;
+    onSubmit({
+      ...form,
+      is_featured: form.is_featured ? 1 : 0,
+      display_order: Number(form.display_order) || 0,
+      status: 'draft',
     });
   };
 
@@ -391,9 +393,6 @@ export default function ServiceFormModal({
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-500 line-clamp-4">
                     {form.short_description?.trim() ||
                       'Your short description will appear here for quick scanning.'}
-                  </p>
-                  <p className="mt-4 text-xs font-medium text-blue-600">
-                    /services/{slugify(form.title) || 'service-slug'}
                   </p>
                 </div>
               </SectionCard>
@@ -613,6 +612,17 @@ export default function ServiceFormModal({
           {sectionIndex > 0 && (
             <button type="button" onClick={handleBack} className="btn-outline !py-2.5 !px-4 text-sm">
               Back
+            </button>
+          )}
+
+          {(isEdit || isLastSection) && (
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={isPending}
+              className="btn-outline !py-2.5 !px-4 text-sm"
+            >
+              {isPending ? 'Saving…' : 'Save draft'}
             </button>
           )}
 

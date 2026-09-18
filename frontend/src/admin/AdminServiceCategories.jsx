@@ -163,6 +163,21 @@ export default function AdminServiceCategories({ embedded = false }) {
     });
   };
 
+  const handleSaveDraft = () => {
+    const next = {};
+    if (!String(form.name || '').trim()) next.name = 'Category name is required';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    saveMutation.mutate({
+      name: String(form.name).trim(),
+      description: form.description || null,
+      sortOrder: Number(form.sort_order) || 0,
+      status: 'inactive',
+      isActive: false,
+    });
+  };
+
   const deleteTarget = allRows.find((r) => r.id === deleteId);
 
   return (
@@ -371,13 +386,11 @@ export default function AdminServiceCategories({ embedded = false }) {
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={() => {
-                setShowForm(false);
-                setEditItem(null);
-              }}
+              onClick={handleSaveDraft}
+              disabled={saveMutation.isPending}
               className="btn-outline !py-2 !px-4 text-sm"
             >
-              Cancel
+              {saveMutation.isPending ? 'Saving…' : 'Save draft'}
             </button>
             <button
               type="submit"

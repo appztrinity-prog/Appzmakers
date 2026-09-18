@@ -108,6 +108,16 @@ export default function BlogFormModal({
     });
   };
 
+  const handleSaveDraft = () => {
+    if (!validate()) return;
+    onSubmit({
+      ...form,
+      category_id: Number(form.category_id),
+      is_featured: form.is_featured ? 1 : 0,
+      status: 'draft',
+    });
+  };
+
   const isEdit = Boolean(editItem);
 
   return (
@@ -243,7 +253,9 @@ export default function BlogFormModal({
         </div>
 
         <div className="flex flex-col-reverse gap-3 border-t border-gray-100 px-4 py-4 sm:flex-row sm:px-6 dark:border-gray-700">
-          <button type="button" onClick={onClose} className="btn-outline flex-1">Cancel</button>
+          <button type="button" onClick={handleSaveDraft} disabled={isPending} className="btn-outline flex-1">
+            {isPending ? 'Saving…' : 'Save draft'}
+          </button>
           <button type="submit" disabled={isPending} className="btn-primary flex-1">
             {isPending ? 'Saving…' : isEdit ? 'Update post' : 'Create post'}
           </button>

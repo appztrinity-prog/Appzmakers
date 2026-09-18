@@ -89,10 +89,30 @@ export function DataTable({
 
   const closeForm = () => { setShowForm(false); setEditItem(null); setForm({}); };
 
+  const resolveDraftStatus = () => {
+    const field =
+      formFields.find((f) => f.name === statusField) ||
+      formFields.find((f) => f.name === 'status') ||
+      formFields.find((f) => f.name === 'isActive');
+    if (!field) return { [statusField]: 'draft' };
+    const opts = field.options || [];
+    if (opts.some((o) => String(o.value) === 'draft')) return { [field.name]: 'draft' };
+    if (opts.some((o) => String(o.value) === 'inactive')) return { [field.name]: 'inactive' };
+    if (opts.some((o) => String(o.value) === 'pending')) return { [field.name]: 'pending' };
+    if (opts.some((o) => String(o.value) === 'false')) return { [field.name]: 'false' };
+    return { [field.name]: 'draft' };
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (editItem) updateMutation.mutate({ id: editItem.id, data: form });
     else createMutation.mutate(form);
+  };
+
+  const handleSaveDraft = () => {
+    const payload = { ...form, ...resolveDraftStatus() };
+    if (editItem) updateMutation.mutate({ id: editItem.id, data: payload });
+    else createMutation.mutate(payload);
   };
 
   const openEdit = (item) => {
@@ -297,7 +317,14 @@ export function DataTable({
             </div>
           ))}
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-            <button type="button" onClick={closeForm} className="btn-outline flex-1">Cancel</button>
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={createMutation.isPending || updateMutation.isPending}
+              className="btn-outline flex-1"
+            >
+              {createMutation.isPending || updateMutation.isPending ? 'Saving…' : 'Save draft'}
+            </button>
             <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="btn-primary flex-1">
               {editItem ? 'Update' : 'Create'}
             </button>

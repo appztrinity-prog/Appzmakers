@@ -78,7 +78,6 @@ export default function AdminStartups() {
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState({});
   const [deleteId, setDeleteId] = useState(null);
   const api = adminApi.crud('startups');
@@ -159,7 +158,6 @@ export default function AdminStartups() {
   const openCreate = () => {
     setEditItem(null);
     setForm(EMPTY_FORM);
-    setSlugTouched(false);
     setErrors({});
     setShowForm(true);
   };
@@ -167,7 +165,6 @@ export default function AdminStartups() {
   const openEdit = (row) => {
     setEditItem(row);
     setForm(toForm(row));
-    setSlugTouched(true);
     setErrors({});
     setShowForm(true);
   };
@@ -187,6 +184,17 @@ export default function AdminStartups() {
       slug: form.slug || slugify(form.title),
       is_featured: !!form.is_featured,
       display_order: Number(form.display_order) || 0,
+    });
+  };
+
+  const handleSaveDraft = () => {
+    if (!validate()) return;
+    saveMutation.mutate({
+      ...form,
+      slug: form.slug || slugify(form.title),
+      is_featured: !!form.is_featured,
+      display_order: Number(form.display_order) || 0,
+      status: 'inactive',
     });
   };
 
@@ -363,36 +371,9 @@ export default function AdminStartups() {
             <input
               className={`input-field ${errors.title ? '!border-rose-400' : ''}`}
               value={form.title}
-              onChange={(e) => {
-                const title = e.target.value;
-                setForm((prev) => ({
-                  ...prev,
-                  title,
-                  ...(!slugTouched ? { slug: slugify(title) } : {}),
-                }));
-                if (errors.title) {
-                  setErrors((prev) => {
-                    const next = { ...prev };
-                    delete next.title;
-                    return next;
-                  });
-                }
-              }}
+              onChange={(e) => setField('title', e.target.value)}
             />
             {errors.title && <p className="mt-1 text-xs text-rose-500">{errors.title}</p>}
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-sm font-medium">URL slug</label>
-            <input
-              className="input-field"
-              value={form.slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setField('slug', slugify(e.target.value));
-              }}
-              placeholder="smartinvoice-ai"
-            />
           </div>
 
           <div>
@@ -515,8 +496,13 @@ export default function AdminStartups() {
           </div>
 
           <div className="flex justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
-            <button type="button" className="btn-outline" onClick={() => setShowForm(false)}>
-              Cancel
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={handleSaveDraft}
+              disabled={saveMutation.isPending}
+            >
+              {saveMutation.isPending ? 'Saving…' : 'Save draft'}
             </button>
             <button type="submit" className="btn-primary" disabled={saveMutation.isPending}>
               {saveMutation.isPending ? 'Saving…' : editItem ? 'Update' : 'Create'}

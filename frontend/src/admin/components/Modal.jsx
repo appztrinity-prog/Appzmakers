@@ -17,7 +17,7 @@ export default function Modal({
   maxWidth,
   size = 'md',
   flush = false,
-  closeOnBackdrop = true,
+  closeOnBackdrop = false,
 }) {
   const widthClass = maxWidth || SIZE_MAP[size] || SIZE_MAP.md;
 

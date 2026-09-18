@@ -139,6 +139,19 @@ export default function AdminLegalPages() {
     });
   };
 
+  const handleSaveDraft = () => {
+    const next = {};
+    if (!String(form.title || '').trim()) next.title = 'Title is required';
+    if (!String(form.content || '').trim()) next.content = 'Content is required';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    saveMutation.mutate({
+      ...form,
+      display_order: Number(form.display_order) || 0,
+      status: 'draft',
+    });
+  };
+
   const rows = data?.data || [];
   const pagination = data?.pagination;
 
@@ -305,18 +318,6 @@ export default function AdminLegalPages() {
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              URL slug
-            </label>
-            <input
-              className="input-field"
-              value={form.slug}
-              onChange={(e) => setField('slug', e.target.value)}
-              placeholder="privacy-policy (auto from title if empty)"
-            />
-            <p className="mt-1 text-xs text-gray-400">Public URL: /legal/{form.slug || 'your-slug'}</p>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Content <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -356,12 +357,10 @@ export default function AdminLegalPages() {
             <button
               type="button"
               className="btn-outline flex-1"
-              onClick={() => {
-                setShowForm(false);
-                setEditItem(null);
-              }}
+              onClick={handleSaveDraft}
+              disabled={saveMutation.isPending}
             >
-              Cancel
+              {saveMutation.isPending ? 'Saving…' : 'Save draft'}
             </button>
             <button type="submit" className="btn-primary flex-1" disabled={saveMutation.isPending}>
               {saveMutation.isPending ? 'Saving…' : editItem ? 'Save changes' : 'Create page'}

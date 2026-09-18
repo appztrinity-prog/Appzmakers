@@ -164,6 +164,20 @@ export default function AdminFaqs() {
     });
   };
 
+  const handleSaveDraft = () => {
+    const next = {};
+    if (String(form.question || '').trim().length < 5) next.question = 'Question must be at least 5 characters';
+    if (String(form.answer || '').trim().length < 10) next.answer = 'Answer must be at least 10 characters';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    saveMutation.mutate({
+      ...form,
+      is_featured: form.is_featured ? 1 : 0,
+      display_order: Number(form.display_order) || 0,
+      status: 'draft',
+    });
+  };
+
   const rows = data?.data || [];
   const pagination = data?.pagination;
 
@@ -368,8 +382,8 @@ export default function AdminFaqs() {
             </label>
           </div>
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
-            <button type="button" className="btn-outline flex-1" onClick={() => { setShowForm(false); setEditItem(null); }}>
-              Cancel
+            <button type="button" className="btn-outline flex-1" onClick={handleSaveDraft} disabled={saveMutation.isPending}>
+              {saveMutation.isPending ? 'Saving…' : 'Save draft'}
             </button>
             <button type="submit" disabled={saveMutation.isPending} className="btn-primary flex-1">
               {saveMutation.isPending ? 'Saving…' : editItem ? 'Update FAQ' : 'Create FAQ'}

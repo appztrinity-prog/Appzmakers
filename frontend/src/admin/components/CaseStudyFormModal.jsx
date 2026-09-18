@@ -95,7 +95,6 @@ export default function CaseStudyFormModal({
 }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [metrics, setMetrics] = useState(EMPTY_METRICS);
-  const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -103,16 +102,11 @@ export default function CaseStudyFormModal({
     const next = { ...EMPTY_FORM, ...(initialForm || {}) };
     setForm(next);
     setMetrics(parseMetrics(initialForm?.business_metrics));
-    setSlugTouched(Boolean(initialForm?.slug));
     setErrors({});
   }, [open, initialForm]);
 
   const setField = (name, value) => {
-    setForm((prev) => {
-      const next = { ...prev, [name]: value };
-      if (name === 'title' && !slugTouched) next.slug = slugify(value);
-      return next;
-    });
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -157,6 +151,19 @@ export default function CaseStudyFormModal({
     });
   };
 
+  const handleSaveDraft = () => {
+    if (!validate()) return;
+    const filteredMetrics = metrics.filter((m) => m.value || m.label);
+    onSubmit({
+      ...form,
+      business_metrics: JSON.stringify(filteredMetrics),
+      slug: form.slug || slugify(form.title),
+      is_featured: form.is_featured ? 1 : 0,
+      display_order: Number(form.display_order) || 0,
+      status: 'draft',
+    });
+  };
+
   const isEdit = Boolean(editItem);
 
   return (
@@ -185,25 +192,6 @@ export default function CaseStudyFormModal({
                   autoFocus
                 />
                 {errors.title && <p className="mt-1 text-xs text-rose-500">{errors.title}</p>}
-              </div>
-
-              <div className="sm:col-span-2">
-                <FieldLabel htmlFor="cs-slug">URL slug</FieldLabel>
-                <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-600">
-                  <span className="hidden items-center bg-slate-50 px-3 text-xs text-slate-400 sm:inline-flex dark:bg-gray-900/50">
-                    /case-studies/
-                  </span>
-                  <input
-                    id="cs-slug"
-                    className="input-field !rounded-none !border-0 flex-1"
-                    value={form.slug}
-                    onChange={(e) => {
-                      setSlugTouched(true);
-                      setField('slug', slugify(e.target.value));
-                    }}
-                    placeholder="scaling-fintech-startup"
-                  />
-                </div>
               </div>
 
               <div>
@@ -578,8 +566,8 @@ export default function CaseStudyFormModal({
         </div>
 
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-100 bg-white px-4 py-3 sm:flex-row sm:justify-end sm:px-6 dark:border-gray-700 dark:bg-gray-800">
-          <button type="button" onClick={onClose} className="btn-outline !py-2 !px-4 text-sm">
-            Cancel
+          <button type="button" onClick={handleSaveDraft} disabled={isPending} className="btn-outline !py-2 !px-4 text-sm">
+            {isPending ? 'Saving…' : 'Save draft'}
           </button>
           <button type="submit" disabled={isPending} className="btn-primary !py-2 !px-5 text-sm">
             {isPending ? 'Saving…' : isEdit ? 'Save changes' : 'Create case study'}

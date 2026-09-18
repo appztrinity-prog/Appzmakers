@@ -261,6 +261,32 @@ export default function AdminDirectors() {
     });
   };
 
+  const handleSaveDraft = () => {
+    const next = {};
+    if (!String(form.name || '').trim()) next.name = 'Name is required';
+    if (!String(form.designation || '').trim()) next.designation = 'Designation is required';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    const cleanRows = (rows, requiredKeys) =>
+      (rows || []).filter((row) => requiredKeys.some((key) => String(row[key] || '').trim()));
+
+    saveMutation.mutate({
+      ...form,
+      banner_image: form.banner_image || null,
+      experience_years: form.experience_years === '' ? null : Number(form.experience_years),
+      education: cleanRows(form.education, ['degree', 'institution']),
+      experience: cleanRows(form.experience, ['title', 'company']),
+      achievements: cleanRows(form.achievements, ['title']),
+      specialties: String(form.specialtiesText || '')
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+      display_order: Number(form.display_order) || 0,
+      status: 'inactive',
+    });
+  };
+
   const rows = data?.data || [];
   const pagination = data?.pagination;
 
@@ -580,7 +606,14 @@ export default function AdminDirectors() {
           />
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            <button type="button" onClick={() => { setShowForm(false); setEditItem(null); }} className="btn-outline flex-1">Cancel</button>
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={saveMutation.isPending}
+              className="btn-outline flex-1"
+            >
+              {saveMutation.isPending ? 'Saving…' : 'Save draft'}
+            </button>
             <button type="submit" disabled={saveMutation.isPending} className="btn-primary flex-1">
               {saveMutation.isPending ? 'Saving…' : editItem ? 'Update portfolio' : 'Create portfolio'}
             </button>

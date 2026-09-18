@@ -18,7 +18,7 @@ export default function ConfirmDialog({
       onClose={loading ? undefined : onClose}
       title={title}
       maxWidth="max-w-md"
-      closeOnBackdrop={!loading}
+      closeOnBackdrop={false}
     >
       <div className="text-center">
         <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${danger ? 'bg-red-100' : 'bg-primary-50'}`}>

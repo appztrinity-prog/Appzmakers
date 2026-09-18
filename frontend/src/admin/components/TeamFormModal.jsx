@@ -204,7 +204,6 @@ export default function TeamFormModal({
   isPending,
 }) {
   const [form, setForm] = useState(EMPTY_FORM);
-  const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState({});
   const [step, setStep] = useState('pick'); // pick | form
 
@@ -263,7 +262,6 @@ export default function TeamFormModal({
       service_ids: Array.isArray(initialForm?.service_ids) ? initialForm.service_ids : [],
     };
     setForm(next);
-    setSlugTouched(Boolean(initialForm?.slug));
     setErrors({});
     setStep(editItem || next.section ? 'form' : 'pick');
   }, [open, initialForm, editItem]);
@@ -271,12 +269,8 @@ export default function TeamFormModal({
   const setField = (name, value) => {
     setForm((prev) => {
       const next = { ...prev, [name]: value };
-      if (isLeadership && name === 'lead_name' && !slugTouched) {
+      if (isLeadership && name === 'lead_name') {
         next.name = value;
-        next.slug = slugify(value);
-      }
-      if (isFamily && name === 'name' && !slugTouched) {
-        next.slug = slugify(value);
       }
       return next;
     });
@@ -568,25 +562,6 @@ export default function TeamFormModal({
                       autoFocus
                     />
                     {errors.name && <p className="mt-1 text-xs text-rose-500">{errors.name}</p>}
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <FieldLabel htmlFor="team-slug">URL slug</FieldLabel>
-                    <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-600">
-                      <span className="hidden items-center bg-slate-50 px-3 text-xs text-slate-400 sm:inline-flex dark:bg-gray-900/50">
-                        /teams/
-                      </span>
-                      <input
-                        id="team-slug"
-                        className="input-field !rounded-none !border-0 flex-1"
-                        value={form.slug}
-                        onChange={(e) => {
-                          setSlugTouched(true);
-                          setField('slug', slugify(e.target.value));
-                        }}
-                        placeholder="product-engineering"
-                      />
-                    </div>
                   </div>
 
                   <div className="sm:col-span-2">

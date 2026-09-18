@@ -139,6 +139,18 @@ export default function AdminAwards() {
     });
   };
 
+  const handleSaveDraft = () => {
+    const next = {};
+    if (!String(form.title || '').trim()) next.title = 'Title is required';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    saveMutation.mutate({
+      ...form,
+      display_order: Number(form.display_order) || 0,
+      status: 'inactive',
+    });
+  };
+
   const rows = data?.data || [];
   const pagination = data?.pagination;
 
@@ -282,7 +294,14 @@ export default function AdminAwards() {
           </div>
           <ImageUploadField label="Badge / image" value={form.image} onChange={(v) => setField('image', v)} folder="awards" />
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            <button type="button" onClick={() => { setShowForm(false); setEditItem(null); }} className="btn-outline flex-1">Cancel</button>
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={saveMutation.isPending}
+              className="btn-outline flex-1"
+            >
+              {saveMutation.isPending ? 'Saving…' : 'Save draft'}
+            </button>
             <button type="submit" disabled={saveMutation.isPending} className="btn-primary flex-1">
               {saveMutation.isPending ? 'Saving…' : editItem ? 'Update award' : 'Create award'}
             </button>
