@@ -14,10 +14,13 @@ import {
   AboutOverviewPage,
   AboutCompanyInfoPage,
   AboutLeadershipTeamPage,
+  AboutMentorDetailPage,
+  AboutCompanyLeadershipPage,
+  AboutExecutiveDetailPage,
   AboutBoardOfDirectorsPage,
   AboutAwardsPage,
 } from './pages/AboutSubPages';
-import { AboutAppZFamilyPage } from './pages/AboutAppZFamilyPage';
+import { AboutAppZFamilyPage, AboutAppZFamilyTeamPage } from './pages/AboutAppZFamilyPage';
 import ServicesPage from './pages/ServicesPage';
 import ServiceDetailsPage from './pages/ServiceDetailsPage';
 import { ProductsPage, ProductDetailPage, PortfolioPage, PortfolioDetailPage } from './pages/ProductsPortfolioPage';
@@ -49,7 +52,17 @@ import AdminLegalPages from './admin/AdminLegalPages';
 import AdminManagers from './admin/AdminManagers';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 5 * 60 * 1000, retry: 1 } },
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error) => {
+        const status = error?.response?.status;
+        if (status === 429 || status === 401 || status === 403 || status === 404) return false;
+        return failureCount < 1;
+      },
+    },
+  },
 });
 
 export default function App() {
@@ -66,10 +79,15 @@ export default function App() {
                   <Route index element={<Navigate to="overview" replace />} />
                   <Route path="overview" element={<AboutOverviewPage />} />
                   <Route path="company-info" element={<AboutCompanyInfoPage />} />
+                  <Route path="company-leadership" element={<AboutCompanyLeadershipPage />} />
+                  <Route path="company-leadership/:slug" element={<AboutExecutiveDetailPage />} />
                   <Route path="leadership-team" element={<AboutLeadershipTeamPage />} />
+                  <Route path="leadership-team/:slug" element={<AboutMentorDetailPage />} />
                   <Route path="appz-family" element={<AboutAppZFamilyPage />} />
-                  <Route path="director" element={<AboutBoardOfDirectorsPage />} />
-                  <Route path="board-of-directors" element={<Navigate to="/about/director" replace />} />
+                  <Route path="appz-family/:slug" element={<AboutAppZFamilyTeamPage />} />
+                  <Route path="founder" element={<AboutBoardOfDirectorsPage />} />
+                  <Route path="director" element={<Navigate to="/about/founder" replace />} />
+                  <Route path="board-of-directors" element={<Navigate to="/about/founder" replace />} />
                   <Route path="awards" element={<AboutAwardsPage />} />
                   <Route path="careers" element={<CareersPage hideHero />} />
                   <Route path="contact" element={<ContactPage hideHero />} />

@@ -46,6 +46,29 @@ const optionalMembers = body('members')
     return true;
   });
 
+const optionalRecordArray = (field) =>
+  body(field)
+    .optional({ values: 'null' })
+    .custom((value) => {
+      if (value === null || value === undefined || value === '') return true;
+      if (!Array.isArray(value)) throw new Error(`${field} must be an array`);
+      return value.every((item) => item && typeof item === 'object' && !Array.isArray(item));
+    });
+
+const mentorProfileValidators = [
+  body('email').optional({ values: 'null' }).isLength({ max: 191 }),
+  body('phone').optional({ values: 'null' }).isLength({ max: 30 }),
+  body('location').optional({ values: 'null' }).isLength({ max: 255 }),
+  body('website').optional({ values: 'null' }).isLength({ max: 500 }),
+  body('linkedin').optional({ values: 'null' }).isLength({ max: 500 }),
+  body('twitter').optional({ values: 'null' }).isLength({ max: 500 }),
+  body('facebook').optional({ values: 'null' }).isLength({ max: 500 }),
+  body('instagram').optional({ values: 'null' }).isLength({ max: 500 }),
+  body('youtube').optional({ values: 'null' }).isLength({ max: 500 }),
+  optionalRecordArray('education'),
+  optionalRecordArray('achievements'),
+];
+
 const optionalJsonArray = (field) =>
   body(field)
     .optional({ values: 'null' })
@@ -81,10 +104,15 @@ export const createTeamValidator = [
   body('leadImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('description').optional({ values: 'falsy' }).isLength({ max: 5000 }),
   optionalJsonArray('mentorshipTopics'),
+  ...mentorProfileValidators,
   body('section')
     .optional()
     .isIn(sectionValues)
     .withMessage(`section must be one of: ${sectionValues.join(', ')}`),
+  body('leadershipRole')
+    .optional({ values: 'null' })
+    .trim()
+    .isLength({ max: 150 }),
   body('displayOrder').optional().isInt({ min: 0 }),
   body('status')
     .optional()
@@ -112,10 +140,15 @@ export const updateTeamValidator = [
   body('leadImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
   body('description').optional({ values: 'falsy' }).isLength({ max: 5000 }),
   optionalJsonArray('mentorshipTopics'),
+  ...mentorProfileValidators,
   body('section')
     .optional()
     .isIn(sectionValues)
     .withMessage(`section must be one of: ${sectionValues.join(', ')}`),
+  body('leadershipRole')
+    .optional({ values: 'null' })
+    .trim()
+    .isLength({ max: 150 }),
   body('displayOrder').optional().isInt({ min: 0 }),
   body('status').optional().isIn(statusValues),
   optionalMembers,

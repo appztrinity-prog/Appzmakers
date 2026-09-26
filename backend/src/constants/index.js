@@ -116,8 +116,19 @@ export const TEAM_STATUS = {
 
 /** About page team grouping */
 export const TEAM_SECTION = {
+  EXECUTIVE: 'executive',
   LEADERSHIP: 'leadership',
   FAMILY: 'family',
+};
+
+/** Company leadership roles shown on About → Leadership team */
+export const LEADERSHIP_ROLE = {
+  CEO: 'ceo',
+  CTO: 'cto',
+  COO: 'coo',
+  CFO: 'cfo',
+  MANAGER: 'manager',
+  OTHER: 'other',
 };
 
 /** Blog post status */
@@ -544,6 +555,7 @@ export default {
   CASE_STUDY_STATUS,
   TEAM_STATUS,
   TEAM_SECTION,
+  LEADERSHIP_ROLE,
   BLOG_STATUS,
   BLOG_CATEGORY_STATUS,
   EVENT_TYPE,

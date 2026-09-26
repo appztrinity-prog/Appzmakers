@@ -57,12 +57,12 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
 
   if (!profile) {
     return (
-      <section id="director" className="scroll-mt-44 section-padding bg-white">
+      <section id="founder" className="scroll-mt-44 section-padding bg-white">
         <div className="container-custom">
           <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-slate-200 bg-[#F8FAFC] px-6 py-16 text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">Director</p>
-            <h2 className="mt-2 text-2xl font-bold text-[#0A1F44]">Director profile coming soon</h2>
-            <p className="mt-3 text-slate-500">The director portfolio will appear here once it is published.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">Founder</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#0A1F44]">Founder profile coming soon</h2>
+            <p className="mt-3 text-slate-500">The founder portfolio will appear here once it is published.</p>
           </div>
         </div>
       </section>
@@ -80,9 +80,9 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
   const years = profile.experience_years || profile.experienceYears;
 
   return (
-    <section id="director" className="scroll-mt-44 bg-white pb-20">
+    <section id="founder" className="scroll-mt-44 bg-white pb-20">
       <Helmet>
-        <title>{profile.name} | Director | AppZ Makers</title>
+        <title>{profile.name} | Founder | AppZ Makers</title>
         <meta
           name="description"
           content={profile.tagline || profile.description || `${profile.name}, ${profile.designation} at AppZ Makers.`}
@@ -97,7 +97,7 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44] via-[#0A1F44]/70 to-[#0A1F44]/30" />
         <div className="container-custom relative z-10 pt-16 pb-28 sm:pt-20 sm:pb-32">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#48D0B3]">Director</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#48D0B3]">Founder</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             {profile.name}
           </h1>

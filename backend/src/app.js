@@ -43,10 +43,8 @@ if (env.nodeEnv === 'development') {
 }
 app.use(requestLogger);
 
-// Rate limiting
-app.use(globalRateLimiter);
-
 // Static uploads — publicly readable URLs: /uploads/{folder}/{filename}
+// Served before the API rate limiter so images do not consume the request budget.
 const uploadsAbsolutePath = path.join(__dirname, '..', env.uploadPath);
 app.use(
   '/uploads',
@@ -56,6 +54,9 @@ app.use(
     index: false,
   })
 );
+
+// Rate limiting applies to API routes only.
+app.use('/api', globalRateLimiter);
 
 // API routes
 app.use('/api', routes);

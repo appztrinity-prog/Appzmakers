@@ -1,10 +1,11 @@
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import {
   AboutOverview,
   AboutStatistics,
   AboutJourney,
   AboutMissionVision,
   AboutLeadership,
+  AboutMentorProfile,
   AboutBoardOfDirectors,
   AboutAwards,
   AboutTestimonials,
@@ -31,15 +32,88 @@ export function AboutCompanyInfoPage() {
   );
 }
 
+export function AboutCompanyLeadershipPage() {
+  const { executiveTeams } = useOutletContext();
+  return (
+    <AboutLeadership
+      teams={executiveTeams}
+      sectionId="company-leadership"
+      layout="people"
+      profileBasePath="/about/company-leadership"
+      cardEyebrow="Leadership"
+      badge="Leadership team"
+      title="Leadership team"
+      emptyMessage="Leadership team members will appear here once published."
+      searchPlaceholder="Search leaders by name or role…"
+    />
+  );
+}
+
+export function AboutExecutiveDetailPage() {
+  const { slug } = useParams();
+  const { executiveTeams } = useOutletContext();
+  const leader = (executiveTeams || []).find(
+    (item) => String(item.slug) === String(slug) || String(item.id) === String(slug)
+  );
+
+  if (!leader) {
+    return (
+      <section className="section-padding bg-[#F8FAFC]">
+        <div className="container-custom text-center">
+          <p className="text-slate-500">This leadership profile is not available.</p>
+          <Link to="/about/company-leadership" className="mt-4 inline-block font-semibold text-[#0F4ED8]">
+            Back to Leadership team
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <AboutMentorProfile
+      mentor={leader}
+      listPath="/about/company-leadership"
+      listLabel="Leadership team"
+      eyebrow="Leadership team"
+      showTopics={false}
+    />
+  );
+}
+
 export function AboutLeadershipTeamPage() {
   const { leadershipTeams } = useOutletContext();
   return (
     <AboutLeadership
       teams={leadershipTeams}
-      emptyMessage="Leadership mentors will appear here once published."
+      badge="Our mentors"
+      title="Our mentors"
+      emptyMessage="Mentors will appear here once published."
       searchPlaceholder="Search mentors by name or role…"
     />
   );
+}
+
+export function AboutMentorDetailPage() {
+  const { slug } = useParams();
+  const { leadershipTeams } = useOutletContext();
+  const mentor = (leadershipTeams || []).find(
+    (item) => String(item.slug) === String(slug) || String(item.id) === String(slug)
+  );
+
+  if (!mentor) {
+    return (
+      <section className="section-padding bg-[#F8FAFC]">
+        <div className="container-custom text-center">
+          <p className="text-slate-500">This mentor profile is not available.</p>
+          <Link to="/about/leadership-team" className="mt-4 inline-block font-semibold text-[#0F4ED8]">
+            Back to Our mentors
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return <AboutMentorProfile mentor={mentor} />;
 }
 
 export function AboutBoardOfDirectorsPage() {

@@ -37,6 +37,95 @@ const parseJsonArray = (value) => {
   return [];
 };
 
+const parseObjectArray = (value) => {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      return [];
+    }
+  }
+  return [];
+};
+
+const cleanText = (value) => {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const text = String(value).trim();
+  return text || null;
+};
+
+const normalizeEducation = (value) => {
+  const arr = parseObjectArray(value);
+  if (arr === undefined) return undefined;
+  return arr
+    .map((item) => {
+      if (typeof item === 'string') {
+        return { degree: item.trim(), institution: '', year: '', description: '' };
+      }
+      return {
+        degree: String(item?.degree || item?.title || '').trim(),
+        institution: String(item?.institution || item?.school || '').trim(),
+        year: String(item?.year || item?.period || '').trim(),
+        description: String(item?.description || '').trim(),
+      };
+    })
+    .filter((item) => item.degree || item.institution);
+};
+
+const normalizeAchievements = (value) => {
+  const arr = parseObjectArray(value);
+  if (arr === undefined) return undefined;
+  return arr
+    .map((item) => {
+      if (typeof item === 'string') {
+        return { title: item.trim(), year: '', description: '' };
+      }
+      return {
+        title: String(item?.title || item?.name || '').trim(),
+        year: String(item?.year || '').trim(),
+        description: String(item?.description || '').trim(),
+      };
+    })
+    .filter((item) => item.title);
+};
+
+const MENTOR_TEXT_FIELDS = [
+  'email',
+  'phone',
+  'location',
+  'website',
+  'linkedin',
+  'twitter',
+  'facebook',
+  'instagram',
+  'youtube',
+];
+
+const normalizeLeadershipRole = (value) => {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  const role = String(value).trim();
+  return role ? role.slice(0, 150) : null;
+};
+
+const mentorProfileUpdates = (payload, { defaults = false } = {}) => {
+  const updates = {};
+  for (const key of MENTOR_TEXT_FIELDS) {
+    if (payload[key] !== undefined) updates[key] = cleanText(payload[key]);
+    else if (defaults) updates[key] = null;
+  }
+  if (payload.education !== undefined) updates.education = normalizeEducation(payload.education) ?? [];
+  else if (defaults) updates.education = [];
+  if (payload.achievements !== undefined) {
+    updates.achievements = normalizeAchievements(payload.achievements) ?? [];
+  } else if (defaults) updates.achievements = [];
+  return updates;
+};
+
 const normalizeIdList = (value) => {
   if (value === undefined || value === null || value === '') return undefined;
   if (Array.isArray(value)) {
@@ -226,6 +315,8 @@ class TeamService {
             payload.mentorshipTopics !== undefined
               ? parseJsonArray(payload.mentorshipTopics)
               : null,
+          ...mentorProfileUpdates(payload, { defaults: true }),
+          leadershipRole: normalizeLeadershipRole(payload.leadershipRole) ?? null,
           section,
           displayOrder: payload.displayOrder ?? 0,
           status,
@@ -309,6 +400,10 @@ class TeamService {
     }
     if (payload.mentorshipTopics !== undefined) {
       updates.mentorshipTopics = parseJsonArray(payload.mentorshipTopics);
+    }
+    Object.assign(updates, mentorProfileUpdates(payload));
+    if (payload.leadershipRole !== undefined) {
+      updates.leadershipRole = normalizeLeadershipRole(payload.leadershipRole);
     }
     if (payload.section !== undefined) {
       if (!Object.values(TEAM_SECTION).includes(payload.section)) {

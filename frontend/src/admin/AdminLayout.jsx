@@ -37,8 +37,8 @@ const menuSections = [
       { label: 'Testimonials', path: '/admin/testimonials', icon: FaQuoteRight },
       { label: 'Employee Testimonials', path: '/admin/employee-testimonials', icon: FaQuoteRight },
       { label: 'FAQs', path: '/admin/faqs', icon: FaQuestionCircle },
-      { label: 'Director', path: '/admin/directors', icon: FaUserTie },
-      { label: 'Awards', path: '/admin/awards', icon: FaTrophy },
+      { label: 'Founder', path: '/admin/directors', icon: FaUserTie },
+      { label: 'Awards and Participants', path: '/admin/awards', icon: FaTrophy },
     ],
   },
   {

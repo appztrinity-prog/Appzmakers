@@ -19,6 +19,19 @@ const toIdList = (value) => {
   return [];
 };
 
+function asJsonArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string' && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 /**
  * Normalize API team → admin / UI snake_case shape.
  */
@@ -57,7 +70,19 @@ export function mapTeamToAdminForm(team) {
     description: team.description || '',
     mentorship_topics: mentorshipTopics.join(', '),
     mentorshipTopics,
+    email: team.email || '',
+    phone: team.phone || '',
+    location: team.location || '',
+    website: team.website || '',
+    linkedin: team.linkedin || '',
+    twitter: team.twitter || '',
+    facebook: team.facebook || '',
+    instagram: team.instagram || '',
+    youtube: team.youtube || '',
+    education: asJsonArray(team.education),
+    achievements: asJsonArray(team.achievements),
     section: team.section || 'family',
+    leadership_role: team.leadershipRole || team.leadership_role || '',
     members,
     case_study_ids: caseStudies.map((c) => c.id).filter(Boolean),
     service_ids: services.map((s) => s.id).filter(Boolean),
@@ -129,11 +154,28 @@ export function mapTeamAdminPayload(raw = {}) {
   };
 
   const section = raw.section || 'family';
+  const isPerson = section === 'leadership' || section === 'executive';
   const mentorName = String(raw.lead_name || raw.leadName || '').trim();
+
+  const cleanRows = (rows, keys) =>
+    (Array.isArray(rows) ? rows : [])
+      .map((row) => {
+        const next = {};
+        keys.forEach((key) => {
+          next[key] = String(row?.[key] || '').trim();
+        });
+        return next;
+      })
+      .filter((row) => keys.some((key) => row[key]));
+
+  const textOrNull = (value) => {
+    const text = String(value ?? '').trim();
+    return text || null;
+  };
 
   const payload = {
     name:
-      section === 'leadership'
+      isPerson
         ? mentorName || String(raw.name || '').trim()
         : String(raw.name || '').trim(),
     logo: raw.logo || null,
@@ -142,10 +184,42 @@ export function mapTeamAdminPayload(raw = {}) {
     leadImage: raw.lead_image || raw.leadImage || null,
     description: raw.description || null,
     mentorshipTopics: toTopics(raw.mentorship_topics ?? raw.mentorshipTopics),
+    email: textOrNull(raw.email),
+    phone: textOrNull(raw.phone),
+    location: textOrNull(raw.location),
+    website: textOrNull(raw.website),
+    linkedin: textOrNull(raw.linkedin),
+    twitter: textOrNull(raw.twitter),
+    facebook: textOrNull(raw.facebook),
+    instagram: textOrNull(raw.instagram),
+    youtube: textOrNull(raw.youtube),
+    education:
+      isPerson
+        ? cleanRows(raw.education, ['degree', 'institution', 'year', 'description']).map((row) => ({
+            degree: row.degree,
+            institution: row.institution,
+            year: row.year,
+            description: row.description,
+          })).filter((row) => row.degree || row.institution)
+        : [],
+    achievements:
+      isPerson
+        ? cleanRows(raw.achievements, ['title', 'year', 'description'])
+            .map((row) => ({
+              title: row.title,
+              year: row.year,
+              description: row.description,
+            }))
+            .filter((row) => row.title)
+        : [],
+    leadershipRole:
+      section === 'executive'
+        ? String(raw.leadership_role || raw.leadershipRole || '').trim().slice(0, 150) || null
+        : null,
     section,
-    members: section === 'leadership' ? [] : members,
-    caseStudyIds: section === 'leadership' ? [] : toIdList(raw.case_study_ids ?? raw.caseStudyIds),
-    serviceIds: section === 'leadership' ? [] : toIdList(raw.service_ids ?? raw.serviceIds),
+    members: isPerson ? [] : members,
+    caseStudyIds: isPerson ? [] : toIdList(raw.case_study_ids ?? raw.caseStudyIds),
+    serviceIds: isPerson ? [] : toIdList(raw.service_ids ?? raw.serviceIds),
     displayOrder: Number(raw.display_order ?? raw.displayOrder) || 0,
     status: raw.status || 'active',
   };

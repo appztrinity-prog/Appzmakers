@@ -175,7 +175,7 @@ export default function AdminDirectors() {
     mutationFn: (payload) =>
       editItem ? api.update(editItem.id, payload) : api.create(payload),
     onSuccess: () => {
-      toast.success(editItem ? 'Director profile updated' : 'Director profile created');
+      toast.success(editItem ? 'Founder profile updated' : 'Founder profile created');
       setShowForm(false);
       setEditItem(null);
       invalidate();
@@ -184,7 +184,7 @@ export default function AdminDirectors() {
       toast.error(
         err?.response?.data?.message ||
           err?.response?.data?.errors?.[0]?.msg ||
-          'Failed to save director'
+          'Failed to save founder'
       );
     },
   });
@@ -192,11 +192,11 @@ export default function AdminDirectors() {
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(id),
     onSuccess: () => {
-      toast.success('Director deleted');
+      toast.success('Founder deleted');
       setDeleteId(null);
       invalidate();
     },
-    onError: () => toast.error('Failed to delete director'),
+    onError: () => toast.error('Failed to delete founder'),
   });
 
   const toggleStatus = async (row) => {
@@ -294,9 +294,9 @@ export default function AdminDirectors() {
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Director</h1>
+          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Founder</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Full portfolio shown on About Us → Director. Keep one active profile for the public page.
+            Full portfolio shown on About Us → Founder. Keep one active profile for the public page.
           </p>
         </div>
         <button
@@ -304,7 +304,7 @@ export default function AdminDirectors() {
           onClick={openCreate}
           className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm"
         >
-          <FaPlus /> Add director
+          <FaPlus /> Add founder
         </button>
       </div>
 
@@ -338,7 +338,7 @@ export default function AdminDirectors() {
         </div>
       ) : rows.length === 0 ? (
         <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">
-          No director profile yet. Add the director to show on About Us.
+          No founder profile yet. Add the founder to show on About Us.
         </div>
       ) : (
         <>
@@ -347,7 +347,7 @@ export default function AdminDirectors() {
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 dark:bg-gray-900/50">
                   <tr>
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Director</th>
+                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Founder</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Designation</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
                     <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
@@ -427,8 +427,8 @@ export default function AdminDirectors() {
       <Modal
         open={showForm}
         onClose={() => { setShowForm(false); setEditItem(null); }}
-        title={editItem ? 'Edit director portfolio' : 'Add director portfolio'}
-        subtitle="This profile is shown as a full Director page on About Us."
+        title={editItem ? 'Edit founder portfolio' : 'Add founder portfolio'}
+        subtitle="This profile is shown as a full Founder page on About Us."
         size="xl"
       >
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -455,7 +455,7 @@ export default function AdminDirectors() {
                 className={`input-field ${errors.designation ? '!border-rose-400' : ''}`}
                 value={form.designation}
                 onChange={(e) => setField('designation', e.target.value)}
-                placeholder="Director"
+                placeholder="Founder"
               />
               {errors.designation && <p className="mt-1 text-xs text-rose-500">{errors.designation}</p>}
             </div>
@@ -625,8 +625,8 @@ export default function AdminDirectors() {
         open={!!deleteId}
         onClose={() => setDeleteId(null)}
         onConfirm={() => deleteMutation.mutate(deleteId)}
-        title="Delete director?"
-        message="This will remove the director portfolio from the About Us page."
+        title="Delete founder?"
+        message="This will remove the founder portfolio from the About Us page."
         confirmLabel="Delete"
         loadingLabel="Deleting…"
         loading={deleteMutation.isPending}

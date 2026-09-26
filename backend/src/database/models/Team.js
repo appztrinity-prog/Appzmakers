@@ -59,10 +59,59 @@ class Team extends BaseModel {
           defaultValue: null,
           field: 'mentorship_topics',
         },
+        email: {
+          type: DataTypes.STRING(191),
+          allowNull: true,
+        },
+        phone: {
+          type: DataTypes.STRING(30),
+          allowNull: true,
+        },
+        location: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        website: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        linkedin: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        twitter: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        facebook: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        instagram: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        youtube: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        education: {
+          type: DataTypes.JSON,
+          allowNull: true,
+        },
+        achievements: {
+          type: DataTypes.JSON,
+          allowNull: true,
+        },
         section: {
           type: DataTypes.ENUM(...Object.values(TEAM_SECTION)),
           allowNull: false,
           defaultValue: TEAM_SECTION.FAMILY,
+        },
+        leadershipRole: {
+          type: DataTypes.STRING(150),
+          allowNull: true,
+          field: 'leadership_role',
         },
         displayOrder: {
           type: DataTypes.INTEGER.UNSIGNED,

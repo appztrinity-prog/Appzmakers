@@ -1265,6 +1265,18 @@ export function AdminTeam() {
       lead_image: '',
       description: '',
       mentorship_topics: '',
+      email: '',
+      phone: '',
+      location: '',
+      website: '',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      instagram: '',
+      youtube: '',
+      education: [{ degree: '', institution: '', year: '', description: '' }],
+      achievements: [{ title: '', year: '', description: '' }],
+      leadership_role: '',
       section: '',
       members: [{ name: '', position: '', image: '' }],
       case_study_ids: [],
@@ -1286,6 +1298,22 @@ export function AdminTeam() {
       lead_image: item.lead_image || '',
       description: item.description || '',
       mentorship_topics: item.mentorship_topics || '',
+      email: item.email || '',
+      phone: item.phone || '',
+      location: item.location || '',
+      website: item.website || '',
+      linkedin: item.linkedin || '',
+      twitter: item.twitter || '',
+      facebook: item.facebook || '',
+      instagram: item.instagram || '',
+      youtube: item.youtube || '',
+      education: Array.isArray(item.education) && item.education.length
+        ? item.education
+        : [{ degree: '', institution: '', year: '', description: '' }],
+      achievements: Array.isArray(item.achievements) && item.achievements.length
+        ? item.achievements
+        : [{ title: '', year: '', description: '' }],
+      leadership_role: item.leadership_role || '',
       section: item.section || 'family',
       members:
         Array.isArray(item.members) && item.members.length
@@ -1332,7 +1360,7 @@ export function AdminTeam() {
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Teams</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            Manage leadership mentors and AppZ Family teams (development, marketing, etc.).
+            Manage the Leadership team, Our mentors, and AppZ Family teams.
           </p>
         </div>
         <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 cursor-pointer">
@@ -1362,7 +1390,8 @@ export function AdminTeam() {
           }}
         >
           <option value="">All Sections</option>
-          <option value="leadership">Leadership Team</option>
+          <option value="executive">Leadership team</option>
+          <option value="leadership">Our mentors</option>
           <option value="family">AppZ Family</option>
         </select>
         <select
@@ -1425,7 +1454,11 @@ export function AdminTeam() {
                               : 'bg-sky-100 text-sky-700'
                           }`}
                         >
-                          {row.section === 'leadership' ? 'Leadership' : 'AppZ Family'}
+                          {row.section === 'executive'
+                            ? 'Leadership team'
+                            : row.section === 'leadership'
+                              ? 'Our mentors'
+                              : 'AppZ Family'}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -1502,7 +1535,11 @@ export function AdminTeam() {
                         : 'bg-sky-100 text-sky-700'
                     }`}
                   >
-                    {row.section === 'leadership' ? 'Leadership' : 'AppZ Family'}
+                    {row.section === 'executive'
+                      ? 'Leadership team'
+                      : row.section === 'leadership'
+                        ? 'Our mentors'
+                        : 'AppZ Family'}
                   </span>
                   <span className="rounded bg-gray-100 px-2 py-0.5 dark:bg-gray-700">
                     {(row.member_count ?? row.members?.length ?? 0)} members

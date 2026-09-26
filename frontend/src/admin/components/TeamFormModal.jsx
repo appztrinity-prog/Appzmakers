@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FaCheck, FaPlus, FaTimes, FaTrash, FaUserTie, FaUsers } from 'react-icons/fa';
+import { FaCheck, FaPlus, FaTimes, FaTrash, FaUserTie, FaUsers, FaBriefcase } from 'react-icons/fa';
 import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import TagInput from './TagInput';
@@ -13,9 +13,15 @@ const STATUS_OPTIONS = [
 
 const SECTION_OPTIONS = [
   {
+    value: 'executive',
+    label: 'Leadership team',
+    desc: 'CEO, CTO, managers, and other company leaders on About → Leadership team',
+    Icon: FaBriefcase,
+  },
+  {
     value: 'leadership',
-    label: 'Leadership Team',
-    desc: 'Mentors shown on About → Leadership Team',
+    label: 'Our mentors',
+    desc: 'Mentors shown on About → Our mentors',
     Icon: FaUserTie,
   },
   {
@@ -35,6 +41,18 @@ const EMPTY_FORM = {
   lead_image: '',
   description: '',
   mentorship_topics: '',
+  email: '',
+  phone: '',
+  location: '',
+  website: '',
+  linkedin: '',
+  twitter: '',
+  facebook: '',
+  instagram: '',
+  youtube: '',
+  education: [{ degree: '', institution: '', year: '', description: '' }],
+  achievements: [{ title: '', year: '', description: '' }],
+  leadership_role: '',
   section: '',
   members: [{ name: '', position: '', image: '' }],
   case_study_ids: [],
@@ -54,6 +72,65 @@ function slugify(text) {
 function topicsToString(value) {
   if (Array.isArray(value)) return value.filter(Boolean).join(', ');
   return String(value || '');
+}
+
+const EMPTY_EDU = { degree: '', institution: '', year: '', description: '' };
+const EMPTY_ACH = { title: '', year: '', description: '' };
+
+function asRows(value, emptyRow) {
+  if (!Array.isArray(value) || !value.length) return [{ ...emptyRow }];
+  return value.map((row) => ({ ...emptyRow, ...(row || {}) }));
+}
+
+function RepeatableBlock({ label, rows, onChange, emptyRow, fields, addLabel }) {
+  const updateRow = (index, key, value) => {
+    onChange(rows.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
+  };
+  const removeRow = (index) => {
+    const next = rows.filter((_, i) => i !== index);
+    onChange(next.length ? next : [{ ...emptyRow }]);
+  };
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
+        <button
+          type="button"
+          onClick={() => onChange([...(rows || []), { ...emptyRow }])}
+          className="text-xs font-semibold text-primary-700 hover:underline"
+        >
+          + {addLabel}
+        </button>
+      </div>
+      <div className="space-y-3">
+        {(rows || []).map((row, index) => (
+          <div key={index} className="rounded-xl border border-gray-100 p-3 dark:border-gray-700">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {fields.map((field) => (
+                <div key={field.name} className={field.wide ? 'sm:col-span-2' : ''}>
+                  <input
+                    className="input-field"
+                    placeholder={field.placeholder}
+                    value={row[field.name] || ''}
+                    onChange={(e) => updateRow(index, field.name, e.target.value)}
+                  />
+                </div>
+              ))}
+            </div>
+            {(rows || []).length > 1 && (
+              <button
+                type="button"
+                onClick={() => removeRow(index)}
+                className="mt-2 text-xs font-semibold text-rose-500"
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function FieldLabel({ children, required, htmlFor }) {
@@ -208,7 +285,9 @@ export default function TeamFormModal({
   const [step, setStep] = useState('pick'); // pick | form
 
   const isEdit = Boolean(editItem);
+  const isExecutive = form.section === 'executive';
   const isLeadership = form.section === 'leadership';
+  const isPerson = isExecutive || isLeadership;
   const isFamily = form.section === 'family';
 
   const { data: caseStudiesData } = useQuery({
@@ -247,6 +326,8 @@ export default function TeamFormModal({
       ...EMPTY_FORM,
       ...(initialForm || {}),
       mentorship_topics: topicsToString(initialForm?.mentorship_topics),
+      education: asRows(initialForm?.education, EMPTY_EDU),
+      achievements: asRows(initialForm?.achievements, EMPTY_ACH),
       members:
         Array.isArray(initialForm?.members) && initialForm.members.length
           ? initialForm.members.map((m) => ({
@@ -269,7 +350,7 @@ export default function TeamFormModal({
   const setField = (name, value) => {
     setForm((prev) => {
       const next = { ...prev, [name]: value };
-      if (isLeadership && name === 'lead_name') {
+      if (isPerson && name === 'lead_name') {
         next.name = value;
       }
       return next;
@@ -318,15 +399,19 @@ export default function TeamFormModal({
     const next = {};
 
     if (!form.section) {
-      next.section = 'Choose Leadership Team or AppZ Family';
+      next.section = 'Choose Leadership team, Our mentors, or AppZ Family';
       setErrors(next);
       setStep('pick');
       return false;
     }
 
-    if (isLeadership) {
-      if (!String(form.lead_name || '').trim()) next.lead_name = 'Mentor name is required';
-      if (!String(form.lead_position || '').trim()) {
+    if (isPerson) {
+      if (!String(form.lead_name || '').trim()) {
+        next.lead_name = isExecutive ? 'Name is required' : 'Mentor name is required';
+      }
+      if (isExecutive) {
+        if (!String(form.leadership_role || '').trim()) next.leadership_role = 'Role is required';
+      } else if (!String(form.lead_position || '').trim()) {
         next.lead_position = 'Mentor position is required';
       }
     } else {
@@ -355,14 +440,17 @@ export default function TeamFormModal({
       display_order: Number(form.display_order) || 0,
     };
 
-    if (isLeadership) {
+    if (isPerson) {
       payload.name = mentorName;
       payload.slug = form.slug || slugify(mentorName);
       payload.lead_name = mentorName;
-      payload.lead_position = String(form.lead_position || '').trim();
+      payload.lead_position = isExecutive
+        ? String(form.leadership_role || '').trim()
+        : String(form.lead_position || '').trim();
       payload.lead_image = form.lead_image || '';
       payload.description = form.description || '';
-      payload.mentorship_topics = form.mentorship_topics || '';
+      payload.mentorship_topics = isLeadership ? form.mentorship_topics || '' : '';
+      payload.leadership_role = isExecutive ? String(form.leadership_role || '').trim() : '';
       payload.logo = '';
       payload.members = [];
       payload.case_study_ids = [];
@@ -385,14 +473,18 @@ export default function TeamFormModal({
 
   const sectionMeta = SECTION_OPTIONS.find((o) => o.value === form.section);
   const title = isEdit
-    ? isLeadership
-      ? 'Edit mentor'
-      : 'Edit team'
-    : isLeadership
-      ? 'Add mentor'
-      : isFamily
-        ? 'Add AppZ Family team'
-        : 'Add team';
+    ? isExecutive
+      ? 'Edit leadership member'
+      : isLeadership
+        ? 'Edit mentor'
+        : 'Edit team'
+    : isExecutive
+      ? 'Add leadership member'
+      : isLeadership
+        ? 'Add mentor'
+        : isFamily
+          ? 'Add AppZ Family team'
+          : 'Add team';
 
   return (
     <Modal
@@ -405,8 +497,10 @@ export default function TeamFormModal({
       subtitle={
         step === 'pick'
           ? 'Choose where this entry should appear on the About page.'
-          : isLeadership
-            ? 'Mentor profile shown on About → Leadership Team.'
+          : isExecutive
+            ? 'Company leader shown on About → Leadership team.'
+            : isLeadership
+              ? 'Mentor profile shown on About → Our mentors.'
             : 'Team logo, lead, members, case studies, and services.'
       }
     >
@@ -444,7 +538,7 @@ export default function TeamFormModal({
             </section>
           )}
 
-          {step === 'form' && isLeadership && (
+          {step === 'form' && isPerson && (
             <>
               {!isEdit && (
                 <div className="flex items-center justify-between rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm dark:border-blue-900 dark:bg-blue-950/30">
@@ -462,10 +556,27 @@ export default function TeamFormModal({
               )}
 
               <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
-                <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Mentor</h3>
+                <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+                  {isExecutive ? 'Leadership member' : 'Mentor'}
+                </h3>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  {isExecutive && (
+                    <div className="sm:col-span-2">
+                      <FieldLabel required htmlFor="leader-role">Role</FieldLabel>
+                      <input
+                        id="leader-role"
+                        className={`input-field ${errors.leadership_role ? '!border-rose-400' : ''}`}
+                        value={form.leadership_role || ''}
+                        onChange={(e) => setField('leadership_role', e.target.value)}
+                        placeholder="e.g. CEO, CTO, Engineering Manager"
+                      />
+                      {errors.leadership_role && (
+                        <p className="mt-1 text-xs text-rose-500">{errors.leadership_role}</p>
+                      )}
+                    </div>
+                  )}
                   <div className="sm:col-span-2">
-                    <FieldLabel required htmlFor="mentor-name">Mentor name</FieldLabel>
+                    <FieldLabel required htmlFor="mentor-name">{isExecutive ? 'Name' : 'Mentor name'}</FieldLabel>
                     <input
                       id="mentor-name"
                       className={`input-field ${errors.lead_name ? '!border-rose-400' : ''}`}
@@ -479,6 +590,7 @@ export default function TeamFormModal({
                     )}
                   </div>
 
+                  {!isExecutive && (
                   <div className="sm:col-span-2">
                     <FieldLabel required htmlFor="mentor-position">Mentor position</FieldLabel>
                     <input
@@ -492,10 +604,11 @@ export default function TeamFormModal({
                       <p className="mt-1 text-xs text-rose-500">{errors.lead_position}</p>
                     )}
                   </div>
+                  )}
 
                   <div className="sm:col-span-2">
                     <ImageUploadField
-                      label="Mentor image"
+                      label={isExecutive ? 'Profile photo' : 'Mentor image'}
                       value={form.lead_image}
                       onChange={(v) => setField('lead_image', v)}
                       folder="team"
@@ -504,17 +617,22 @@ export default function TeamFormModal({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <FieldLabel htmlFor="mentor-message">Mentor message</FieldLabel>
+                    <FieldLabel htmlFor="mentor-message">{isExecutive ? 'About' : 'Mentor message'}</FieldLabel>
                     <textarea
                       id="mentor-message"
                       rows={4}
                       className="input-field resize-y"
                       value={form.description}
                       onChange={(e) => setField('description', e.target.value)}
-                      placeholder="A short message or mentoring philosophy from this mentor"
+                      placeholder={
+                        isExecutive
+                          ? 'Short introduction for this leader'
+                          : 'A short message or mentoring philosophy from this mentor'
+                      }
                     />
                   </div>
 
+                  {isLeadership && (
                   <div className="sm:col-span-2">
                     <TagInput
                       label="Mentorship topics"
@@ -524,7 +642,103 @@ export default function TeamFormModal({
                       hint="Examples: Product strategy, Career growth, Cloud architecture"
                     />
                   </div>
+                  )}
                 </div>
+              </section>
+
+              <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
+                <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Contact details</h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <FieldLabel htmlFor="mentor-email">Email</FieldLabel>
+                    <input
+                      id="mentor-email"
+                      type="email"
+                      className="input-field"
+                      value={form.email}
+                      onChange={(e) => setField('email', e.target.value)}
+                      placeholder="name@company.com"
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel htmlFor="mentor-phone">Phone</FieldLabel>
+                    <input
+                      id="mentor-phone"
+                      className="input-field"
+                      value={form.phone}
+                      onChange={(e) => setField('phone', e.target.value)}
+                      placeholder="+94 77 000 0000"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <FieldLabel htmlFor="mentor-location">Location</FieldLabel>
+                    <input
+                      id="mentor-location"
+                      className="input-field"
+                      value={form.location}
+                      onChange={(e) => setField('location', e.target.value)}
+                      placeholder="Colombo, Sri Lanka"
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
+                <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Social media</h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {[
+                    ['website', 'Website', 'https://'],
+                    ['linkedin', 'LinkedIn', 'https://linkedin.com/in/'],
+                    ['twitter', 'X / Twitter', 'https://x.com/'],
+                    ['facebook', 'Facebook', 'https://facebook.com/'],
+                    ['instagram', 'Instagram', 'https://instagram.com/'],
+                    ['youtube', 'YouTube', 'https://youtube.com/'],
+                  ].map(([name, label, placeholder]) => (
+                    <div key={name}>
+                      <FieldLabel htmlFor={`mentor-${name}`}>{label}</FieldLabel>
+                      <input
+                        id={`mentor-${name}`}
+                        className="input-field"
+                        value={form[name] || ''}
+                        onChange={(e) => setField(name, e.target.value)}
+                        placeholder={placeholder}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
+                <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Education qualification</h3>
+                <RepeatableBlock
+                  label="Qualifications"
+                  rows={form.education}
+                  onChange={(education) => setField('education', education)}
+                  emptyRow={EMPTY_EDU}
+                  addLabel="Add qualification"
+                  fields={[
+                    { name: 'degree', placeholder: 'Degree / qualification' },
+                    { name: 'institution', placeholder: 'Institution' },
+                    { name: 'year', placeholder: 'Year' },
+                    { name: 'description', placeholder: 'Details (optional)', wide: true },
+                  ]}
+                />
+              </section>
+
+              <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
+                <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Achievements</h3>
+                <RepeatableBlock
+                  label="Highlights"
+                  rows={form.achievements}
+                  onChange={(achievements) => setField('achievements', achievements)}
+                  emptyRow={EMPTY_ACH}
+                  addLabel="Add achievement"
+                  fields={[
+                    { name: 'title', placeholder: 'Achievement title' },
+                    { name: 'year', placeholder: 'Year' },
+                    { name: 'description', placeholder: 'Details (optional)', wide: true },
+                  ]}
+                />
               </section>
 
               <PublishFields form={form} setField={setField} />
@@ -743,9 +957,11 @@ export default function TeamFormModal({
                 ? 'Saving…'
                 : isEdit
                   ? 'Save changes'
-                  : isLeadership
-                    ? 'Create mentor'
-                    : 'Create team'}
+                  : isExecutive
+                    ? 'Create leadership member'
+                    : isLeadership
+                      ? 'Create mentor'
+                      : 'Create team'}
             </button>
           )}
         </div>

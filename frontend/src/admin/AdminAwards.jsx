@@ -158,9 +158,9 @@ export default function AdminAwards() {
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Awards</h1>
+          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Awards and Participants</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Awards shown on About Us. Active records appear publicly.
+            Shown on About Us → Awards and Participants. Active records appear publicly.
           </p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary flex items-center justify-center gap-2 !px-4 !py-2 text-sm">
@@ -256,7 +256,7 @@ export default function AdminAwards() {
         open={showForm}
         onClose={() => { setShowForm(false); setEditItem(null); }}
         title={editItem ? 'Edit award' : 'Add award'}
-        subtitle="Active awards appear on the About Us Awards page."
+        subtitle="Active records appear on the About Us Awards and Participants page."
         size="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">

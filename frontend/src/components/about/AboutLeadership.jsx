@@ -2,6 +2,19 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaSearch } from 'react-icons/fa';
+import {
+  FaEnvelope,
+  FaPhone,
+  FaLocationDot,
+  FaGlobe,
+  FaGraduationCap,
+  FaTrophy,
+  FaLinkedinIn,
+  FaXTwitter,
+  FaFacebookF,
+  FaInstagram,
+  FaYoutube,
+} from 'react-icons/fa6';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 function normalizeQuery(value) {
@@ -28,6 +41,10 @@ function teamMatchesQuery(team, query) {
     team.description,
     team.lead_name,
     team.lead_position,
+    team.email,
+    team.location,
+    ...(team.education || []).flatMap((item) => [item.degree, item.institution, item.description]),
+    ...(team.achievements || []).flatMap((item) => [item.title, item.description]),
     ...topicsList(team),
     ...(team.members || []).flatMap((m) => [m.name, m.position]),
     ...(team.services || []).map((s) => s.title),
@@ -80,54 +97,234 @@ function PersonCard({ name, position, photo, badge, delay = 0 }) {
   );
 }
 
-function MentorCard({ mentor, delay = 0 }) {
+const LEADERSHIP_ROLE_ORDER = [
+  { value: 'ceo', label: 'CEO' },
+  { value: 'cto', label: 'CTO' },
+  { value: 'coo', label: 'COO' },
+  { value: 'cfo', label: 'CFO' },
+  { value: 'manager', label: 'Managers' },
+  { value: 'other', label: 'Other leadership' },
+];
+
+function roleLabel(role) {
+  return LEADERSHIP_ROLE_ORDER.find((item) => item.value === role)?.label || '';
+}
+
+function MentorCard({ mentor, delay = 0, profileBasePath = '/about/leadership-team', eyebrow = 'Mentor' }) {
   const name = mentor.lead_name || mentor.name;
-  const position = mentor.lead_position || 'Mentor';
+  const position = mentor.lead_position || eyebrow;
   const photo = mentor.lead_image;
-  const message = mentor.description || '';
-  const topics = topicsList(mentor);
   const img = resolveMediaUrl(photo);
+  const href = `${profileBasePath}/${mentor.slug || mentor.id}`;
+  const typedRole = String(mentor.leadership_role || '').trim();
+  const knownRole = roleLabel(typedRole.toLowerCase());
+  const badge = knownRole || typedRole || eyebrow;
+  const positionText = String(position || '').trim();
+  const showPosition = positionText && positionText.toLowerCase() !== badge.toLowerCase();
 
   return (
-    <motion.article
+    <motion.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay }}
-      className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5"
     >
-      <div className="grid gap-0 sm:grid-cols-[220px_1fr]">
-        <div className="relative min-h-[240px] bg-slate-100">
+      <Link
+        to={href}
+        className="group block overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+      >
+        <div className="relative overflow-hidden bg-slate-100">
           {img ? (
-            <img src={img} alt={name} loading="lazy" className="h-full w-full object-cover" />
+            <img
+              src={img}
+              alt={name}
+              loading="lazy"
+              className="h-64 w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            />
           ) : (
-            <div className="flex h-full min-h-[240px] items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-5xl font-bold text-slate-400">
+            <div className="flex h-64 w-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-5xl font-bold text-slate-400">
               {(name || '?').charAt(0).toUpperCase()}
             </div>
           )}
         </div>
-        <div className="flex flex-col justify-center p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34D399]">Mentor</p>
-          <h3 className="mt-2 text-2xl font-bold text-[#0A1F44]">{name}</h3>
-          <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{position}</p>
-          {message ? (
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">{message}</p>
-          ) : null}
-          {topics.length > 0 ? (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {topics.map((topic) => (
-                <span
-                  key={topic}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600"
-                >
-                  {topic}
-                </span>
-              ))}
-            </div>
-          ) : null}
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#34D399]">{badge}</p>
+          <h3 className="mt-1.5 text-lg font-bold text-[#0A1F44]">{name}</h3>
+          {showPosition ? <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{positionText}</p> : null}
         </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+export function AboutMentorProfile({
+  mentor,
+  listPath = '/about/leadership-team',
+  listLabel = 'Our mentors',
+  eyebrow = 'Our mentors',
+  showTopics = true,
+}) {
+  const name = mentor.lead_name || mentor.name;
+  const typedRole = String(mentor.leadership_role || '').trim();
+  const knownRole = roleLabel(typedRole.toLowerCase());
+  const roleText = knownRole || typedRole;
+  const position = mentor.lead_position || (showTopics ? 'Mentor' : '');
+  const showPosition = position && position.toLowerCase() !== (roleText || eyebrow).toLowerCase();
+  const message = mentor.description || '';
+  const topics = topicsList(mentor);
+  const img = resolveMediaUrl(mentor.lead_image);
+  const education = (mentor.education || []).filter((item) => item?.degree || item?.institution);
+  const achievements = (mentor.achievements || []).filter((item) => item?.title);
+  const socials = [
+    { href: mentor.linkedin, label: 'LinkedIn', icon: FaLinkedinIn },
+    { href: mentor.twitter, label: 'X', icon: FaXTwitter },
+    { href: mentor.facebook, label: 'Facebook', icon: FaFacebookF },
+    { href: mentor.instagram, label: 'Instagram', icon: FaInstagram },
+    { href: mentor.youtube, label: 'YouTube', icon: FaYoutube },
+    { href: mentor.website, label: 'Website', icon: FaGlobe },
+  ].filter((item) => item.href);
+  const phoneHref = mentor.phone ? `tel:${String(mentor.phone).replace(/\s/g, '')}` : '';
+  const mailHref = mentor.email ? `mailto:${mentor.email}` : '';
+
+  return (
+    <section className="section-padding bg-[#F8FAFC]">
+      <div className="container-custom">
+        <Link
+          to={listPath}
+          className="inline-flex items-center text-sm font-semibold text-[#0F4ED8] hover:underline"
+        >
+          ← {listLabel}
+        </Link>
+
+        <article className="mx-auto mt-6 max-w-4xl overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5">
+          <div className="grid gap-0 md:grid-cols-[320px_1fr]">
+            <div className="min-h-[320px] bg-slate-100">
+              {img ? (
+                <img src={img} alt={name} className="h-full w-full object-cover object-top" />
+              ) : (
+                <div className="flex h-full min-h-[320px] items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-6xl font-bold text-slate-400">
+                  {(name || '?').charAt(0).toUpperCase()}
+                </div>
+              )}
+            </div>
+            <div className="flex flex-col justify-center p-6 sm:p-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34D399]">
+                {roleText || eyebrow}
+              </p>
+              <h1 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">{name}</h1>
+              {showPosition ? <p className="mt-2 text-base font-semibold text-[#0F4ED8]">{position}</p> : null}
+              {message ? (
+                <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {message}
+                </p>
+              ) : null}
+              {showTopics && topics.length > 0 ? (
+                <div className="mt-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Mentorship topics</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {topics.map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {socials.length > 0 ? (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {socials.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={item.label}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-[#0A1F44] transition hover:border-[#0F4ED8] hover:text-[#0F4ED8]"
+                      >
+                        <Icon />
+                      </a>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </article>
+
+        {(mentor.email || mentor.phone || mentor.location) && (
+          <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="text-2xl font-bold text-[#0A1F44]">Contact details</h2>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {mentor.email ? (
+                <a href={mailHref} className="flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]"><FaEnvelope /></span>
+                  <span className="text-sm text-slate-600">{mentor.email}</span>
+                </a>
+              ) : null}
+              {mentor.phone ? (
+                <a href={phoneHref} className="flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]"><FaPhone /></span>
+                  <span className="text-sm text-slate-600">{mentor.phone}</span>
+                </a>
+              ) : null}
+              {mentor.location ? (
+                <div className="flex items-center gap-3 rounded-xl p-2">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]"><FaLocationDot /></span>
+                  <span className="text-sm text-slate-600">{mentor.location}</span>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        )}
+
+        {education.length > 0 && (
+          <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+                <FaGraduationCap />
+              </span>
+              <h2 className="text-2xl font-bold text-[#0A1F44]">Education qualification</h2>
+            </div>
+            <ol className="relative space-y-6 border-l border-slate-200 pl-6">
+              {education.map((item, index) => (
+                <li key={`${item.degree}-${index}`}>
+                  <p className="font-bold text-[#0A1F44]">{item.degree}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">
+                    {[item.institution, item.year].filter(Boolean).join(' · ')}
+                  </p>
+                  {item.description ? <p className="mt-2 text-sm text-slate-600">{item.description}</p> : null}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {achievements.length > 0 && (
+          <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+                <FaTrophy />
+              </span>
+              <h2 className="text-2xl font-bold text-[#0A1F44]">Achievements</h2>
+            </div>
+            <ul className="space-y-4">
+              {achievements.map((item, index) => (
+                <li key={`${item.title}-${index}`} className="rounded-2xl bg-[#F8FAFC] p-4">
+                  <p className="font-bold text-[#0A1F44]">{item.title}</p>
+                  {item.year ? <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{item.year}</p> : null}
+                  {item.description ? <p className="mt-2 text-sm text-slate-600">{item.description}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
-    </motion.article>
+    </section>
   );
 }
 
@@ -139,15 +336,20 @@ export default function AboutLeadership({
   teams = [],
   team = [],
   sectionId = 'leadership',
-  badge = 'Leadership Team',
-  title = 'Our mentors & leaders',
-  emptyMessage = 'Leadership team details coming soon.',
+  badge = 'Our mentors',
+  title = 'Our mentors',
+  emptyMessage = 'Mentors will appear here once published.',
   searchPlaceholder = 'Search by name, role, or team…',
   noResultsMessage = 'No teams or people match your search.',
+  layout = 'auto',
+  profileBasePath = '/about/leadership-team',
+  cardEyebrow = 'Mentor',
+  groupByRole = false,
+  teamCards = false,
 }) {
   const [search, setSearch] = useState('');
   const query = normalizeQuery(search);
-  const isMentorsView = sectionId === 'leadership';
+  const isPeopleView = layout === 'people' || sectionId === 'leadership' || groupByRole;
 
   const filteredTeams = useMemo(
     () => (Array.isArray(teams) ? teams.filter((t) => teamMatchesQuery(t, query)) : []),
@@ -193,11 +395,75 @@ export default function AboutLeadership({
 
         {showNoResults ? (
           <p className="text-center text-slate-500">{noResultsMessage}</p>
-        ) : hasTeams && isMentorsView ? (
-          <div className="mx-auto grid max-w-5xl gap-6">
+        ) : hasTeams && isPeopleView && groupByRole ? (
+          <div className="mx-auto max-w-5xl space-y-12">
+            {LEADERSHIP_ROLE_ORDER.map((group) => {
+              const people = filteredTeams.filter(
+                (person) => (person.leadership_role || 'other') === group.value
+              );
+              if (!people.length) return null;
+              return (
+                <div key={group.value}>
+                  <h3 className="mb-5 text-xl font-bold text-[#0A1F44]">{group.label}</h3>
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {people.map((person, i) => (
+                      <MentorCard
+                        key={person.id || person.slug}
+                        mentor={person}
+                        delay={i * 0.05}
+                        profileBasePath={profileBasePath}
+                        eyebrow={cardEyebrow}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : hasTeams && isPeopleView ? (
+          <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredTeams.map((t, i) => (
-              <MentorCard key={t.id || t.slug} mentor={t} delay={i * 0.05} />
+              <MentorCard
+                key={t.id || t.slug}
+                mentor={t}
+                delay={i * 0.05}
+                profileBasePath={profileBasePath}
+                eyebrow={cardEyebrow}
+              />
             ))}
+          </div>
+        ) : hasTeams && teamCards ? (
+          <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredTeams.map((t, i) => {
+              const logo = resolveMediaUrl(t.logo);
+              return (
+                <motion.div
+                  key={t.id || t.slug}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05 }}
+                >
+                  <Link
+                    to={`/about/appz-family/${t.slug || t.id}`}
+                    className="group flex h-full flex-col items-center rounded-2xl border border-slate-100 bg-white p-6 text-center shadow-lg shadow-primary-900/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                  >
+                    {logo ? (
+                      <img
+                        src={logo}
+                        alt=""
+                        className="h-24 w-24 rounded-2xl border border-slate-100 object-cover shadow-sm"
+                      />
+                    ) : (
+                      <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 text-3xl font-bold text-slate-400">
+                        {(t.name || '?').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <h3 className="mt-4 text-lg font-bold text-[#0A1F44]">{t.name}</h3>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         ) : hasTeams ? (
           <div className="space-y-14">

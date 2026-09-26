@@ -353,8 +353,9 @@ export const homeApi = {
           .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
         // Section is team-level: leadership → About Leadership; family → About AppZ Family
+        const executiveTeams = allTeams.filter((t) => t.section === 'executive');
         const leadershipTeams = allTeams.filter((t) => t.section === 'leadership');
-        const appzFamilyTeams = allTeams.filter((t) => t.section !== 'leadership');
+        const appzFamilyTeams = allTeams.filter((t) => t.section === 'family');
 
         return {
           success: true,
@@ -363,6 +364,7 @@ export const homeApi = {
             values: [],
             timeline: [],
             achievements: [],
+            executiveTeams,
             leadershipTeams,
             appzFamilyTeams,
             boardOfDirectors: (directors.data || []).map((d) => ({
@@ -415,6 +417,7 @@ export const homeApi = {
             values: active(mock.raw('about_values')),
             timeline: active(mock.raw('about_timeline')),
             achievements: active(mock.raw('about_achievements')),
+            executiveTeams: [],
             leadershipTeams: [],
             appzFamilyTeams: [],
             boardOfDirectors: active(mock.raw('board_of_directors')),

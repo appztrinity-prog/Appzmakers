@@ -8,13 +8,13 @@ export default function AboutAwards({ awards = [] }) {
     <section id="awards" className="scroll-mt-44 section-padding bg-[#F8FAFC]">
       <div className="container-custom">
         <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#34D399]">Awards & Certifications</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#34D399]">Awards and Participants</p>
           <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">Recognition for excellence</h2>
         </div>
 
         {list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center text-slate-500">
-            Awards will appear here once they are published.
+            Awards and Participants will appear here once they are published.
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

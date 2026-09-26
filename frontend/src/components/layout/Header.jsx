@@ -305,10 +305,10 @@ export default function Header() {
                 <Link
                   to="/contact"
                   onMouseEnter={scheduleCloseMega}
-                  className={`inline-flex h-11 min-w-[124px] items-center justify-center rounded-xl border bg-white px-4 text-sm font-semibold whitespace-nowrap transition-all duration-200 xl:h-12 xl:min-w-[132px] xl:px-5 xl:text-[15px] ${
+                  className={`inline-flex h-11 min-w-[124px] items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-primary-900 shadow-[0_4px_14px_rgba(35,213,171,0.22)] transition-all duration-200 xl:h-12 xl:min-w-[132px] xl:px-5 xl:text-[15px] ${
                     isActive(location.pathname, '/contact')
-                      ? 'border-primary-400 text-primary-700 shadow-sm'
-                      : 'border-slate-200 text-slate-700 hover:border-primary-300 hover:text-primary-700'
+                      ? 'bg-accent-500'
+                      : 'bg-accent-400 hover:bg-accent-500'
                   }`}
                 >
                   Contact Us
@@ -459,10 +459,10 @@ export default function Header() {
                     <Link
                       to="/contact"
                       onClick={closeMobile}
-                      className={`flex w-full items-center justify-center rounded-xl border bg-white px-5 py-3.5 text-[15px] font-semibold transition-colors ${
+                      className={`flex w-full items-center justify-center rounded-xl px-5 py-3.5 text-[15px] font-semibold text-primary-900 shadow-[0_4px_14px_rgba(35,213,171,0.22)] transition-colors ${
                         isActive(location.pathname, '/contact')
-                          ? 'border-primary-400 text-primary-700'
-                          : 'border-slate-200 text-slate-700 hover:border-primary-300 hover:text-primary-700'
+                          ? 'bg-accent-500'
+                          : 'bg-accent-400 hover:bg-accent-500'
                       }`}
                     >
                       Contact Us

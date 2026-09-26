@@ -21,10 +21,11 @@ export const aboutHero = {
 export const aboutNavTabs = [
   { id: 'overview', label: 'Overview', href: '/about/overview' },
   { id: 'corporate-info', label: 'Corporate Info', href: '/about/company-info' },
-  { id: 'leadership', label: 'Leadership Team', href: '/about/leadership-team' },
+  { id: 'company-leadership', label: 'Leadership team', href: '/about/company-leadership' },
+  { id: 'leadership', label: 'Our mentors', href: '/about/leadership-team' },
   { id: 'appz-family', label: 'AppZ Family', href: '/about/appz-family' },
-  { id: 'director', label: 'Director', href: '/about/director' },
-  { id: 'awards', label: 'Awards', href: '/about/awards' },
+  { id: 'director', label: 'Founder', href: '/about/founder' },
+  { id: 'awards', label: 'Awards and Participants', href: '/about/awards' },
 ];
 
 export const aboutCoreValues = [

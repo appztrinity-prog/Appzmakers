@@ -7,9 +7,10 @@ import { HTTP_STATUS, MESSAGES } from '../constants/index.js';
  */
 export const globalRateLimiter = rateLimit({
   windowMs: env.rateLimit.windowMs,
-  max: env.rateLimit.max,
+  max: env.isDevelopment ? 10000 : env.rateLimit.max,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => env.isDevelopment || req.method === 'OPTIONS',
   message: {
     success: false,
     message: MESSAGES.RATE_LIMIT,
