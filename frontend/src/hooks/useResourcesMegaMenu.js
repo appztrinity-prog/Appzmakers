@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { publicApi } from '../api/services';
+import { resourcesCategories, resourcesQuickLinks } from '../data/resourcesMenuData';
 
 const ITEM_LIMIT = 8;
 
@@ -45,17 +46,32 @@ function mapEventItem(event) {
   };
 }
 
+function withStaticPaths(category) {
+  return {
+    ...category,
+    items: (category.items || []).map((item, index) => ({
+      ...item,
+      path: item.path || `${category.ctaPath || '/blog'}#${category.id}-${index}`,
+    })),
+  };
+}
+
+const STATIC_CATEGORIES = resourcesCategories.map(withStaticPaths);
+const STATIC_QUICK_LINKS = resourcesQuickLinks;
+
 export function useResourcesMegaMenu() {
   const blogsQuery = useQuery({
     queryKey: ['resources-menu-blogs'],
     queryFn: () => publicApi.getBlogs({ limit: ITEM_LIMIT }),
     staleTime: 5 * 60 * 1000,
+    retry: 1,
   });
 
   const upcomingQuery = useQuery({
     queryKey: ['resources-menu-events-upcoming'],
     queryFn: () => publicApi.getUpcomingEvents({ limit: ITEM_LIMIT }),
     staleTime: 5 * 60 * 1000,
+    retry: 1,
   });
 
   const upcoming = upcomingQuery.data?.data || [];
@@ -64,15 +80,16 @@ export function useResourcesMegaMenu() {
     queryFn: () => publicApi.getPastEvents({ limit: ITEM_LIMIT }),
     staleTime: 5 * 60 * 1000,
     enabled: upcomingQuery.isSuccess && upcoming.length === 0,
+    retry: 1,
   });
 
   return useMemo(() => {
     const blogs = (blogsQuery.data?.data || []).map(mapBlogItem);
     const events = (upcoming.length ? upcoming : pastQuery.data?.data || []).map(mapEventItem);
 
-    const categories = [];
+    const liveCategories = [];
     if (blogs.length) {
-      categories.push({
+      liveCategories.push({
         id: 'blogs',
         label: 'Blogs',
         icon: 'FaBookOpen',
@@ -84,7 +101,7 @@ export function useResourcesMegaMenu() {
       });
     }
     if (events.length) {
-      categories.push({
+      liveCategories.push({
         id: 'events',
         label: 'Events',
         icon: 'FaCalendarDays',
@@ -98,17 +115,21 @@ export function useResourcesMegaMenu() {
       });
     }
 
-    const quickLinks = [];
-    if (blogs.length) quickLinks.push({ label: 'Blogs', path: '/blog' });
-    if (events.length) quickLinks.push({ label: 'Events', path: '/events' });
-
     const isLoading = blogsQuery.isLoading || upcomingQuery.isLoading || pastQuery.isLoading;
-    const hasResources = categories.length > 0;
+    // Always keep Resources available. Prefer live CMS data; fall back to static menu
+    // when the API is empty/unreachable (common on first Vercel deploy).
+    const categories = liveCategories.length ? liveCategories : STATIC_CATEGORIES;
+    const quickLinks = liveCategories.length
+      ? [
+          ...(blogs.length ? [{ label: 'Blogs', path: '/blog' }] : []),
+          ...(events.length ? [{ label: 'Events', path: '/events' }] : []),
+        ]
+      : STATIC_QUICK_LINKS;
 
     return {
       categories,
       quickLinks,
-      hasResources,
+      hasResources: true,
       defaultPath: blogs.length ? '/blog' : events.length ? '/events' : '/blog',
       isLoading,
     };

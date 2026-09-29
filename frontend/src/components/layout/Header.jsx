@@ -48,7 +48,7 @@ function isNavItemActive(link, pathname, activeMegaMenu) {
 }
 
 export default function Header() {
-  const { hasResources, isLoading: resourcesLoading } = useResourcesMegaMenu();
+  const { hasResources } = useResourcesMegaMenu();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState(null);
@@ -214,10 +214,8 @@ export default function Header() {
     setResourcesMobileDrawerOpen(false);
   };
 
-  const visibleNavLinks = navLinks.filter((link) => {
-    if (link.megaMenu === 'resources') return hasResources || resourcesLoading;
-    return true;
-  });
+  // Resources stays visible even when blogs/events APIs are empty or unreachable.
+  const visibleNavLinks = navLinks;
 
   const handleMegaToggle = (type) => {
     clearCloseTimer();
