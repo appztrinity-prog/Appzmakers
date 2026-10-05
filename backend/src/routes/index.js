@@ -47,6 +47,8 @@ import adminCountriesRoutes from './adminCountries.routes.js';
 import adminCountryManagersRoutes from './adminCountryManagers.routes.js';
 import consultationsRoutes from './consultations.routes.js';
 import adminConsultationsRoutes from './adminConsultations.routes.js';
+import productRequestsRoutes from './productRequests.routes.js';
+import adminProductRequestsRoutes from './adminProductRequests.routes.js';
 import newsletterRoutes from './newsletter.routes.js';
 import adminNewsletterRoutes from './adminNewsletter.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
@@ -144,6 +146,9 @@ router.use('/admin/country-managers', adminCountryManagersRoutes);
 // Consultation Bookings (public + admin)
 router.use('/consultations', consultationsRoutes);
 router.use('/admin/consultations', adminConsultationsRoutes);
+
+router.use('/product-requests', productRequestsRoutes);
+router.use('/admin/product-requests', adminProductRequestsRoutes);
 
 // Newsletter (public + admin)
 router.use('/newsletter', newsletterRoutes);

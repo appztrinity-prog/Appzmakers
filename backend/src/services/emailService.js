@@ -646,6 +646,77 @@ export const sendNewsletterCampaignEmail = async ({
   });
 };
 
+const productOtpPurposeLabel = (purpose) => {
+  if (purpose === 'product_book_demo') return 'Book Demo';
+  if (purpose === 'product_order') return 'Order Product';
+  return 'Product request';
+};
+
+export const sendProductRequestOtpEmail = async ({ email, otp, purpose }) => {
+  const label = productOtpPurposeLabel(purpose);
+  return sendMail({
+    to: email,
+    subject: `AppZ Makers — ${label} email verification code`,
+    html: `
+      <p>Hello,</p>
+      <p>Use this verification code to continue your <strong>${escapeHtml(label)}</strong> request:</p>
+      <p style="font-size:28px;font-weight:bold;letter-spacing:4px;">${escapeHtml(otp)}</p>
+      <p>This code expires in 10 minutes. If you did not request this, you can ignore this email.</p>
+    `,
+    text: `Your AppZ Makers verification code for ${label}: ${otp}. Expires in 10 minutes.`,
+  });
+};
+
+const productRequestTypeLabel = (type) =>
+  type === 'book_demo' ? 'Book Demo' : 'Order Product';
+
+export const sendProductRequestConfirmationEmail = async (request) => {
+  const label = productRequestTypeLabel(request.requestType);
+  const productName = request.product?.name || 'Product';
+
+  return sendMail({
+    to: request.email,
+    subject: `${label} request received — ${request.requestNumber}`,
+    html: `
+      <p>Hello ${escapeHtml(request.fullName)},</p>
+      <p>Thank you for your <strong>${escapeHtml(label)}</strong> request for <strong>${escapeHtml(productName)}</strong>.</p>
+      <p>Reference: <strong>${escapeHtml(request.requestNumber)}</strong></p>
+      <p>Our team will contact you shortly. No payment was collected through this form.</p>
+    `,
+    text: `Hello ${request.fullName}, we received your ${label} request (${request.requestNumber}) for ${productName}.`,
+  });
+};
+
+export const sendProductRequestAdminNotificationEmail = async (
+  request,
+  adminEmail
+) => {
+  if (!adminEmail) {
+    logger.warn('No admin email configured for product request notification');
+    return { sent: false };
+  }
+
+  const label = productRequestTypeLabel(request.requestType);
+  const productName = request.product?.name || 'Product';
+  const countryName = request.country || '';
+
+  return sendMail({
+    to: adminEmail,
+    subject: `New ${label} — ${request.requestNumber}`,
+    html: `
+      <p><strong>${escapeHtml(label)}</strong> — ${escapeHtml(request.requestNumber)}</p>
+      <ul>
+        <li>Product: ${escapeHtml(productName)}</li>
+        <li>Name: ${escapeHtml(request.fullName)}</li>
+        <li>Email: ${escapeHtml(request.email)}</li>
+        <li>Phone: ${escapeHtml(request.phone)}</li>
+        <li>Country: ${escapeHtml(countryName)}</li>
+      </ul>
+    `,
+    text: `${label} ${request.requestNumber} — ${request.fullName} (${productName})`,
+  });
+};
+
 export const sendEventRegistrationConfirmationEmail = async ({
   registration,
   event,
@@ -725,4 +796,7 @@ export default {
   sendNewsletterUnsubscribeEmail,
   sendNewsletterCampaignEmail,
   sendEventRegistrationConfirmationEmail,
+  sendProductRequestOtpEmail,
+  sendProductRequestConfirmationEmail,
+  sendProductRequestAdminNotificationEmail,
 };

@@ -42,6 +42,7 @@ import {
   AdminJobApplications, AdminEnquiries, AdminQuotations,
   AdminConsultations, AdminConsultants, AdminSettings,
 } from './admin/AdminPages';
+import AdminProductRequests from './admin/AdminProductRequests';
 import AdminFaqs from './admin/AdminFaqs';
 import AdminEmployeeTestimonials from './admin/AdminEmployeeTestimonials';
 import AdminNewsletter from './admin/AdminNewsletter';
@@ -145,6 +146,7 @@ export default function App() {
                 <Route path="enquiries" element={<AdminEnquiries />} />
                 <Route path="project-enquiries" element={<AdminEnquiries />} />
                 <Route path="quotation-requests" element={<AdminQuotations />} />
+                <Route path="product-requests" element={<AdminProductRequests />} />
                 <Route path="consultants" element={<AdminConsultants />} />
                 <Route path="consultations" element={<AdminConsultations />} />
                 <Route path="newsletter" element={<AdminNewsletter />} />

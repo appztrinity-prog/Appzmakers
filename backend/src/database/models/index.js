@@ -45,6 +45,8 @@ import DashboardNotification from './DashboardNotification.js';
 import NewsletterSubscriber from './NewsletterSubscriber.js';
 import NewsletterCampaign from './NewsletterCampaign.js';
 import NewsletterHistory from './NewsletterHistory.js';
+import EmailOtpChallenge from './EmailOtpChallenge.js';
+import ProductRequest from './ProductRequest.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -104,6 +106,8 @@ export const loadModels = () => {
   db.NewsletterSubscriber = NewsletterSubscriber.initModel(sequelize);
   db.NewsletterCampaign = NewsletterCampaign.initModel(sequelize);
   db.NewsletterHistory = NewsletterHistory.initModel(sequelize);
+  db.EmailOtpChallenge = EmailOtpChallenge.initModel(sequelize);
+  db.ProductRequest = ProductRequest.initModel(sequelize);
 
   // --- Associations ---
   Object.keys(db).forEach((key) => {

@@ -204,6 +204,8 @@ const ADMIN_ENDPOINT_MAP = {
   'project-enquiries': '/admin/contact-enquiries',
   project_enquiries: '/admin/contact-enquiries',
   enquiries: '/admin/contact-enquiries',
+  'product-requests': '/admin/product-requests',
+  product_requests: '/admin/product-requests',
   'event-registrations': '/admin/events',
 };
 
@@ -883,6 +885,44 @@ export const publicApi = {
     return api.post('/consultations', payload).then(unwrap);
   },
 
+  sendProductRequestOtp: (data) => {
+    const raw = entriesFrom(data);
+    return api
+      .post('/product-requests/email-otp/send', {
+        email: raw.email,
+        purpose: raw.purpose,
+      })
+      .then(unwrap);
+  },
+
+  verifyProductRequestOtp: (data) => {
+    const raw = entriesFrom(data);
+    return api
+      .post('/product-requests/email-otp/verify', {
+        email: raw.email,
+        purpose: raw.purpose,
+        otp: raw.otp,
+      })
+      .then(unwrap);
+  },
+
+  submitProductRequest: (data) => {
+    const raw = entriesFrom(data);
+    return api
+      .post('/product-requests', {
+        requestType: raw.requestType || raw.type,
+        productId: raw.productId,
+        country: raw.country,
+        fullName: raw.fullName,
+        email: raw.email,
+        phone: raw.phone,
+        companyDetails: raw.companyDetails,
+        address: raw.address,
+        emailVerificationToken: raw.emailVerificationToken,
+      })
+      .then(unwrap);
+  },
+
   submitNewsletter: (data) => {
     if (USE_MOCK) return mock.create('newsletter', entriesFrom(data));
     const raw = entriesFrom(data);
@@ -1406,6 +1446,22 @@ export const adminApi = {
   updateQuotationStatus: (id, status) => {
     if (USE_MOCK) return mock.update('quotation-requests', id, { status });
     return api.patch(`/admin/quotations/${id}/status`, { status }).then(unwrap);
+  },
+
+  getProductRequest: (id) => {
+    if (USE_MOCK) return mock.getById('product-requests', id);
+    return api
+      .get(`/admin/product-requests/${id}`)
+      .then(unwrap)
+      .then((body) => ({
+        ...body,
+        data: normalizeAdminRow('product-requests', body.data),
+      }));
+  },
+
+  updateProductRequestStatus: (id, status) => {
+    if (USE_MOCK) return mock.update('product-requests', id, { status });
+    return api.patch(`/admin/product-requests/${id}/status`, { status }).then(unwrap);
   },
 
   patchFeatured: (endpoint, id, isFeatured) => {

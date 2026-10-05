@@ -72,6 +72,9 @@ export const normalizeSubmissionRow = (row) => {
     google_calendar_event_id: row.googleCalendarEventId || row.google_calendar_event_id || null,
     google_calendar_event_link: row.googleCalendarEventLink || row.google_calendar_event_link || null,
     booking_number: row.bookingNumber || row.booking_number || null,
+    request_number: row.requestNumber || row.request_number || null,
+    request_type: row.requestType || row.request_type || null,
+    company_details: row.companyDetails || row.company_details || '',
   };
 };
 
@@ -114,7 +117,7 @@ export const normalizeAdminRow = (endpoint, row) => {
     return normalizeConsultationRow(base);
   }
 
-  if (['job-applications', 'job_applications', 'quotation-requests', 'quotation_requests', 'quotations', 'project-enquiries', 'project_enquiries', 'enquiries', 'newsletter', 'contact-messages', 'contact_messages'].includes(endpoint)) {
+  if (['job-applications', 'job_applications', 'quotation-requests', 'quotation_requests', 'quotations', 'project-enquiries', 'project_enquiries', 'enquiries', 'newsletter', 'contact-messages', 'contact_messages', 'product-requests', 'product_requests'].includes(endpoint)) {
     return normalizeSubmissionRow(base);
   }
 
@@ -1131,4 +1134,6 @@ export const STATUS_PATCH_ENDPOINTS = new Set([
   'quotation-requests',
   'quotation_requests',
   'quotations',
+  'product-requests',
+  'product_requests',
 ]);

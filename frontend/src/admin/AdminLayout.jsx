@@ -48,6 +48,7 @@ const menuSections = [
       { label: 'Job Applications', path: '/admin/job-applications', icon: FaClipboardList },
       { label: 'Enquiries', path: '/admin/enquiries', icon: FaEnvelope },
       { label: 'Quotation Requests', path: '/admin/quotation-requests', icon: FaFileInvoice },
+      { label: 'Product Requests', path: '/admin/product-requests', icon: FaBox },
       { label: 'Consultants', path: '/admin/consultants', icon: FaUserCheck },
       { label: 'Consultations', path: '/admin/consultations', icon: FaCalendar },
       { label: 'Newsletter', path: '/admin/newsletter', icon: FaNewspaper },

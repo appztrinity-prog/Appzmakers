@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import ProductRequestFormModal from '../components/products/ProductRequestFormModal';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { FaArrowRight, FaExternalLinkAlt } from 'react-icons/fa';
@@ -136,6 +137,7 @@ export function ProductsPage() {
 
 export function ProductDetailPage() {
   const { slug } = useParams();
+  const [requestModal, setRequestModal] = useState(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['product', slug],
@@ -298,6 +300,31 @@ export function ProductDetailPage() {
               </div>
             )}
 
+            <div className="rounded-2xl border border-[#E8EEF8] bg-white p-5 shadow-sm">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-400">
+                Get started
+              </h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Request a guided demo or place an order — no payment on this site.
+              </p>
+              <div className="mt-4 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRequestModal('book_demo')}
+                  className="btn-primary w-full"
+                >
+                  Book Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRequestModal('order_product')}
+                  className="inline-flex w-full items-center justify-center rounded-xl border border-primary-200 bg-white px-4 py-3 text-sm font-bold text-primary-800 transition hover:bg-primary-50"
+                >
+                  Order Product
+                </button>
+              </div>
+            </div>
+
             {product.demoLink && (
               <a
                 href={product.demoLink}
@@ -311,6 +338,15 @@ export function ProductDetailPage() {
           </aside>
         </div>
       </section>
+
+      {product?.id && requestModal ? (
+        <ProductRequestFormModal
+          open={!!requestModal}
+          requestType={requestModal}
+          product={{ id: product.id, name: product.name }}
+          onClose={() => setRequestModal(null)}
+        />
+      ) : null}
     </>
   );
 }

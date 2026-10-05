@@ -300,6 +300,24 @@ export const QUOTATION_STATUS = {
   CLOSED: 'closed',
 };
 
+export const PRODUCT_REQUEST_TYPE = {
+  BOOK_DEMO: 'book_demo',
+  ORDER_PRODUCT: 'order_product',
+};
+
+export const PRODUCT_REQUEST_STATUS = {
+  SUBMITTED: 'submitted',
+  UNDER_REVIEW: 'under_review',
+  CONTACTED: 'contacted',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+};
+
+export const EMAIL_OTP_PURPOSE = {
+  PRODUCT_BOOK_DEMO: 'product_book_demo',
+  PRODUCT_ORDER: 'product_order',
+};
+
 export const QUOTATION_PRIORITY = {
   LOW: 'low',
   MEDIUM: 'medium',
@@ -363,6 +381,7 @@ export const CALENDAR_SYNC_STATUS = {
 
 export const NOTIFICATION_TYPE = {
   CONSULTATION_BOOKING: 'consultation_booking',
+  PRODUCT_REQUEST: 'product_request',
   SYSTEM: 'system',
 };
 
@@ -578,6 +597,9 @@ export default {
   PREFERRED_CONTACT_METHOD,
   QUOTATION_STATUS,
   QUOTATION_PRIORITY,
+  PRODUCT_REQUEST_TYPE,
+  PRODUCT_REQUEST_STATUS,
+  EMAIL_OTP_PURPOSE,
   PROJECT_CATEGORY,
   CONSULTATION_TYPE,
   MEETING_PLATFORM,
