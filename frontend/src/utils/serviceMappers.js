@@ -1,6 +1,7 @@
 import { resolveMediaUrl } from './mediaUrl';
 import { DEFAULT_HERO } from './defaultImages';
 import { sharedProcess, sharedIndustries, sharedStats } from '../data/serviceDetailsData';
+import { normalizeDescription, normalizeShortDescription } from './textFormat';
 
 const slugify = (text = '') =>
   String(text)
@@ -43,13 +44,16 @@ export function mapServiceToExplorer(service, fallback = {}) {
       service.heading ||
       fallback.heading ||
       (service.title ? `${service.title} Services` : 'Our Services'),
-    description:
+    description: normalizeShortDescription(
       service.shortDescription ||
-      service.short_description ||
-      service.description ||
-      fallback.description ||
-      '',
-    fullDescription: service.description || fallback.fullDescription || '',
+        service.short_description ||
+        service.description ||
+        fallback.description ||
+        ''
+    ),
+    fullDescription: normalizeDescription(
+      service.description || fallback.fullDescription || ''
+    ),
     image,
     bannerImage:
       resolveMediaUrl(service.bannerImage || service.banner_image) ||

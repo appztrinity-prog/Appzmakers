@@ -13,6 +13,10 @@ import {
   EVENT_STATUS,
 } from '../constants/index.js';
 import logger from '../utils/logger.js';
+import {
+  sanitizeShortDescription,
+  sanitizeDescription,
+} from '../validators/textValidators.js';
 
 const eventRepo = new EventRepository();
 const speakerRepo = new EventSpeakerRepository();
@@ -155,8 +159,8 @@ class EventService {
     const data = {
       title,
       slug,
-      description,
-      shortDescription: payload.shortDescription ?? null,
+      description: sanitizeDescription(description),
+      shortDescription: sanitizeShortDescription(payload.shortDescription),
       coverImage: payload.coverImage ?? null,
       bannerImage: payload.bannerImage ?? null,
       galleryImages:
@@ -283,7 +287,7 @@ class EventService {
       }
     }
     if (payload.description !== undefined) {
-      updates.description = String(payload.description).trim();
+      updates.description = sanitizeDescription(payload.description);
       if (!updates.description) {
         throw new AppError('Description is required', HTTP_STATUS.BAD_REQUEST);
       }
@@ -298,7 +302,6 @@ class EventService {
     }
 
     const simpleFields = [
-      'shortDescription',
       'coverImage',
       'bannerImage',
       'address',
@@ -320,6 +323,10 @@ class EventService {
         updates[field] = payload[field] === '' ? null : payload[field];
       }
     });
+
+    if (payload.shortDescription !== undefined) {
+      updates.shortDescription = sanitizeShortDescription(payload.shortDescription);
+    }
 
     if (payload.venueName !== undefined) {
       updates.venueName = payload.venueName?.trim() || null;

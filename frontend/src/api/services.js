@@ -159,16 +159,23 @@ const normalizeBlog = (b) => {
   const tags = Array.isArray(b.tags)
     ? b.tags.map((t) => (typeof t === 'string' ? t : t?.name)).filter(Boolean)
     : [];
+  const profile = b.thumbnail || b.coverImage || null;
+  const banner = b.bannerImage || b.banner_image || null;
   return {
     ...b,
-    thumbnail: b.thumbnail || b.coverImage || b.bannerImage,
+    // Profile image → cards/listings; banner → article hero (not both under body)
+    thumbnail: profile || banner,
+    coverImage: profile,
+    bannerImage: banner,
     description: b.excerpt || b.description,
     excerpt: b.excerpt || b.description,
     category: b.category?.name || b.categoryName || b.category || '',
     categorySlug: b.category?.slug || b.categorySlug || '',
     published_at: b.publishedAt || b.published_at,
     reading_time: b.readingTimeLabel || (b.readingTime ? `${b.readingTime} min read` : ''),
-    relatedPosts: b.relatedBlogs || b.relatedPosts || [],
+    relatedPosts: (b.relatedBlogs || b.relatedPosts || []).map((r) =>
+      r ? normalizeBlog(r) : r
+    ),
     tags,
   };
 };

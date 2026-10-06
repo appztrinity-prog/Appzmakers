@@ -1,5 +1,6 @@
 import { body, param, query } from 'express-validator';
 import { PRODUCT_STATUS } from '../constants/index.js';
+import { shortDescriptionWordLimit } from './textValidators.js';
 
 const statusValues = Object.values(PRODUCT_STATUS);
 
@@ -50,8 +51,7 @@ export const createProductValidator = [
 
   body('shortDescription')
     .optional({ values: 'falsy' })
-    .isLength({ max: 500 })
-    .withMessage('shortDescription must be at most 500 characters'),
+    .custom(shortDescriptionWordLimit({ optional: true })),
 
   body('slug')
     .optional({ values: 'falsy' })
@@ -119,7 +119,7 @@ export const updateProductValidator = [
 
   body('shortDescription')
     .optional({ values: 'falsy' })
-    .isLength({ max: 500 }),
+    .custom(shortDescriptionWordLimit({ optional: true })),
 
   body('slug')
     .optional({ values: 'falsy' })

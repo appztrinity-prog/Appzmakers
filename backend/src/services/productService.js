@@ -9,6 +9,10 @@ import {
   PRODUCT_STATUS,
 } from '../constants/index.js';
 import logger from '../utils/logger.js';
+import {
+  sanitizeShortDescription,
+  sanitizeDescription,
+} from '../validators/textValidators.js';
 
 const productRepo = new ProductRepository();
 
@@ -61,9 +65,9 @@ class ProductService {
     const data = {
       title,
       slug,
-      description,
+      description: sanitizeDescription(description),
       category,
-      shortDescription: payload.shortDescription ?? null,
+      shortDescription: sanitizeShortDescription(payload.shortDescription),
       logo: payload.logo ?? null,
       thumbnail: payload.thumbnail ?? null,
       bannerImage: payload.bannerImage ?? null,
@@ -126,7 +130,7 @@ class ProductService {
     }
 
     if (payload.description !== undefined) {
-      updates.description = String(payload.description).trim();
+      updates.description = sanitizeDescription(payload.description);
       if (!updates.description) {
         throw new AppError('Description is required', HTTP_STATUS.BAD_REQUEST);
       }
@@ -147,7 +151,6 @@ class ProductService {
     }
 
     const simpleFields = [
-      'shortDescription',
       'logo',
       'thumbnail',
       'bannerImage',
@@ -165,6 +168,10 @@ class ProductService {
         updates[field] = payload[field] === '' ? null : payload[field];
       }
     });
+
+    if (payload.shortDescription !== undefined) {
+      updates.shortDescription = sanitizeShortDescription(payload.shortDescription);
+    }
 
     if (payload.galleryImages !== undefined) {
       updates.galleryImages =

@@ -12,6 +12,10 @@ import {
   SERVICE_STATUS,
 } from '../constants/index.js';
 import logger from '../utils/logger.js';
+import {
+  sanitizeShortDescription,
+  sanitizeDescription,
+} from '../validators/textValidators.js';
 
 const serviceRepo = new ServiceRepository();
 const categoryRepo = new ServiceCategoryRepository();
@@ -120,8 +124,8 @@ class ServiceService {
     const data = {
       title,
       slug,
-      description,
-      shortDescription: payload.shortDescription ?? null,
+      description: sanitizeDescription(description),
+      shortDescription: sanitizeShortDescription(payload.shortDescription),
       icon: payload.icon ?? null,
       featuredImage: payload.featuredImage ?? null,
       bannerImage: payload.bannerImage ?? null,
@@ -198,7 +202,7 @@ class ServiceService {
     }
 
     if (payload.description !== undefined) {
-      updates.description = String(payload.description).trim();
+      updates.description = sanitizeDescription(payload.description);
       if (!updates.description) {
         throw new AppError('Description is required', HTTP_STATUS.BAD_REQUEST);
       }
@@ -215,7 +219,6 @@ class ServiceService {
     }
 
     const simpleFields = [
-      'shortDescription',
       'icon',
       'featuredImage',
       'bannerImage',
@@ -227,6 +230,10 @@ class ServiceService {
         updates[field] = payload[field] === '' ? null : payload[field];
       }
     });
+
+    if (payload.shortDescription !== undefined) {
+      updates.shortDescription = sanitizeShortDescription(payload.shortDescription);
+    }
 
     if (payload.features !== undefined) {
       updates.features = parseJsonArray(payload.features, 'features') ?? [];

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
+import FormattedText from '../ui/FormattedText';
 
 export default function ServiceDetailsHero({ hero, serviceName, compactTop = false }) {
   if (!hero) return null;
@@ -23,9 +24,12 @@ export default function ServiceDetailsHero({ hero, serviceName, compactTop = fal
           <h1 className="max-w-xl text-3xl font-extrabold leading-tight text-[#0A1F44] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
             {hero.heading}
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-500 sm:text-lg">
-            {hero.description}
-          </p>
+          <FormattedText
+            as="p"
+            variant="short"
+            className="mt-5 max-w-lg text-base text-slate-500 sm:text-lg"
+            text={hero.description}
+          />
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

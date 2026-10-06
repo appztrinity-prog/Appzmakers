@@ -14,6 +14,9 @@ export const seed = {
   settings: {
     company_name: 'AppZ Makers',
     company_tagline: 'Innovating Digital Excellence',
+    company_short_description: 'Trusted software partner for digital growth.',
+    company_description:
+      'AppZ Makers is a trusted software development company specializing in Web Applications, Mobile Applications, AI Solutions, Cloud Technologies, UI/UX Design, Digital Marketing, and Enterprise Software Development.\n\nFor more than 12 years, we have helped startups, SMEs, and enterprises transform their ideas into scalable digital products. Our experienced team of developers, designers, and technology consultants is committed to delivering innovative, secure, and high-performance solutions that drive business growth.',
     company_logo: '',
     favicon: '',
     home_banner: img(1200, 600, 'AppZ Makers'),

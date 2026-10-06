@@ -75,7 +75,7 @@ class CaseStudy extends BaseModel {
           field: 'product_id',
         },
         shortDescription: {
-          type: DataTypes.STRING(500),
+          type: DataTypes.TEXT,
           allowNull: false,
           field: 'short_description',
           validate: {

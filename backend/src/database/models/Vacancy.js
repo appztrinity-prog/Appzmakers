@@ -108,7 +108,7 @@ class Vacancy extends BaseModel {
           defaultValue: 'LKR',
         },
         shortDescription: {
-          type: DataTypes.STRING(500),
+          type: DataTypes.TEXT,
           allowNull: true,
           field: 'short_description',
         },

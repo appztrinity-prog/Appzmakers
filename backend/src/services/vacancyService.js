@@ -12,6 +12,10 @@ import {
   VACANCY_SALARY_TYPE,
 } from '../constants/index.js';
 import logger from '../utils/logger.js';
+import {
+  sanitizeShortDescription,
+  sanitizeDescription,
+} from '../validators/textValidators.js';
 
 const vacancyRepo = new VacancyRepository();
 
@@ -157,8 +161,11 @@ class VacancyService {
       minimumSalary: parseNullableNumber(payload.minimumSalary) ?? null,
       maximumSalary: parseNullableNumber(payload.maximumSalary) ?? null,
       currency: payload.currency?.trim() || 'LKR',
-      shortDescription: payload.shortDescription ?? null,
-      jobDescription: payload.jobDescription ?? null,
+      shortDescription: sanitizeShortDescription(payload.shortDescription),
+      jobDescription:
+        payload.jobDescription != null
+          ? sanitizeDescription(payload.jobDescription)
+          : null,
       responsibilities:
         parseJsonArray(payload.responsibilities, 'responsibilities') ?? [],
       requirements: parseJsonArray(payload.requirements, 'requirements') ?? [],
@@ -257,8 +264,6 @@ class VacancyService {
       'workMode',
       'salaryType',
       'currency',
-      'shortDescription',
-      'jobDescription',
       'joiningDate',
       'seoTitle',
       'seoDescription',
@@ -270,6 +275,16 @@ class VacancyService {
         updates[field] = payload[field] === '' ? null : payload[field];
       }
     });
+
+    if (payload.shortDescription !== undefined) {
+      updates.shortDescription = sanitizeShortDescription(payload.shortDescription);
+    }
+    if (payload.jobDescription !== undefined) {
+      updates.jobDescription =
+        payload.jobDescription === '' || payload.jobDescription == null
+          ? null
+          : sanitizeDescription(payload.jobDescription);
+    }
 
     if (payload.vacancyCount !== undefined) {
       updates.vacancyCount = parseInt(payload.vacancyCount, 10) || 1;

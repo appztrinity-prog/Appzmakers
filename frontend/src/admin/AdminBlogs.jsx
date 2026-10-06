@@ -7,6 +7,7 @@ import { resolveMediaUrl } from '../utils/mediaUrl';
 import ConfirmDialog from './components/ConfirmDialog';
 import Modal from './components/Modal';
 import BlogFormModal from './components/BlogFormModal';
+import RichHtml from '../components/ui/RichHtml';
 
 const STATUS_STYLES = {
   published: 'bg-green-100 text-green-700',
@@ -17,20 +18,6 @@ const STATUS_STYLES = {
 
 function formatStatus(value) {
   return String(value || 'draft').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function toForm(row) {
-  if (!row) return null;
-  return {
-    title: row.title || '',
-    excerpt: row.excerpt || row.description || '',
-    content: row.content || '',
-    thumbnail: row.thumbnail || row.coverImage || '',
-    category_id: row.category_id || row.categoryId || '',
-    tags: row.tags || '',
-    is_featured: !!(row.is_featured ?? row.isFeatured),
-    status: row.status || 'draft',
-  };
 }
 
 export default function AdminBlogs() {
@@ -55,7 +42,10 @@ export default function AdminBlogs() {
       }),
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['blogs'] });
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['blogs'] });
+    queryClient.invalidateQueries({ queryKey: ['blog-admin-detail'] });
+  };
 
   const saveMutation = useMutation({
     mutationFn: (payload) =>
@@ -251,7 +241,6 @@ export default function AdminBlogs() {
         open={showForm}
         onClose={() => { setShowForm(false); setEditItem(null); }}
         editItem={editItem}
-        initialForm={toForm(editItem)}
         onSubmit={(payload) => saveMutation.mutate(payload)}
         isPending={saveMutation.isPending}
       />
@@ -264,26 +253,34 @@ export default function AdminBlogs() {
       >
         {viewItem && (
           <div className="space-y-4">
-            {viewItem.thumbnail && (
-              <img src={resolveMediaUrl(viewItem.thumbnail)} alt="" className="h-48 w-full rounded-xl object-cover" />
+            {(viewItem.bannerImage || viewItem.banner_image) && (
+              <img
+                src={resolveMediaUrl(viewItem.bannerImage || viewItem.banner_image)}
+                alt=""
+                className="h-48 w-full rounded-xl object-cover"
+              />
             )}
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className={`rounded-full px-2.5 py-0.5 font-semibold ${STATUS_STYLES[viewItem.status] || STATUS_STYLES.draft}`}>
-                {formatStatus(viewItem.status)}
-              </span>
-              {viewItem.category_name && (
-                <span className="rounded-full bg-primary-50 px-2.5 py-0.5 font-semibold text-primary-700">{viewItem.category_name}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {(viewItem.thumbnail || viewItem.coverImage) && (
+                <img
+                  src={resolveMediaUrl(viewItem.thumbnail || viewItem.coverImage)}
+                  alt=""
+                  className="h-14 w-14 rounded-lg object-cover"
+                />
               )}
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className={`rounded-full px-2.5 py-0.5 font-semibold ${STATUS_STYLES[viewItem.status] || STATUS_STYLES.draft}`}>
+                  {formatStatus(viewItem.status)}
+                </span>
+                {viewItem.category_name && (
+                  <span className="rounded-full bg-primary-50 px-2.5 py-0.5 font-semibold text-primary-700">{viewItem.category_name}</span>
+                )}
+              </div>
             </div>
             {viewItem.excerpt || viewItem.description ? (
               <p className="text-sm text-gray-600 dark:text-gray-300">{viewItem.excerpt || viewItem.description}</p>
             ) : null}
-            <div
-              className="prose prose-sm max-w-none text-gray-700 dark:text-gray-200"
-              dangerouslySetInnerHTML={{
-                __html: String(viewItem.content || '').replace(/\n/g, '<br/>'),
-              }}
-            />
+            <RichHtml html={viewItem.content} className="rich-html-sm" />
             <div className="flex gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
               <button type="button" className="btn-outline flex-1" onClick={() => setViewItem(null)}>Close</button>
               <button

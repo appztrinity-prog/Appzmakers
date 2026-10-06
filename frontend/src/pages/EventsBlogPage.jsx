@@ -10,6 +10,7 @@ import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { DEFAULT_HERO } from '../utils/defaultImages';
+import RichHtml from '../components/ui/RichHtml';
 
 function formatDate(value) {
   if (!value) return '';
@@ -394,7 +395,10 @@ export function BlogDetailPage() {
     );
   }
 
-  const cover = resolveMediaUrl(blog.thumbnail) || DEFAULT_HERO;
+  const banner =
+    resolveMediaUrl(blog.bannerImage || blog.banner_image) ||
+    resolveMediaUrl(blog.coverImage || blog.thumbnail) ||
+    DEFAULT_HERO;
 
   return (
     <>
@@ -402,7 +406,7 @@ export function BlogDetailPage() {
         <title>{`${blog.title} | Blog`}</title>
       </Helmet>
       <section className="relative overflow-hidden bg-primary-900 py-20">
-        <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-r from-primary-950/95 via-primary-900/85 to-primary-800/70" />
         <div className="container-custom relative z-10 max-w-4xl">
           <Link to="/blog" className="text-sm font-semibold text-white/70 hover:text-white">← All articles</Link>
@@ -423,13 +427,7 @@ export function BlogDetailPage() {
 
       <section className="section-padding">
         <div className="container-custom max-w-4xl">
-          {blog.thumbnail && (
-            <img src={cover} alt="" className="mb-8 w-full rounded-2xl object-cover" />
-          )}
-          <div
-            className="prose max-w-none text-gray-700"
-            dangerouslySetInnerHTML={{ __html: String(blog.content || '').replace(/\n/g, '<br/>') }}
-          />
+          <RichHtml html={blog.content} />
           {blog.tags?.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
               {blog.tags.map((tag) => (

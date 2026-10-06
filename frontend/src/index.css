@@ -47,16 +47,6 @@
   --navbar-height: 92px;
 }
 
-/* Lock background page while desktop mega menu is open */
-body.mega-menu-open {
-  position: fixed;
-  left: 0;
-  right: 0;
-  width: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
 /* Lumen-style mega dropdown — opaque white panel; independently scrollable */
 .mega-menu-panel {
   background: #ffffff;
@@ -181,6 +171,27 @@ body.mega-menu-open {
   .section-title {
     @apply text-3xl md:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-primary-900 leading-tight;
   }
+}
+
+/* Professional body copy — consistent paragraph alignment & spacing */
+.formatted-body {
+  color: inherit;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.formatted-body > p {
+  margin: 0 0 1.15em;
+  max-width: 65ch;
+  line-height: 1.75;
+  text-align: left;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.formatted-body > p:last-child {
+  margin-bottom: 0;
 }
 
 /* ── Admin dark mode only (`.dark` lives on `.admin-shell`, not the public site) ── */
@@ -358,4 +369,258 @@ body.mega-menu-open {
 }
 .animate-glow {
   animation: glow 3s ease-in-out infinite;
+}
+
+/* Rich text from admin Quill editor — restores formats Preflight strips */
+.rich-html {
+  color: #334155;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.rich-html > *:first-child {
+  margin-top: 0;
+}
+
+.rich-html > *:last-child {
+  margin-bottom: 0;
+}
+
+.rich-html p {
+  margin: 0 0 1.1em;
+}
+
+.rich-html h1,
+.rich-html h2,
+.rich-html h3,
+.rich-html h4 {
+  color: #0a1f44;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1.5em 0 0.6em;
+}
+
+.rich-html h1 {
+  font-size: 1.875rem;
+}
+
+.rich-html h2 {
+  font-size: 1.5rem;
+}
+
+.rich-html h3 {
+  font-size: 1.25rem;
+}
+
+.rich-html h4 {
+  font-size: 1.1rem;
+}
+
+.rich-html strong,
+.rich-html b {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rich-html em,
+.rich-html i {
+  font-style: italic;
+}
+
+.rich-html u {
+  text-decoration: underline;
+}
+
+.rich-html s,
+.rich-html strike,
+.rich-html del {
+  text-decoration: line-through;
+}
+
+.rich-html a {
+  color: #0f3dde;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rich-html a:hover {
+  color: #0c32b8;
+}
+
+.rich-html ul,
+.rich-html ol {
+  margin: 0 0 1.1em;
+  padding-left: 1.5rem;
+}
+
+.rich-html ul {
+  list-style-type: disc;
+}
+
+.rich-html ol {
+  list-style-type: decimal;
+}
+
+.rich-html li {
+  display: list-item;
+  margin: 0.35em 0;
+  padding-left: 0.25rem;
+}
+
+.rich-html li::marker {
+  color: #0f3dde;
+}
+
+/* Quill 2: both bullet + numbered lists are <ol><li data-list="…"> */
+.rich-html li[data-list='bullet'] {
+  list-style-type: disc;
+}
+
+.rich-html li[data-list='ordered'] {
+  list-style-type: decimal;
+}
+
+.rich-html li[data-list='checked'],
+.rich-html li[data-list='unchecked'] {
+  list-style-type: none;
+  padding-left: 1.5rem;
+  position: relative;
+}
+
+.rich-html li[data-list='checked']::before {
+  content: '☑';
+  position: absolute;
+  left: 0;
+}
+
+.rich-html li[data-list='unchecked']::before {
+  content: '☐';
+  position: absolute;
+  left: 0;
+}
+
+/* Quill inserts empty .ql-ui spans for editor chrome — hide on public pages */
+.rich-html .ql-ui {
+  display: none;
+}
+
+.rich-html ul ul,
+.rich-html ol ul,
+.rich-html ul ol,
+.rich-html ol ol {
+  margin-bottom: 0;
+  margin-top: 0.25em;
+}
+
+.rich-html ul ul,
+.rich-html ol ul {
+  list-style-type: circle;
+}
+
+.rich-html ul ul ul,
+.rich-html ol ul ul {
+  list-style-type: square;
+}
+
+.rich-html blockquote {
+  margin: 1.25em 0;
+  padding: 0.75em 1em;
+  border-left: 4px solid #2f61f0;
+  background: #f5f8ff;
+  color: #475569;
+  font-style: italic;
+}
+
+.rich-html pre,
+.rich-html .ql-syntax {
+  margin: 1.25em 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.rich-html code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.35rem;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.rich-html pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.rich-html img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1.25em 0;
+}
+
+.rich-html hr {
+  margin: 1.75em 0;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rich-html .ql-align-center {
+  text-align: center;
+}
+
+.rich-html .ql-align-right {
+  text-align: right;
+}
+
+.rich-html .ql-align-justify {
+  text-align: justify;
+}
+
+.rich-html .ql-indent-1 {
+  padding-left: 1.5rem;
+}
+.rich-html .ql-indent-2 {
+  padding-left: 3rem;
+}
+.rich-html .ql-indent-3 {
+  padding-left: 4.5rem;
+}
+.rich-html .ql-indent-4 {
+  padding-left: 6rem;
+}
+
+.rich-html .ql-size-small {
+  font-size: 0.875em;
+}
+.rich-html .ql-size-large {
+  font-size: 1.25em;
+}
+.rich-html .ql-size-huge {
+  font-size: 1.5em;
+}
+
+.rich-html-sm {
+  font-size: 0.925rem;
+  line-height: 1.65;
+}
+
+.rich-html-sm h1 {
+  font-size: 1.35rem;
+}
+.rich-html-sm h2 {
+  font-size: 1.2rem;
+}
+.rich-html-sm h3 {
+  font-size: 1.05rem;
 }

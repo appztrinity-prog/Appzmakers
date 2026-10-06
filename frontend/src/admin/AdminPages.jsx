@@ -12,6 +12,7 @@ import {
   SRI_LANKA_MOBILE_HELP,
 } from '../utils/sriLankaPhone';
 import { getApiErrorMessage, mapApiFieldErrors, isValidEmail, EMAIL_HELP } from '../utils/apiError';
+import { countWords } from '../utils/textFormat';
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaStar, FaRegStar, FaSync, FaEye } from 'react-icons/fa';
 import CurrencySelect from '../components/ui/CurrencySelect';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -75,6 +76,7 @@ export function AdminServices() {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['services'] });
     queryClient.invalidateQueries({ queryKey: ['services-mega-menu'] });
+    queryClient.invalidateQueries({ queryKey: ['services-mega-menu-list'] });
     queryClient.invalidateQueries({ queryKey: ['service-categories-catalog'] });
     queryClient.invalidateQueries({ queryKey: ['admin-service-categories'] });
     queryClient.invalidateQueries({ queryKey: ['services-explorer'] });
@@ -3198,7 +3200,12 @@ export function AdminSettings() {
                       <p className="mt-1 text-xs text-red-500">{fieldErrors[f.uiKey]}</p>
                     )}
                     {f.help && !fieldErrors[f.uiKey] && (
-                      <p className="mt-1 text-xs text-gray-400">{f.help}</p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        {f.help}
+                        {f.maxWords
+                          ? ` (${countWords(form[f.uiKey] || '')}/${f.maxWords} words)`
+                          : ''}
+                      </p>
                     )}
                   </div>
                 ))}

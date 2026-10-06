@@ -9,6 +9,7 @@ import { mapProductToPublic } from '../utils/productMappers';
 import { mapServiceToExplorer } from '../utils/serviceMappers';
 import { motion } from 'framer-motion';
 import heroImg from '../assets/products-hero.jpg';
+import FormattedText from '../components/ui/FormattedText';
 
 export function ProductsPage() {
   const { data, isLoading } = useQuery({
@@ -115,9 +116,12 @@ export function ProductsPage() {
                       ) : null}
                       <h3 className="text-lg font-bold text-primary-900">{p.name}</h3>
                     </div>
-                    <p className="line-clamp-2 text-sm text-gray-600">
-                      {p.shortDescription || p.description}
-                    </p>
+                    <FormattedText
+                      as="p"
+                      variant="short"
+                      className="line-clamp-2 text-sm text-gray-600"
+                      text={p.shortDescription || p.description}
+                    />
                     {p.clients.length > 0 && (
                       <p className="mt-3 text-xs font-medium text-slate-500">
                         Clients: {p.clients.slice(0, 3).join(', ')}
@@ -213,7 +217,12 @@ export function ProductDetailPage() {
             </nav>
             <h1 className="text-3xl font-extrabold text-white md:text-5xl tracking-tight">{product.name}</h1>
             {product.shortDescription ? (
-              <p className="mt-4 max-w-3xl text-lg text-slate-300 leading-relaxed">{product.shortDescription}</p>
+              <FormattedText
+                as="p"
+                variant="short"
+                className="mt-4 max-w-3xl text-lg text-slate-300"
+                text={product.shortDescription}
+              />
             ) : null}
             {product.clients.length > 0 ? (
               <p className="mt-4 text-sm font-medium text-[#48D0B3]">
@@ -244,9 +253,10 @@ export function ProductDetailPage() {
         <div className="container-custom grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
             <h2 className="text-xl font-extrabold text-primary-900">About the product</h2>
-            <p className="mt-4 whitespace-pre-line text-gray-600 leading-relaxed">
-              {product.description}
-            </p>
+            <FormattedText
+              className="mt-4 text-gray-600"
+              text={product.description}
+            />
 
             {product.screenshots.length > 0 && (
               <div className="mt-10">

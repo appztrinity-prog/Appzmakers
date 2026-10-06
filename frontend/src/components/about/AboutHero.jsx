@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaArrowRight, FaEnvelope, FaBriefcase, FaChartSimple, FaUserGroup } from 'react-icons/fa6';
 import { aboutHero } from '../../data/aboutPageData';
 
 export default function AboutHero() {
@@ -51,16 +50,6 @@ export default function AboutHero() {
           <p className="mt-6 text-lg text-[#D8E5F2] leading-relaxed max-w-lg">
             We deliver innovative software solutions that help businesses grow through technology, automation and digital transformation.
           </p>
-
-          {/* Buttons */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#overview" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#45D0B5] px-6 py-3.5 text-sm font-bold text-[#071426] shadow-lg shadow-[#45D0B5]/20 transition-all hover:-translate-y-0.5 hover:brightness-110">
-              Explore Company <FaArrowRight className="text-xs" />
-            </a>
-            <Link to="/about/contact" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-6 py-3.5 text-sm font-bold text-[#FFFFFF] transition-all hover:border-white/40 hover:bg-white/5">
-              <FaEnvelope /> Contact Us
-            </Link>
-          </div>
         </motion.div>
       </div>
 

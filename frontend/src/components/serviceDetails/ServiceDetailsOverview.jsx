@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { FaCheck } from 'react-icons/fa6';
+import FormattedText from '../ui/FormattedText';
 
 export default function ServiceDetailsOverview({ overview }) {
   if (!overview) return null;
@@ -37,14 +38,23 @@ export default function ServiceDetailsOverview({ overview }) {
           <div className="mt-8 space-y-6">
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Mission</h3>
-              <p className="mt-2 text-base leading-relaxed text-slate-600">{overview.mission}</p>
+              <FormattedText className="mt-2 text-base text-slate-600" text={overview.mission} />
             </div>
+            {overview.businessValue ? (
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+                  Business Value
+                </h3>
+                <FormattedText
+                  className="mt-2 text-base text-slate-600"
+                  text={overview.businessValue}
+                />
+              </div>
+            ) : null}
             <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Business Value</h3>
-              <p className="mt-2 text-base leading-relaxed text-slate-600">{overview.businessValue}</p>
-            </div>
-            <div>
-              <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-400">Key Benefits</h3>
+              <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-400">
+                Key Benefits
+              </h3>
               <ul className="space-y-2.5">
                 {(overview.benefits || []).map((benefit) => (
                   <li key={benefit} className="flex items-start gap-3 text-slate-700">

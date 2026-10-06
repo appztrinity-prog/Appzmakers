@@ -13,8 +13,9 @@ let settingsCache = null;
 const DEFAULT_SETTINGS = {
   companyName: 'AppZ Makers',
   companyTagline: 'Innovative IT Solutions for Your Business',
+  companyShortDescription: 'Trusted software partner for digital growth.',
   companyDescription:
-    'AppZ Makers delivers custom software development, web & mobile apps, cloud solutions, and IT consulting.',
+    'AppZ Makers is a trusted software development company specializing in Web Applications, Mobile Applications, AI Solutions, Cloud Technologies, UI/UX Design, Digital Marketing, and Enterprise Software Development.\n\nFor more than 12 years, we have helped startups, SMEs, and enterprises transform their ideas into scalable digital products. Our experienced team of developers, designers, and technology consultants is committed to delivering innovative, secure, and high-performance solutions that drive business growth.',
   companyLogo: null,
   favicon: null,
   homeBanner: null,
@@ -61,6 +62,7 @@ const DEFAULT_SETTINGS = {
 const UPDATABLE_FIELDS = [
   'companyName',
   'companyTagline',
+  'companyShortDescription',
   'companyDescription',
   'homeBanner',
   'contactEmail',

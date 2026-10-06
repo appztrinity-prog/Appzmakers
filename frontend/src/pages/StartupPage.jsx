@@ -1,13 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { FaArrowRight, FaExternalLinkAlt, FaLightbulb, FaRocket, FaSearch } from 'react-icons/fa';
+import {
+  FaArrowRight,
+  FaExternalLinkAlt,
+  FaRocket,
+  FaSearch,
+} from 'react-icons/fa';
 import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
+import FormattedText from '../components/ui/FormattedText';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { DEFAULT_HERO } from '../utils/defaultImages';
+import { splitTechStack } from '../utils/textFormat';
+import productsHeroImg from '../assets/products-hero.jpg';
 
 const STAGE_LABELS = {
   idea: 'Idea',
@@ -18,11 +26,11 @@ const STAGE_LABELS = {
 };
 
 const STAGE_STYLES = {
-  idea: 'bg-violet-100 text-violet-700',
-  prototyping: 'bg-amber-100 text-amber-700',
-  development: 'bg-sky-100 text-sky-700',
-  beta: 'bg-emerald-100 text-emerald-700',
-  launched: 'bg-[#0F4ED8]/10 text-[#0F4ED8]',
+  idea: 'bg-slate-100 text-slate-700',
+  prototyping: 'bg-amber-50 text-amber-800',
+  development: 'bg-sky-50 text-sky-800',
+  beta: 'bg-emerald-50 text-emerald-800',
+  launched: 'bg-primary-50 text-primary-700',
 };
 
 function normalizeStartup(row) {
@@ -35,6 +43,7 @@ function normalizeStartup(row) {
     demo_url: row.demo_url || row.demoUrl || '',
     is_featured: !!(row.is_featured ?? row.isFeatured),
     display_order: row.display_order ?? row.displayOrder ?? 0,
+    technology: row.technology || '',
   };
 }
 
@@ -42,15 +51,33 @@ function StageBadge({ stage }) {
   const label = STAGE_LABELS[stage] || stage || 'Idea';
   const style = STAGE_STYLES[stage] || STAGE_STYLES.idea;
   return (
-    <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${style}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${style}`}>
       {label}
     </span>
+  );
+}
+
+function TechChips({ technology, className = '' }) {
+  const items = splitTechStack(technology);
+  if (!items.length) return null;
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`.trim()}>
+      {items.map((tech) => (
+        <li
+          key={tech}
+          className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
+        >
+          {tech}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function StartupPage() {
   const [search, setSearch] = useState('');
   const [stage, setStage] = useState('');
+  const pipelineRef = useRef(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['startups', search, stage],
@@ -68,6 +95,7 @@ export function StartupPage() {
   );
 
   const featured = startups.find((s) => s.is_featured) || startups[0];
+  const heroImage = featured?.image || productsHeroImg || DEFAULT_HERO;
 
   if (isLoading) return <PageLoader />;
 
@@ -82,6 +110,7 @@ export function StartupPage() {
       </Helmet>
 
       <section className="relative flex w-full items-center overflow-hidden bg-[#071426] lg:h-[450px]">
+        {/* Decorative Chevron Pattern Background */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.04]"
           style={{
@@ -89,6 +118,8 @@ export function StartupPage() {
             backgroundSize: '40px 20px',
           }}
         />
+
+        {/* Glow Effects */}
         <div className="pointer-events-none absolute top-1/2 left-[25%] h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#45D0B5] opacity-[0.05] blur-[80px]" />
 
         <div className="container-custom relative z-10 grid h-full w-full items-center py-16 lg:grid-cols-2 lg:py-0">
@@ -98,73 +129,83 @@ export function StartupPage() {
             transition={{ duration: 0.6 }}
             className="w-full lg:pr-10"
           >
+            {/* Breadcrumb */}
             <nav className="mb-6 flex items-center gap-2 text-sm font-medium">
               <Link to="/" className="text-[#45D0B5] transition-colors hover:brightness-110">
                 Home
               </Link>
               <span className="text-[#D8E5F2]/50">{'>'}</span>
-              <span className="text-white">Start Up</span>
+              <span className="text-[#FFFFFF]">Start Up</span>
             </nav>
 
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#45D0B5] px-4 py-1.5">
-              <FaLightbulb className="text-[#45D0B5]" />
+            {/* Badge */}
+            <div className="mb-6 inline-block rounded-full border border-[#45D0B5] px-4 py-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#45D0B5]">
                 Start Up Lab
               </span>
             </div>
 
-            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            {/* Title — same copy, matching About / Products / Case Studies typography */}
+            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-[#FFFFFF] sm:text-5xl lg:text-6xl">
               Ideas we&apos;re <span className="text-[#45D0B5]">building</span>
             </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-300">
+
+            {/* Subtitle */}
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#D8E5F2]">
               New concepts and in-progress products from the AppZ Makers team — where innovation
               meets real-world problem solving.
             </p>
-          </motion.div>
 
-          {featured ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="mt-10 hidden lg:block"
-            >
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-2xl backdrop-blur-sm">
-                <div className="aspect-[16/10] overflow-hidden bg-slate-800">
-                  <img
-                    src={featured.image || DEFAULT_HERO}
-                    alt={featured.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="p-6">
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <StageBadge stage={featured.stage} />
-                    {featured.category ? (
-                      <span className="text-xs font-semibold text-slate-300">{featured.category}</span>
-                    ) : null}
-                  </div>
-                  <h2 className="text-xl font-bold text-white">{featured.title}</h2>
-                  {featured.tagline ? (
-                    <p className="mt-2 text-sm text-slate-300">{featured.tagline}</p>
-                  ) : null}
-                </div>
-              </div>
-            </motion.div>
-          ) : null}
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => pipelineRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#45D0B5] px-6 py-3.5 text-sm font-bold text-[#071426] shadow-lg shadow-[#45D0B5]/20 transition-all hover:-translate-y-0.5 hover:brightness-110"
+              >
+                Explore Projects <FaArrowRight className="text-xs" />
+              </button>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Right Side - Image and angled shapes (About / Products pattern) */}
+        <div className="absolute top-0 right-0 z-0 hidden h-full w-[55%] overflow-visible lg:block">
+          <div
+            className="absolute inset-0 z-10 bg-[#45D0B5]"
+            style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }}
+          />
+          <div
+            className="absolute inset-0 z-10 bg-[#0D1B2A]"
+            style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }}
+          />
+          <div
+            className="absolute inset-0 z-20 bg-[#071426]"
+            style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
+          >
+            <img
+              src={heroImage}
+              alt="AppZ Makers Start Up Lab"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-[#071426]/20 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#071426]/50" />
+          </div>
         </div>
       </section>
 
-      <section className="section-padding bg-[#F8FAFC]">
+      <section ref={pipelineRef} className="section-padding bg-section">
         <div className="container-custom">
-          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">
+          <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-700">
                 Our pipeline
               </p>
-              <h2 className="mt-1 text-2xl font-bold text-[#0A1F44] sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-bold text-primary-900 sm:text-3xl">
                 Projects in progress
               </h2>
+              <p className="mt-2 text-muted">
+                From early concepts to live launches — follow what we&apos;re shipping next.
+              </p>
             </div>
             <div className="flex w-full flex-col gap-3 sm:flex-row lg:max-w-xl">
               <div className="relative flex-1">
@@ -193,7 +234,7 @@ export function StartupPage() {
           </div>
 
           {startups.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center text-slate-500">
+            <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center text-muted">
               {search || stage
                 ? 'No startup projects match your filters.'
                 : 'Startup projects will appear here once published.'}
@@ -206,10 +247,10 @@ export function StartupPage() {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.04 }}
-                  className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5 transition hover:-translate-y-1 hover:shadow-xl"
+                  transition={{ delay: Math.min(i * 0.04, 0.24) }}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-primary-900/5"
                 >
-                  <Link to={`/startup/${item.slug}`} className="block">
+                  <Link to={`/startup/${item.slug}`} className="flex h-full flex-col">
                     <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                       <img
                         src={item.image || DEFAULT_HERO}
@@ -218,29 +259,33 @@ export function StartupPage() {
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                       {item.is_featured ? (
-                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#0F4ED8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-primary-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
                           <FaRocket className="text-[9px]" /> Featured
                         </span>
                       ) : null}
                     </div>
-                    <div className="p-5">
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
                       <div className="mb-3 flex flex-wrap items-center gap-2">
                         <StageBadge stage={item.stage} />
                         {item.category ? (
                           <span className="text-xs font-medium text-slate-500">{item.category}</span>
                         ) : null}
                       </div>
-                      <h3 className="text-lg font-bold text-[#0A1F44] group-hover:text-[#0F4ED8]">
+                      <h3 className="text-lg font-bold text-primary-900 transition group-hover:text-primary-700">
                         {item.title}
                       </h3>
                       {item.tagline ? (
-                        <p className="mt-2 line-clamp-2 text-sm text-slate-600">{item.tagline}</p>
+                        <FormattedText
+                          variant="short"
+                          text={item.tagline}
+                          className="mt-2 line-clamp-3 text-sm text-muted"
+                          as="p"
+                        />
                       ) : null}
-                      {item.technology ? (
-                        <p className="mt-3 text-xs font-medium text-slate-400">{item.technology}</p>
-                      ) : null}
-                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#0F4ED8]">
-                        View project <FaArrowRight className="text-xs transition group-hover:translate-x-0.5" />
+                      <TechChips technology={item.technology} className="mt-4" />
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-primary-700">
+                        View project
+                        <FaArrowRight className="text-xs transition group-hover:translate-x-0.5" />
                       </span>
                     </div>
                   </Link>
@@ -267,13 +312,15 @@ export function StartupDetailPage() {
   if (!item) {
     return (
       <div className="section-padding text-center">
-        <p className="text-slate-500">Startup project not found.</p>
-        <Link to="/startup" className="mt-4 inline-block text-[#0F4ED8] font-semibold">
+        <p className="text-muted">Startup project not found.</p>
+        <Link to="/startup" className="mt-4 inline-block font-semibold text-primary-700">
           Back to Start Up
         </Link>
       </div>
     );
   }
+
+  const techItems = splitTechStack(item.technology);
 
   return (
     <>
@@ -282,9 +329,18 @@ export function StartupDetailPage() {
         {item.tagline ? <meta name="description" content={item.tagline} /> : null}
       </Helmet>
 
-      <section className="section-padding bg-[#071426] text-white">
-        <div className="container-custom">
-          <nav className="mb-6 flex items-center gap-2 text-sm font-medium">
+      <section className="relative overflow-hidden bg-[#071426] text-white">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px',
+          }}
+        />
+        <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[420px] rounded-full bg-[#45D0B5] opacity-[0.06] blur-[90px]" />
+
+        <div className="container-custom relative z-10 py-14 lg:py-20">
+          <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm font-medium">
             <Link to="/" className="text-[#45D0B5] hover:brightness-110">
               Home
             </Link>
@@ -293,12 +349,12 @@ export function StartupDetailPage() {
               Start Up
             </Link>
             <span className="text-white/40">{'>'}</span>
-            <span className="text-white">{item.title}</span>
+            <span className="text-white/90">{item.title}</span>
           </nav>
 
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div>
-              <div className="mb-4 flex flex-wrap gap-2">
+              <div className="mb-5 flex flex-wrap items-center gap-2">
                 <StageBadge stage={item.stage} />
                 {item.category ? (
                   <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200">
@@ -306,17 +362,24 @@ export function StartupDetailPage() {
                   </span>
                 ) : null}
               </div>
-              <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{item.title}</h1>
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                {item.title}
+              </h1>
               {item.tagline ? (
-                <p className="mt-4 text-lg text-slate-300">{item.tagline}</p>
+                <FormattedText
+                  variant="short"
+                  text={item.tagline}
+                  className="mt-5 max-w-xl text-lg leading-relaxed text-[#D8E5F2]"
+                  as="p"
+                />
               ) : null}
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap gap-3">
                 {item.project_url ? (
                   <a
                     href={item.project_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0F4ED8] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0D44BE]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700"
                   >
                     Visit project <FaExternalLinkAlt className="text-xs" />
                   </a>
@@ -333,7 +396,8 @@ export function StartupDetailPage() {
                 ) : null}
               </div>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+
+            <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl shadow-black/30">
               <img
                 src={item.image || DEFAULT_HERO}
                 alt={item.title}
@@ -344,26 +408,74 @@ export function StartupDetailPage() {
         </div>
       </section>
 
-      <section className="section-padding">
-        <div className="container-custom max-w-3xl">
-          {item.description ? (
-            <div className="prose prose-slate max-w-none">
-              <h2 className="text-xl font-bold text-[#0A1F44]">About this project</h2>
-              <p className="mt-4 whitespace-pre-line text-slate-600 leading-relaxed">{item.description}</p>
-            </div>
-          ) : null}
-          {item.technology ? (
-            <div className="mt-8 rounded-2xl border border-slate-100 bg-[#F8FAFC] p-6">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Technology</h3>
-              <p className="mt-2 text-[#0A1F44] font-medium">{item.technology}</p>
-            </div>
-          ) : null}
-          <Link
-            to="/startup"
-            className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-[#0F4ED8]"
-          >
-            ← Back to all projects
-          </Link>
+      <section className="section-padding bg-white">
+        <div className="container-custom">
+          <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14">
+            <article className="min-w-0">
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-700">
+                About this project
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-primary-900 sm:text-3xl">
+                What we&apos;re building
+              </h2>
+              {item.description ? (
+                <FormattedText
+                  text={item.description}
+                  className="mt-6 text-[1.05rem] text-slate-600 sm:text-lg"
+                />
+              ) : (
+                <p className="mt-6 text-muted">
+                  Project details will appear here once a description is added.
+                </p>
+              )}
+            </article>
+
+            <aside className="space-y-6">
+              {techItems.length > 0 ? (
+                <div className="rounded-2xl border border-line bg-section p-5 sm:p-6">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Technology
+                  </h3>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {techItems.map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-primary-900 shadow-sm ring-1 ring-slate-100"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              <div className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                  Stage
+                </h3>
+                <div className="mt-3">
+                  <StageBadge stage={item.stage} />
+                </div>
+                {item.category ? (
+                  <>
+                    <h3 className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                      Category
+                    </h3>
+                    <p className="mt-2 text-sm font-semibold text-primary-900">{item.category}</p>
+                  </>
+                ) : null}
+              </div>
+            </aside>
+          </div>
+
+          <div className="mx-auto mt-12 max-w-5xl border-t border-line pt-8">
+            <Link
+              to="/startup"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-700 transition hover:text-primary-800"
+            >
+              ← Back to all projects
+            </Link>
+          </div>
         </div>
       </section>
     </>

@@ -5,7 +5,14 @@ import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import GalleryUploadField from './GalleryUploadField';
 import TagInput from './TagInput';
+import ShortDescriptionField from './ShortDescriptionField';
 import { adminApi } from '../../api/services';
+import {
+  SHORT_DESCRIPTION_MAX_WORDS,
+  countWords,
+  normalizeDescription,
+  normalizeShortDescription,
+} from '../../utils/textFormat';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'Published', desc: 'Visible on the website' },
@@ -104,38 +111,37 @@ export default function ProductFormModal({
   const validate = () => {
     const next = {};
     if (!String(form.title || '').trim()) next.title = 'Product name is required';
-    const desc = String(form.description || form.short_description || '').trim();
+    const desc = normalizeDescription(form.description || form.short_description || '');
     if (desc.length < 10) next.description = 'Add a description (at least 10 characters)';
+    if (countWords(form.short_description) > SHORT_DESCRIPTION_MAX_WORDS) {
+      next.short_description = `Short description must be at most ${SHORT_DESCRIPTION_MAX_WORDS} words`;
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
+  const buildPayload = (overrides = {}) => ({
+    ...form,
+    title: form.title,
+    name: form.title,
+    slug: form.slug || slugify(form.title),
+    short_description: normalizeShortDescription(form.short_description),
+    description: normalizeDescription(form.description),
+    thumbnail: form.screenshot || form.thumbnail || '',
+    is_featured: form.is_featured ? 1 : 0,
+    display_order: Number(form.display_order) || 0,
+    ...overrides,
+  });
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
-    onSubmit({
-      ...form,
-      title: form.title,
-      name: form.title,
-      slug: form.slug || slugify(form.title),
-      thumbnail: form.screenshot || form.thumbnail || '',
-      is_featured: form.is_featured ? 1 : 0,
-      display_order: Number(form.display_order) || 0,
-    });
+    onSubmit(buildPayload());
   };
 
   const handleSaveDraft = () => {
     if (!validate()) return;
-    onSubmit({
-      ...form,
-      title: form.title,
-      name: form.title,
-      slug: form.slug || slugify(form.title),
-      thumbnail: form.screenshot || form.thumbnail || '',
-      is_featured: form.is_featured ? 1 : 0,
-      display_order: Number(form.display_order) || 0,
-      status: 'draft',
-    });
+    onSubmit(buildPayload({ status: 'draft' }));
   };
 
   const isEdit = Boolean(editItem);
@@ -168,18 +174,13 @@ export default function ProductFormModal({
                 {errors.title && <p className="mt-1 text-xs text-rose-500">{errors.title}</p>}
               </div>
 
-              <div>
-                <FieldLabel htmlFor="prod-short">Short description</FieldLabel>
-                <textarea
-                  id="prod-short"
-                  rows={2}
-                  className="input-field resize-y"
-                  value={form.short_description}
-                  onChange={(e) => setField('short_description', e.target.value)}
-                  placeholder="One-line summary for product cards"
-                  maxLength={500}
-                />
-              </div>
+              <ShortDescriptionField
+                id="prod-short"
+                value={form.short_description}
+                onChange={(v) => setField('short_description', v)}
+                error={errors.short_description}
+                placeholder="One-line summary for product cards"
+              />
 
               <div>
                 <FieldLabel required htmlFor="prod-desc">Description</FieldLabel>
@@ -189,6 +190,9 @@ export default function ProductFormModal({
                   className={`input-field resize-y ${errors.description ? '!border-rose-400' : ''}`}
                   value={form.description}
                   onChange={(e) => setField('description', e.target.value)}
+                  onBlur={() =>
+                    setField('description', normalizeDescription(form.description))
+                  }
                   placeholder="Full product description for the detail page"
                 />
                 {errors.description && <p className="mt-1 text-xs text-rose-500">{errors.description}</p>}

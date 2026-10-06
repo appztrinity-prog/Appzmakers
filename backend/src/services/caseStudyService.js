@@ -10,6 +10,10 @@ import {
   CASE_STUDY_STATUS,
 } from '../constants/index.js';
 import logger from '../utils/logger.js';
+import {
+  sanitizeShortDescription,
+  sanitizeDescription,
+} from '../validators/textValidators.js';
 
 const caseStudyRepo = new CaseStudyRepository();
 
@@ -80,7 +84,7 @@ class CaseStudyService {
     const title = payload.title?.trim();
     const clientName = payload.clientName?.trim();
     const industry = payload.industry?.trim();
-    const shortDescription = payload.shortDescription?.trim();
+    const shortDescription = sanitizeShortDescription(payload.shortDescription);
 
     if (!title) {
       throw new AppError('Title is required', HTTP_STATUS.BAD_REQUEST);
@@ -123,10 +127,11 @@ class CaseStudyService {
       projectType: payload.projectType ?? null,
       serviceId: payload.serviceId || null,
       productId: payload.productId || null,
-      challenge: payload.challenge ?? null,
-      solution: payload.solution ?? null,
-      implementation: payload.implementation ?? null,
-      result: payload.result ?? null,
+      challenge: payload.challenge != null ? sanitizeDescription(payload.challenge) : null,
+      solution: payload.solution != null ? sanitizeDescription(payload.solution) : null,
+      implementation:
+        payload.implementation != null ? sanitizeDescription(payload.implementation) : null,
+      result: payload.result != null ? sanitizeDescription(payload.result) : null,
       galleryImages:
         parseJsonArray(payload.galleryImages, 'galleryImages') ?? [],
       coverImage: payload.coverImage ?? null,
@@ -205,7 +210,7 @@ class CaseStudyService {
     }
 
     if (payload.shortDescription !== undefined) {
-      updates.shortDescription = String(payload.shortDescription).trim();
+      updates.shortDescription = sanitizeShortDescription(payload.shortDescription);
       if (!updates.shortDescription) {
         throw new AppError(
           'Short description is required',
@@ -234,10 +239,6 @@ class CaseStudyService {
       'country',
       'projectDuration',
       'projectType',
-      'challenge',
-      'solution',
-      'implementation',
-      'result',
       'coverImage',
       'bannerImage',
       'testimonial',
@@ -251,6 +252,15 @@ class CaseStudyService {
     simpleFields.forEach((field) => {
       if (payload[field] !== undefined) {
         updates[field] = payload[field] === '' ? null : payload[field];
+      }
+    });
+
+    ['challenge', 'solution', 'implementation', 'result'].forEach((field) => {
+      if (payload[field] !== undefined) {
+        updates[field] =
+          payload[field] === '' || payload[field] == null
+            ? null
+            : sanitizeDescription(payload[field]);
       }
     });
 

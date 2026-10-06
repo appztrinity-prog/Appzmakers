@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { FaArrowRight, FaCheck } from 'react-icons/fa6';
+import { FaArrowRight, FaCheck, FaMagnifyingGlass } from 'react-icons/fa6';
 import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import DynamicIcon from '../components/ui/DynamicIcon';
-import TechnologyGrid from '../components/services/TechnologyGrid';
 import ConsultationCTA from '../components/services/ConsultationCTA';
 import FAQ from '../components/services/FAQ';
 import { mapServiceToExplorer } from '../utils/serviceMappers';
-import { collectServiceTechnologies } from '../utils/technologyResolver';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { DEFAULT_HERO } from '../utils/defaultImages';
+import FormattedText from '../components/ui/FormattedText';
+import servicesHeroImg from '../assets/case-studies-hero.jpg';
 
 function ServiceCard({ service }) {
   const image = resolveMediaUrl(service.image) || service.image || DEFAULT_HERO;
@@ -37,9 +37,12 @@ function ServiceCard({ service }) {
 
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-lg font-extrabold text-primary-900">{service.title}</h3>
-        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
-          {service.description}
-        </p>
+        <FormattedText
+          as="p"
+          variant="short"
+          className="mt-2 line-clamp-3 flex-1 text-sm text-muted"
+          text={service.description}
+        />
 
         {service.keyBenefits?.length > 0 && (
           <ul className="mt-4 space-y-1.5">
@@ -98,9 +101,27 @@ function CategorySection({ category, services = [] }) {
   );
 }
 
+function matchesSearch(service, query) {
+  if (!query) return true;
+  const haystack = [
+    service.title,
+    service.description,
+    service.shortDescription,
+    service.short_description,
+    ...(service.keyBenefits || []),
+    ...(service.technologies || []).map((t) => (typeof t === 'string' ? t : t?.name)),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(query);
+}
+
 export default function ServicesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategorySlug = searchParams.get('category') || '';
+  const [search, setSearch] = useState(searchParams.get('q') || '');
+  const gridRef = useRef(null);
   const sectionRefs = useRef({});
 
   const { data: catalogData, isLoading: catalogLoading } = useQuery({
@@ -115,8 +136,8 @@ export default function ServicesPage() {
 
   const catalog = catalogData?.data || {};
   const faqItems = faqsData?.data || [];
-
   const allCategories = catalog.categories || [];
+  const searchQuery = search.trim().toLowerCase();
 
   const { categories, uncategorized, allServices } = useMemo(() => {
     const cats = (catalog.categories || []).map((cat) => ({
@@ -139,37 +160,61 @@ export default function ServicesPage() {
     };
   }, [catalog]);
 
-  const visibleCategories = useMemo(() => {
-    if (!activeCategorySlug) {
-      return categories.filter((c) => c.services.length > 0);
-    }
-    return categories.filter((c) => c.slug === activeCategorySlug);
-  }, [categories, activeCategorySlug]);
+  const filteredCategories = useMemo(() => {
+    const base = activeCategorySlug
+      ? categories.filter((c) => c.slug === activeCategorySlug)
+      : categories;
 
-  const technologyItems = useMemo(
-    () => collectServiceTechnologies(allServices).map((item) => item.name),
-    [allServices]
-  );
+    return base
+      .map((cat) => ({
+        ...cat,
+        services: (cat.services || []).filter((svc) => matchesSearch(svc, searchQuery)),
+      }))
+      .filter((cat) => cat.services.length > 0);
+  }, [categories, activeCategorySlug, searchQuery]);
+
+  const filteredUncategorized = useMemo(() => {
+    if (activeCategorySlug && activeCategorySlug !== 'other') return [];
+    return uncategorized.filter((svc) => matchesSearch(svc, searchQuery));
+  }, [uncategorized, activeCategorySlug, searchQuery]);
+
+  const filteredCount =
+    filteredCategories.reduce((sum, cat) => sum + cat.services.length, 0) +
+    filteredUncategorized.length;
 
   useEffect(() => {
-    if (!activeCategorySlug) return;
-    const el = sectionRefs.current[activeCategorySlug] || document.getElementById(`category-${activeCategorySlug}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [activeCategorySlug, visibleCategories]);
+    if (!activeCategorySlug || searchQuery) return;
+    const el =
+      sectionRefs.current[activeCategorySlug] ||
+      document.getElementById(`category-${activeCategorySlug}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [activeCategorySlug, searchQuery, filteredCategories]);
+
+  const syncParams = (nextCategory, nextSearch) => {
+    const params = {};
+    if (nextCategory) params.category = nextCategory;
+    if (nextSearch?.trim()) params.q = nextSearch.trim();
+    setSearchParams(params);
+  };
 
   const setCategoryFilter = (slug) => {
-    if (!slug) {
-      setSearchParams({});
-      return;
-    }
-    setSearchParams({ category: slug });
+    syncParams(slug, search);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    syncParams(activeCategorySlug, value);
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setSearchParams({});
   };
 
   if (catalogLoading) return <PageLoader />;
 
   const totalServices = allServices.length;
+  const hasActiveFilters = Boolean(activeCategorySlug || searchQuery);
 
   return (
     <>
@@ -181,100 +226,187 @@ export default function ServicesPage() {
         />
       </Helmet>
 
-      <section className="relative overflow-hidden bg-[#0A1F44] pt-28 text-white md:pt-32">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.12),transparent_45%)]" />
-        <div className="container-custom relative section-padding !pb-16">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-400">What We Do</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
-            Services built for every stage of your digital journey
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Browse by category, then open any service for capabilities, technologies, process, and case
-            studies — each with its own dedicated page.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3 text-sm">
-            <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 font-semibold">
-              {allCategories.length} categories
-            </span>
-            <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 font-semibold">
-              {totalServices} services
-            </span>
+      <section className="relative flex w-full items-center overflow-hidden bg-[#071426] lg:h-[450px]">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundSize: '40px 20px',
+          }}
+        />
+        <div className="pointer-events-none absolute top-1/2 left-[25%] h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#45D0B5] opacity-[0.05] blur-[80px]" />
+
+        <div className="container-custom relative z-10 grid h-full w-full items-center py-16 lg:grid-cols-2 lg:py-0">
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="w-full lg:pr-10"
+          >
+            <nav className="mb-6 flex items-center gap-2 text-sm font-medium">
+              <Link to="/" className="text-[#45D0B5] transition-colors hover:brightness-110">
+                Home
+              </Link>
+              <span className="text-[#D8E5F2]/50">{'>'}</span>
+              <span className="text-[#FFFFFF]">Services</span>
+            </nav>
+
+            <div className="mb-6 inline-block rounded-full border border-[#45D0B5] px-4 py-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#45D0B5]">
+                Our Services
+              </span>
+            </div>
+
+            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-[#FFFFFF] sm:text-5xl lg:text-6xl">
+              Services built for every stage of your{' '}
+              <span className="text-[#45D0B5]">digital journey</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#D8E5F2]">
+              Browse by category, then open any service for capabilities, technologies, process, and
+              case studies — each with its own dedicated page.
+            </p>
+          </motion.div>
+        </div>
+
+        <div className="absolute top-0 right-0 z-0 hidden h-full w-[55%] overflow-visible lg:block">
+          <div
+            className="absolute inset-0 z-10 bg-[#45D0B5]"
+            style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }}
+          />
+          <div
+            className="absolute inset-0 z-10 bg-[#0D1B2A]"
+            style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }}
+          />
+          <div
+            className="absolute inset-0 z-20 bg-[#071426]"
+            style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
+          >
+            <img
+              src={servicesHeroImg}
+              alt="AppZ Makers Services"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-[#071426]/20 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#071426]/50" />
           </div>
         </div>
       </section>
 
-      {allCategories.length > 1 && (
-        <section className="sticky top-[var(--navbar-height,72px)] z-20 border-b border-[#E8EEF8] bg-white/95 backdrop-blur">
-          <div className="container-custom flex gap-2 overflow-x-auto py-3">
-            <button
-              type="button"
-              onClick={() => setCategoryFilter('')}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                !activeCategorySlug
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+      <section ref={gridRef} className="section-padding bg-canvas">
+        <div className="container-custom">
+          <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+            <div className="relative min-w-0 flex-1 lg:max-w-sm">
+              <FaMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+              <input
+                type="search"
+                className="input-field !pl-9"
+                placeholder="Search services…"
+                value={search}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                aria-label="Search services"
+              />
+            </div>
+            <select
+              className="input-field w-full lg:w-56"
+              value={activeCategorySlug}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="Filter by category"
             >
-              All Categories
-            </button>
-            {allCategories.map((cat) => (
+              <option value="">All Categories</option>
+              {allCategories.map((cat) => (
+                <option key={cat.slug} value={cat.slug}>
+                  {cat.name}
+                </option>
+              ))}
+              {uncategorized.length > 0 && <option value="other">More Services</option>}
+            </select>
+            {hasActiveFilters && (
               <button
-                key={cat.slug}
                 type="button"
-                onClick={() => setCategoryFilter(cat.slug)}
+                onClick={clearFilters}
+                className="btn-outline w-full !px-4 !py-3 text-sm lg:w-auto"
+              >
+                Clear filters
+              </button>
+            )}
+            <p className="text-sm font-medium text-slate-500 lg:ml-auto">
+              {filteredCount} of {totalServices} service{totalServices === 1 ? '' : 's'}
+            </p>
+          </div>
+
+          {allCategories.length > 1 && (
+            <div className="mb-10 flex gap-2 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter('')}
                 className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  activeCategorySlug === cat.slug
+                  !activeCategorySlug
                     ? 'bg-primary-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
                 }`}
               >
-                {cat.name}
+                All
               </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="section-padding bg-canvas">
-        <div className="container-custom space-y-16">
-          {totalServices === 0 ? (
-            <p className="py-16 text-center text-slate-500">No services published yet.</p>
-          ) : (
-            <>
-              {visibleCategories.map((category) => (
-                <div
-                  key={category.slug}
-                  ref={(node) => {
-                    sectionRefs.current[category.slug] = node;
-                  }}
+              {allCategories.map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat.slug)}
+                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    activeCategorySlug === cat.slug
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                  }`}
                 >
-                  <CategorySection category={category} services={category.services} />
-                </div>
+                  {cat.name}
+                </button>
               ))}
-
-              {visibleCategories.length === 0 && activeCategorySlug && (
-                <p className="py-16 text-center text-slate-500">
-                  No services in this category yet.
-                </p>
-              )}
-
-              {(!activeCategorySlug || activeCategorySlug === 'other') && uncategorized.length > 0 && (
-                <CategorySection
-                  category={{
-                    slug: 'other',
-                    name: 'More Services',
-                    description: 'Additional offerings available across our delivery teams.',
-                    icon: 'FaLayerGroup',
-                  }}
-                  services={uncategorized}
-                />
-              )}
-            </>
+            </div>
           )}
+
+          <div className="space-y-16">
+            {totalServices === 0 ? (
+              <p className="py-16 text-center text-slate-500">No services published yet.</p>
+            ) : filteredCount === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-16 text-center">
+                <h2 className="text-xl font-bold text-primary-900">No matching services</h2>
+                <p className="mt-2 text-slate-500">
+                  Try a different search term or clear your filters.
+                </p>
+                <button type="button" onClick={clearFilters} className="btn-primary mt-6 !px-5 !py-2.5 text-sm">
+                  Clear filters
+                </button>
+              </div>
+            ) : (
+              <>
+                {filteredCategories.map((category) => (
+                  <div
+                    key={category.slug}
+                    ref={(node) => {
+                      sectionRefs.current[category.slug] = node;
+                    }}
+                  >
+                    <CategorySection category={category} services={category.services} />
+                  </div>
+                ))}
+
+                {filteredUncategorized.length > 0 && (
+                  <CategorySection
+                    category={{
+                      slug: 'other',
+                      name: 'More Services',
+                      description: 'Additional offerings available across our delivery teams.',
+                      icon: 'FaLayerGroup',
+                    }}
+                    services={filteredUncategorized}
+                  />
+                )}
+              </>
+            )}
+          </div>
         </div>
       </section>
 
-      {technologyItems.length > 0 && <TechnologyGrid items={technologyItems} />}
       <ConsultationCTA />
       {faqItems.length > 0 && <FAQ items={faqItems} />}
     </>

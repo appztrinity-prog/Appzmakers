@@ -1,5 +1,6 @@
 import { body, param, query } from 'express-validator';
 import { CASE_STUDY_STATUS } from '../constants/index.js';
+import { shortDescriptionWordLimit } from './textValidators.js';
 
 const statusValues = Object.values(CASE_STUDY_STATUS);
 
@@ -61,7 +62,9 @@ export const createCaseStudyValidator = [
     .trim()
     .notEmpty()
     .withMessage('Short description is required')
-    .isLength({ min: 10, max: 500 }),
+    .isLength({ min: 10 })
+    .withMessage('Short description must be at least 10 characters')
+    .custom(shortDescriptionWordLimit({ optional: false })),
 
   body('slug')
     .optional({ values: 'falsy' })
@@ -132,7 +135,9 @@ export const updateCaseStudyValidator = [
     .trim()
     .notEmpty()
     .withMessage('Short description cannot be empty')
-    .isLength({ min: 10, max: 500 }),
+    .isLength({ min: 10 })
+    .withMessage('Short description must be at least 10 characters')
+    .custom(shortDescriptionWordLimit({ optional: true })),
 
   body('slug')
     .optional({ values: 'falsy' })

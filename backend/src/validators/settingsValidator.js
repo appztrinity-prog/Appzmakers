@@ -57,6 +57,11 @@ export const updateSettingsValidator = [
     .isLength({ max: 255 })
     .withMessage('companyTagline must be at most 255 characters'),
 
+  body('companyShortDescription')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 1000 })
+    .withMessage('companyShortDescription must be at most 1000 characters'),
+
   body('companyDescription')
     .optional({ values: 'falsy' })
     .isLength({ max: 5000 })

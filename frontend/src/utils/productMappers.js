@@ -1,4 +1,5 @@
 import { resolveMediaUrl } from './mediaUrl';
+import { normalizeDescription, normalizeShortDescription } from './textFormat';
 
 const toList = (value) => {
   if (Array.isArray(value)) {
@@ -51,9 +52,10 @@ export function mapProductToPublic(product) {
     slug: product.slug,
     name: product.title || product.name || 'Product',
     title: product.title || product.name || 'Product',
-    shortDescription:
-      product.shortDescription || product.short_description || '',
-    description: product.description || '',
+    shortDescription: normalizeShortDescription(
+      product.shortDescription || product.short_description || ''
+    ),
+    description: normalizeDescription(product.description || ''),
     logo: resolveMediaUrl(product.logo) || '',
     screenshot,
     screenshots,

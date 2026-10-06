@@ -16,32 +16,38 @@ const CATEGORY_ICON_MAP = {
   briefcase: 'FaLandmark',
 };
 
+function resolveIcon(rawIcon) {
+  const value = String(rawIcon || '').trim();
+  if (!value) return 'FaCode';
+  return CATEGORY_ICON_MAP[value.toLowerCase()] || (value.startsWith('Fa') ? value : 'FaCode');
+}
+
+function sortByDisplayOrder(a, b) {
+  return (
+    (a.displayOrder ?? a.display_order ?? 0) - (b.displayOrder ?? b.display_order ?? 0)
+  );
+}
+
+function mapServiceLink(service) {
+  const slug = service.slug || String(service.id);
+  return {
+    title: service.title || 'Service',
+    slug,
+    href: `/services/${slug}`,
+  };
+}
+
 /**
  * Map a main category + its services into the mega-menu shape.
+ * Categories with zero active services are omitted by the caller.
  */
 export function mapCategoryToMegaMenu(category) {
   if (!category) return null;
 
-  const slug = category.slug || String(category.id);
-  const rawIcon = String(category.icon || '').trim();
-  const icon =
-    CATEGORY_ICON_MAP[rawIcon.toLowerCase()] ||
-    (rawIcon.startsWith('Fa') ? rawIcon : 'FaCode');
-  const services = (category.services || [])
-    .slice()
-    .sort(
-      (a, b) =>
-        (a.displayOrder ?? a.display_order ?? 0) - (b.displayOrder ?? b.display_order ?? 0)
-    );
+  const services = (category.services || []).slice().sort(sortByDisplayOrder);
+  if (!services.length) return null;
 
-  const serviceLinks = services.slice(0, SERVICE_LINK_LIMIT).map((service) => {
-    const serviceSlug = service.slug || String(service.id);
-    return {
-      title: service.title || 'Service',
-      slug: serviceSlug,
-      href: `/services/${serviceSlug}`,
-    };
-  });
+  const slug = category.slug || String(category.id);
 
   return {
     id: slug,
@@ -49,58 +55,124 @@ export function mapCategoryToMegaMenu(category) {
     description:
       category.description ||
       'Explore our specialized services for modern digital businesses.',
-    icon,
+    icon: resolveIcon(category.icon),
     catalogPath: `/services?category=${slug}`,
-    serviceLinks,
+    serviceLinks: services.slice(0, SERVICE_LINK_LIMIT).map(mapServiceLink),
     totalServices: services.length,
   };
 }
 
-export function buildServicesMegaMenu(catalog) {
+function buildFromFlatServices(services = []) {
+  const active = services
+    .filter((s) => (s.status || 'active') === 'active')
+    .slice()
+    .sort(sortByDisplayOrder);
+
+  if (!active.length) {
+    return { categories: [], total: 0, hasMore: false, source: 'api' };
+  }
+
+  const byCategory = new Map();
+
+  active.forEach((service) => {
+    const cat = service.category || null;
+    const key = cat?.slug || cat?.id || 'uncategorized';
+    if (!byCategory.has(key)) {
+      byCategory.set(key, {
+        id: key === 'uncategorized' ? 'our-services' : String(key),
+        label: cat?.name || 'Our Services',
+        description:
+          cat?.description ||
+          'Browse services managed from the AppZ Makers admin dashboard.',
+        icon: resolveIcon(cat?.icon),
+        catalogPath:
+          key === 'uncategorized' ? '/services' : `/services?category=${key}`,
+        services: [],
+      });
+    }
+    byCategory.get(key).services.push(service);
+  });
+
+  const mapped = [...byCategory.values()]
+    .map((group) => ({
+      id: group.id,
+      label: group.label,
+      description: group.description,
+      icon: group.icon,
+      catalogPath: group.catalogPath,
+      serviceLinks: group.services.slice(0, SERVICE_LINK_LIMIT).map(mapServiceLink),
+      totalServices: group.services.length,
+    }))
+    .slice(0, MEGA_MENU_SERVICE_LIMIT);
+
+  return {
+    categories: mapped,
+    total: mapped.length,
+    hasMore: byCategory.size > MEGA_MENU_SERVICE_LIMIT,
+    source: 'api',
+  };
+}
+
+export function buildServicesMegaMenu(catalog, flatServices = []) {
   const categories = catalog?.categories || [];
   const uncategorized = catalog?.uncategorized || [];
 
   const mapped = categories.map(mapCategoryToMegaMenu).filter(Boolean);
 
-  if (!mapped.length && uncategorized.length) {
+  if (uncategorized.length) {
     mapped.push({
       id: 'more-services',
-      label: 'Our Services',
-      description: 'Browse all available service offerings.',
+      label: 'More Services',
+      description: 'Additional service offerings from AppZ Makers.',
       icon: 'FaLayerGroup',
       catalogPath: '/services',
-      serviceLinks: uncategorized.slice(0, SERVICE_LINK_LIMIT).map((service) => ({
-        title: service.title || 'Service',
-        slug: service.slug,
-        href: `/services/${service.slug}`,
-      })),
+      serviceLinks: uncategorized.slice(0, SERVICE_LINK_LIMIT).map(mapServiceLink),
       totalServices: uncategorized.length,
     });
   }
 
-  const hasMore = mapped.length > MEGA_MENU_SERVICE_LIMIT;
+  if (mapped.length) {
+    return {
+      categories: mapped.slice(0, MEGA_MENU_SERVICE_LIMIT),
+      total: mapped.length,
+      hasMore: mapped.length > MEGA_MENU_SERVICE_LIMIT,
+      source: 'api',
+    };
+  }
 
-  return {
-    categories: mapped.slice(0, MEGA_MENU_SERVICE_LIMIT),
-    total: mapped.length,
-    hasMore,
-    source: 'api',
-  };
+  // Catalog empty / categories without services — fall back to flat active services list
+  return buildFromFlatServices(flatServices);
 }
 
 export function useServicesMegaMenu() {
-  const { data, isLoading, isError } = useQuery({
+  const catalogQuery = useQuery({
     queryKey: ['service-categories-catalog'],
     queryFn: () => publicApi.getServiceCategories(),
     staleTime: 5 * 60 * 1000,
   });
 
+  const servicesQuery = useQuery({
+    queryKey: ['services-mega-menu-list'],
+    queryFn: () => publicApi.getServices({ limit: 100, status: 'active' }),
+    staleTime: 5 * 60 * 1000,
+  });
+
   return useMemo(() => {
-    const built = buildServicesMegaMenu(data?.data);
+    const built = buildServicesMegaMenu(
+      catalogQuery.data?.data,
+      servicesQuery.data?.data || []
+    );
     return {
       ...built,
-      isLoading,
-      isError,
+      isLoading: catalogQuery.isLoading || servicesQuery.isLoading,
+      isError: catalogQuery.isError && servicesQuery.isError,
     };
-  }, [data, isLoading, isError]);
+  }, [
+    catalogQuery.data,
+    catalogQuery.isLoading,
+    catalogQuery.isError,
+    servicesQuery.data,
+    servicesQuery.isLoading,
+    servicesQuery.isError,
+  ]);
 }

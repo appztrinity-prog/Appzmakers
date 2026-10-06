@@ -4,6 +4,13 @@ import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import GalleryUploadField from './GalleryUploadField';
 import TagInput from './TagInput';
+import ShortDescriptionField from './ShortDescriptionField';
+import {
+  SHORT_DESCRIPTION_MAX_WORDS,
+  countWords,
+  normalizeDescription,
+  normalizeShortDescription,
+} from '../../utils/textFormat';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'Published', desc: 'Visible on the website' },
@@ -129,39 +136,46 @@ export default function CaseStudyFormModal({
     if (!String(form.title || '').trim()) next.title = 'Title is required';
     if (!String(form.client_name || '').trim()) next.client_name = 'Client name is required';
     if (!String(form.industry || '').trim()) next.industry = 'Industry is required';
-    const short = String(form.short_description || form.outcome || form.challenge || '').trim();
+    const short = normalizeShortDescription(
+      form.short_description || form.outcome || form.challenge || ''
+    );
     if (short.length < 10) {
       next.short_description = 'Add a short description (at least 10 characters)';
+    }
+    if (countWords(form.short_description) > SHORT_DESCRIPTION_MAX_WORDS) {
+      next.short_description = `Short description must be at most ${SHORT_DESCRIPTION_MAX_WORDS} words`;
     }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-
+  const buildPayload = (overrides = {}) => {
     const filteredMetrics = metrics.filter((m) => m.value || m.label);
-    onSubmit({
+    return {
       ...form,
+      short_description: normalizeShortDescription(form.short_description),
+      challenge: normalizeDescription(form.challenge),
+      solution: normalizeDescription(form.solution),
+      outcome: normalizeDescription(form.outcome),
+      process: normalizeDescription(form.process),
+      architecture: normalizeDescription(form.architecture),
       business_metrics: JSON.stringify(filteredMetrics),
       slug: form.slug || slugify(form.title),
       is_featured: form.is_featured ? 1 : 0,
       display_order: Number(form.display_order) || 0,
-    });
+      ...overrides,
+    };
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    onSubmit(buildPayload());
   };
 
   const handleSaveDraft = () => {
     if (!validate()) return;
-    const filteredMetrics = metrics.filter((m) => m.value || m.label);
-    onSubmit({
-      ...form,
-      business_metrics: JSON.stringify(filteredMetrics),
-      slug: form.slug || slugify(form.title),
-      is_featured: form.is_featured ? 1 : 0,
-      display_order: Number(form.display_order) || 0,
-      status: 'draft',
-    });
+    onSubmit(buildPayload({ status: 'draft' }));
   };
 
   const isEdit = Boolean(editItem);
@@ -287,19 +301,14 @@ export default function CaseStudyFormModal({
               </div>
 
               <div className="sm:col-span-2">
-                <FieldLabel required htmlFor="cs-short">Short description</FieldLabel>
-                <textarea
+                <ShortDescriptionField
                   id="cs-short"
-                  rows={2}
-                  className={`input-field resize-y ${errors.short_description ? '!border-rose-400' : ''}`}
+                  required
                   value={form.short_description}
-                  onChange={(e) => setField('short_description', e.target.value)}
+                  onChange={(v) => setField('short_description', v)}
+                  error={errors.short_description}
                   placeholder="One-line summary for cards and listings"
-                  maxLength={500}
                 />
-                {errors.short_description && (
-                  <p className="mt-1 text-xs text-rose-500">{errors.short_description}</p>
-                )}
               </div>
             </div>
           </section>

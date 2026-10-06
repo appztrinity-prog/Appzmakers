@@ -390,10 +390,14 @@ export default function AdminStartups() {
             <label className="mb-1.5 block text-sm font-medium">Description</label>
             <textarea
               className="input-field resize-y"
-              rows={4}
+              rows={8}
               value={form.description}
               onChange={(e) => setField('description', e.target.value)}
+              placeholder="Write the full project story. Press Enter twice between paragraphs for clearer spacing on the public page."
             />
+            <p className="mt-1.5 text-xs text-gray-500">
+              Tip: separate paragraphs with a blank line for the best layout on the Start Up page.
+            </p>
           </div>
 
           <ImageUploadField

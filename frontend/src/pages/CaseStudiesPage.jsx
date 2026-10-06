@@ -8,6 +8,7 @@ import { PageLoader } from '../components/ui/Skeleton';
 import { DEFAULT_HERO } from '../utils/defaultImages';
 import { motion } from 'framer-motion';
 import caseStudiesHeroImg from '../assets/case-studies-hero.jpg';
+import FormattedText from '../components/ui/FormattedText';
 
 export function CaseStudiesPage() {
   const [search, setSearch] = useState('');
@@ -16,12 +17,6 @@ export function CaseStudiesPage() {
   const [country, setCountry] = useState('');
   const [limit, setLimit] = useState(9);
   const gridRef = useRef(null);
-
-  const { data: featuredData } = useQuery({
-    queryKey: ['case-study-featured'],
-    queryFn: publicApi.getFeaturedCaseStudy,
-  });
-  const featured = featuredData?.data;
 
   const { data: listData, isLoading } = useQuery({
     queryKey: ['case-studies-filtered', search, industry, service, country, limit],
@@ -54,8 +49,6 @@ export function CaseStudiesPage() {
       countries: [...countries].sort(),
     };
   }, [caseStudies]);
-
-  const heroImage = featured?.hero_image || featured?.thumbnail || DEFAULT_HERO;
 
   return (
     <>
@@ -102,28 +95,19 @@ export function CaseStudiesPage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#FFFFFF] leading-[1.1] tracking-tight">
-              {featured?.title ? (
-                <>{featured.title}</>
-              ) : (
-                <>Projects that <span className="text-[#45D0B5]">deliver measurable outcomes</span></>
-              )}
+              Projects that <span className="text-[#45D0B5]">deliver measurable outcomes</span>
             </h1>
             <p className="mt-6 text-lg text-[#D8E5F2] leading-relaxed max-w-lg">
-              {featured?.short_description || 'Browse published case studies managed from the admin dashboard.'}
+              Explore real client projects across industries and technologies — challenges we solved, approaches we took, and results that matter.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4 items-center">
-              {featured?.slug && (
-                <Link to={`/case-studies/${featured.slug}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#45D0B5] px-6 py-3.5 text-sm font-bold text-[#071426] shadow-lg shadow-[#45D0B5]/20 transition-all hover:-translate-y-0.5 hover:brightness-110">
-                  Read Featured Case Study <FaArrowRight className="text-xs" />
-                </Link>
-              )}
               <button
                 type="button"
                 onClick={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-6 py-3.5 text-sm font-bold text-[#FFFFFF] transition-all hover:border-white/40 hover:bg-white/5"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#45D0B5] px-6 py-3.5 text-sm font-bold text-[#071426] shadow-lg shadow-[#45D0B5]/20 transition-all hover:-translate-y-0.5 hover:brightness-110"
               >
-                Explore All
+                Explore All <FaArrowRight className="text-xs" />
               </button>
             </div>
           </motion.div>
@@ -214,9 +198,12 @@ export function CaseStudiesPage() {
                         {cs.service && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{cs.service}</span>}
                       </div>
                       <h3 className="text-lg font-bold text-primary-900 line-clamp-2">{cs.title}</h3>
-                      <p className="mt-2 line-clamp-2 text-sm text-slate-500">
-                        {cs.short_description || cs.outcome || cs.challenge}
-                      </p>
+                      <FormattedText
+                        as="p"
+                        variant="short"
+                        className="mt-2 line-clamp-2 text-sm text-slate-500"
+                        text={cs.short_description || cs.outcome || cs.challenge}
+                      />
                       <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500">
                         {cs.duration && (
                           <span className="inline-flex items-center gap-1">

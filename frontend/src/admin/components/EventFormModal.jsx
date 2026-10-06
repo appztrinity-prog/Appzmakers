@@ -3,6 +3,13 @@ import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import CountrySelect from '../../components/ui/CountrySelect';
 import LocationAutocomplete from '../../components/ui/LocationAutocomplete';
+import ShortDescriptionField from './ShortDescriptionField';
+import {
+  SHORT_DESCRIPTION_MAX_WORDS,
+  countWords,
+  normalizeDescription,
+  normalizeShortDescription,
+} from '../../utils/textFormat';
 
 const TYPE_OPTIONS = [
   { value: 'workshop', label: 'Workshop' },
@@ -129,8 +136,11 @@ export default function EventFormModal({
   const validate = () => {
     const next = {};
     if (!String(form.title || '').trim()) next.title = 'Title is required';
-    const desc = String(form.description || form.short_description || '').trim();
+    const desc = normalizeDescription(form.description || form.short_description || '');
     if (desc.length < 10) next.description = 'Description must be at least 10 characters';
+    if (countWords(form.short_description) > SHORT_DESCRIPTION_MAX_WORDS) {
+      next.short_description = `Short description must be at most ${SHORT_DESCRIPTION_MAX_WORDS} words`;
+    }
     if (!form.startDate) next.startDate = 'Start date is required';
     if (!form.endDate) next.endDate = 'End date is required';
     if (!form.registrationDeadline) next.registrationDeadline = 'Registration deadline is required';
@@ -152,7 +162,8 @@ export default function EventFormModal({
     if (!validate()) return;
     onSubmit({
       ...form,
-      description: String(form.description || form.short_description || '').trim(),
+      short_description: normalizeShortDescription(form.short_description),
+      description: normalizeDescription(form.description || form.short_description || ''),
       capacity: Number(form.capacity) || 100,
       is_featured: form.is_featured ? 1 : 0,
     });
@@ -162,7 +173,8 @@ export default function EventFormModal({
     if (!validate()) return;
     onSubmit({
       ...form,
-      description: String(form.description || form.short_description || '').trim(),
+      short_description: normalizeShortDescription(form.short_description),
+      description: normalizeDescription(form.description || form.short_description || ''),
       capacity: Number(form.capacity) || 100,
       is_featured: form.is_featured ? 1 : 0,
       status: 'draft',
@@ -198,18 +210,14 @@ export default function EventFormModal({
                 />
                 {errors.title && <p className="mt-1 text-xs text-rose-500">{errors.title}</p>}
               </div>
-              <div>
-                <FieldLabel htmlFor="evt-short">Short description</FieldLabel>
-                <textarea
-                  id="evt-short"
-                  className="input-field"
-                  rows={2}
-                  maxLength={500}
-                  value={form.short_description || ''}
-                  onChange={(e) => setField('short_description', e.target.value)}
-                  placeholder="One-line summary for event cards"
-                />
-              </div>
+              <ShortDescriptionField
+                id="evt-short"
+                value={form.short_description || ''}
+                onChange={(v) => setField('short_description', v)}
+                error={errors.short_description}
+                placeholder="One-line summary for event cards"
+                rows={2}
+              />
               <div>
                 <FieldLabel required htmlFor="evt-desc">Full description</FieldLabel>
                 <textarea
@@ -218,6 +226,9 @@ export default function EventFormModal({
                   rows={6}
                   value={form.description || ''}
                   onChange={(e) => setField('description', e.target.value)}
+                  onBlur={() =>
+                    setField('description', normalizeDescription(form.description))
+                  }
                   placeholder="Agenda, who should attend, and what attendees will learn (min 10 characters)"
                 />
                 {errors.description && <p className="mt-1 text-xs text-rose-500">{errors.description}</p>}

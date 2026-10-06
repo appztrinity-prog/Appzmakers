@@ -25,6 +25,11 @@ class WebsiteSetting extends BaseModel {
           allowNull: true,
           field: 'company_tagline',
         },
+        companyShortDescription: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'company_short_description',
+        },
         companyDescription: {
           type: DataTypes.TEXT,
           allowNull: true,

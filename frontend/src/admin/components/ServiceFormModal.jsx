@@ -12,6 +12,13 @@ import {
 import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import TagInput from './TagInput';
+import ShortDescriptionField from './ShortDescriptionField';
+import {
+  SHORT_DESCRIPTION_MAX_WORDS,
+  countWords,
+  normalizeDescription,
+  normalizeShortDescription,
+} from '../../utils/textFormat';
 
 const SECTIONS = [
   { id: 'basics', label: 'Basics', hint: 'Name & summary' },
@@ -142,8 +149,11 @@ export default function ServiceFormModal({
   };
 
   const validateContent = (next) => {
-    const desc = String(form.description || form.short_description || '').trim();
+    const desc = normalizeDescription(form.description || form.short_description || '');
     if (desc.length < 10) next.description = 'Add a description (at least 10 characters)';
+    if (countWords(form.short_description) > SHORT_DESCRIPTION_MAX_WORDS) {
+      next.short_description = `Short description must be at most ${SHORT_DESCRIPTION_MAX_WORDS} words`;
+    }
   };
 
   const validate = () => {
@@ -181,6 +191,8 @@ export default function ServiceFormModal({
     if (!validate()) return;
     onSubmit({
       ...form,
+      short_description: normalizeShortDescription(form.short_description),
+      description: normalizeDescription(form.description),
       is_featured: form.is_featured ? 1 : 0,
       display_order: Number(form.display_order) || 0,
     });
@@ -190,6 +202,8 @@ export default function ServiceFormModal({
     if (!validate()) return;
     onSubmit({
       ...form,
+      short_description: normalizeShortDescription(form.short_description),
+      description: normalizeDescription(form.description),
       is_featured: form.is_featured ? 1 : 0,
       display_order: Number(form.display_order) || 0,
       status: 'draft',
@@ -365,21 +379,13 @@ export default function ServiceFormModal({
                   />
                 </div>
 
-                <div>
-                  <FieldLabel htmlFor="svc-short">Short description</FieldLabel>
-                  <textarea
-                    id="svc-short"
-                    rows={3}
-                    className="input-field resize-y"
-                    value={form.short_description}
-                    onChange={(e) => setField('short_description', e.target.value)}
-                    placeholder="One or two sentences for cards and the mega menu."
-                    maxLength={500}
-                  />
-                  <p className="mt-1 text-right text-[11px] text-gray-400">
-                    {(form.short_description || '').length}/500
-                  </p>
-                </div>
+                <ShortDescriptionField
+                  id="svc-short"
+                  value={form.short_description}
+                  onChange={(v) => setField('short_description', v)}
+                  error={errors.short_description}
+                  placeholder="One or two sentences for cards and the mega menu."
+                />
               </SectionCard>
 
               <SectionCard title="Live preview" description="How this may read in the Services menu.">
@@ -415,6 +421,9 @@ export default function ServiceFormModal({
                     className={`input-field resize-y ${errors.description ? '!border-rose-400' : ''}`}
                     value={form.description}
                     onChange={(e) => setField('description', e.target.value)}
+                    onBlur={() =>
+                      setField('description', normalizeDescription(form.description))
+                    }
                     placeholder="Describe the service, delivery approach, and outcomes…"
                   />
                   {errors.description && (

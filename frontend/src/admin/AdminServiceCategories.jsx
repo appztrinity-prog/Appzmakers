@@ -66,6 +66,7 @@ export default function AdminServiceCategories({ embedded = false }) {
     queryClient.invalidateQueries({ queryKey: ['admin-service-categories'] });
     queryClient.invalidateQueries({ queryKey: ['service-categories-catalog'] });
     queryClient.invalidateQueries({ queryKey: ['services-mega-menu'] });
+    queryClient.invalidateQueries({ queryKey: ['services-mega-menu-list'] });
     queryClient.invalidateQueries({ queryKey: ['services'] });
   };
 

@@ -32,7 +32,10 @@ export default function Footer() {
     { icon: FaYoutube, url: settings.youtube, label: 'YouTube' },
   ].filter((item) => item.url);
 
-  const description = settings.companyDescription || '';
+  const description =
+    settings.companyShortDescription ||
+    settings.company_short_description ||
+    '';
 
   const copyright =
     settings.copyrightText ||

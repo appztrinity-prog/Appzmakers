@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fa';
 import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
+import FormattedText from '../components/ui/FormattedText';
 import { DEFAULT_HERO, DEFAULT_LOGO } from '../utils/defaultImages';
 
 export function CaseStudyDetailPage() {
@@ -91,7 +92,12 @@ export function CaseStudyDetailPage() {
           </div>
           <h1 className="mt-4 max-w-4xl text-3xl font-extrabold text-white md:text-5xl">{cs.title}</h1>
           {cs.short_description && (
-            <p className="mt-4 max-w-3xl text-lg text-white/75">{cs.short_description}</p>
+            <FormattedText
+              as="p"
+              variant="short"
+              className="mt-4 max-w-3xl text-lg text-white/75"
+              text={cs.short_description}
+            />
           )}
           <div className="mt-6 flex flex-wrap gap-4 text-sm text-white/70">
             {cs.client_name && (
@@ -145,7 +151,10 @@ export function CaseStudyDetailPage() {
             {cs.challenge && (
               <div>
                 <h2 className="text-2xl font-extrabold text-primary-900">The Challenge</h2>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">{cs.challenge}</p>
+                <FormattedText
+                  className="mt-3 text-slate-600"
+                  text={cs.challenge}
+                />
                 {challengesList.length > 0 && (
                   <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-600">
                     {challengesList.map((item) => (
@@ -159,7 +168,10 @@ export function CaseStudyDetailPage() {
             {cs.solution && (
               <div>
                 <h2 className="text-2xl font-extrabold text-primary-900">The Solution</h2>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">{cs.solution}</p>
+                <FormattedText
+                  className="mt-3 text-slate-600"
+                  text={cs.solution}
+                />
                 {solutionsList.length > 0 && (
                   <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-600">
                     {solutionsList.map((item) => (
@@ -173,14 +185,20 @@ export function CaseStudyDetailPage() {
             {cs.implementation && (
               <div>
                 <h2 className="text-2xl font-extrabold text-primary-900">Implementation</h2>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">{cs.implementation}</p>
+                <FormattedText
+                  className="mt-3 text-slate-600"
+                  text={cs.implementation}
+                />
               </div>
             )}
 
             {cs.outcome && (
               <div>
                 <h2 className="text-2xl font-extrabold text-primary-900">Results</h2>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">{cs.outcome}</p>
+                <FormattedText
+                  className="mt-3 text-slate-600"
+                  text={cs.outcome}
+                />
               </div>
             )}
 
@@ -221,7 +239,10 @@ export function CaseStudyDetailPage() {
             {cs.architecture && (
               <div>
                 <h2 className="text-2xl font-extrabold text-primary-900">Architecture</h2>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">{cs.architecture}</p>
+                <FormattedText
+                  className="mt-3 text-slate-600"
+                  text={cs.architecture}
+                />
               </div>
             )}
 

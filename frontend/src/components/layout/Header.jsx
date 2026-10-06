@@ -60,7 +60,6 @@ export default function Header() {
   const closeTimerRef = useRef(null);
   const headerRef = useRef(null);
   const megaPanelRef = useRef(null);
-  const lockedScrollYRef = useRef(0);
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current) {
@@ -106,15 +105,12 @@ export default function Header() {
 
   const isMegaOpen = activeMegaMenu !== null;
 
-  /* Lock page scroll while desktop mega is open (no backdrop / modal) */
+  /* Prevent background page scroll while mega is open, but keep the browser
+     scrollbar visible so nav hover doesn't cause a layout jump/glitch. */
   useEffect(() => {
     if (!isMegaOpen) return undefined;
     if (typeof window === 'undefined') return undefined;
     if (!window.matchMedia('(min-width: 1024px)').matches) return undefined;
-
-    lockedScrollYRef.current = window.scrollY;
-    document.body.classList.add('mega-menu-open');
-    document.body.style.top = `-${lockedScrollYRef.current}px`;
 
     const findScrollable = (start) => {
       const panel = megaPanelRef.current;
@@ -167,11 +163,8 @@ export default function Header() {
     document.addEventListener('touchmove', onTouchMove, { passive: false });
 
     return () => {
-      document.body.classList.remove('mega-menu-open');
-      document.body.style.top = '';
       document.removeEventListener('wheel', onWheel);
       document.removeEventListener('touchmove', onTouchMove);
-      window.scrollTo(0, lockedScrollYRef.current);
     };
   }, [isMegaOpen]);
 

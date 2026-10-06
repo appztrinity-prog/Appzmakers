@@ -5,6 +5,7 @@ import {
   VACANCY_WORK_MODE,
   VACANCY_SALARY_TYPE,
 } from '../constants/index.js';
+import { shortDescriptionWordLimit } from './textValidators.js';
 
 const statusValues = Object.values(VACANCY_STATUS);
 const employmentValues = Object.values(VACANCY_EMPLOYMENT_TYPE);
@@ -68,7 +69,9 @@ export const createVacancyValidator = [
   body('minimumSalary').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('maximumSalary').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('currency').optional({ values: 'falsy' }).isLength({ max: 10 }),
-  body('shortDescription').optional({ values: 'falsy' }).isLength({ max: 500 }),
+  body('shortDescription')
+    .optional({ values: 'falsy' })
+    .custom(shortDescriptionWordLimit({ optional: true })),
   body('jobDescription').optional({ values: 'falsy' }).isString(),
   body('joiningDate')
     .optional({ values: 'falsy' })
