@@ -8,6 +8,8 @@ import {
   AboutMentorProfile,
   AboutBoardOfDirectors,
   AboutAwards,
+  AboutAwardProfile,
+  findAwardByParam,
   AboutTestimonials,
 } from '../components/about';
 
@@ -125,4 +127,25 @@ export function AboutBoardOfDirectorsPage() {
 export function AboutAwardsPage() {
   const { awards } = useOutletContext();
   return <AboutAwards awards={awards} />;
+}
+
+export function AboutAwardDetailPage() {
+  const { slug } = useParams();
+  const { awards } = useOutletContext();
+  const award = findAwardByParam(awards, slug);
+
+  if (!award) {
+    return (
+      <section className="section-padding bg-[#F8FAFC]">
+        <div className="container-custom text-center">
+          <p className="text-slate-500">This award or participant profile is not available.</p>
+          <Link to="/about/awards" className="mt-4 inline-block font-semibold text-[#0F4ED8]">
+            Back to Awards and Participants
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return <AboutAwardProfile award={award} />;
 }

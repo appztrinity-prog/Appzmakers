@@ -2,7 +2,7 @@ import AwardRepository from '../repositories/AwardRepository.js';
 import { logActivity } from './activityLogService.js';
 import { buildPaginationMeta } from '../utils/pagination.js';
 import { AppError } from '../helpers/AppError.js';
-import { HTTP_STATUS, AWARD_STATUS } from '../constants/index.js';
+import { HTTP_STATUS, AWARD_STATUS, AWARD_TYPE } from '../constants/index.js';
 import logger from '../utils/logger.js';
 
 const awardRepo = new AwardRepository();
@@ -22,13 +22,18 @@ class AwardService {
   async createAward(payload, admin, meta = {}) {
     const title = String(payload.title || '').trim();
     const status = payload.status || AWARD_STATUS.ACTIVE;
+    const type = payload.type || AWARD_TYPE.AWARD;
     if (!title) throw new AppError('Title is required', HTTP_STATUS.BAD_REQUEST);
     if (!Object.values(AWARD_STATUS).includes(status)) {
       throw new AppError('Invalid status', HTTP_STATUS.BAD_REQUEST);
     }
+    if (!Object.values(AWARD_TYPE).includes(type)) {
+      throw new AppError('Invalid type', HTTP_STATUS.BAD_REQUEST);
+    }
 
     const created = await awardRepo.create({
       title,
+      type,
       organization: cleanText(payload.organization),
       year: cleanText(payload.year),
       image: cleanText(payload.image),
@@ -44,10 +49,10 @@ class AwardService {
       action: 'award.created',
       entityType: 'Award',
       entityId: created.id,
-      details: { title, status },
+      details: { title, type, status },
       ipAddress: meta.ip,
     });
-    logger.info(`Created Award #${created.id}: ${title}`);
+    logger.info(`Created Award #${created.id}: ${title} (${type})`);
     return formatAward(created);
   }
 
@@ -59,6 +64,12 @@ class AwardService {
     if (payload.title !== undefined) {
       updates.title = String(payload.title).trim();
       if (!updates.title) throw new AppError('Title is required', HTTP_STATUS.BAD_REQUEST);
+    }
+    if (payload.type !== undefined) {
+      if (!Object.values(AWARD_TYPE).includes(payload.type)) {
+        throw new AppError('Invalid type', HTTP_STATUS.BAD_REQUEST);
+      }
+      updates.type = payload.type;
     }
     if (payload.organization !== undefined) updates.organization = cleanText(payload.organization);
     if (payload.year !== undefined) updates.year = cleanText(payload.year);
@@ -106,6 +117,14 @@ class AwardService {
   async getAwardById(id) {
     const record = await awardRepo.findById(id);
     if (!record) throw new AppError('Award not found', HTTP_STATUS.NOT_FOUND);
+    return formatAward(record);
+  }
+
+  async getPublicAwardById(id) {
+    const record = await awardRepo.findById(id);
+    if (!record || record.status !== AWARD_STATUS.ACTIVE) {
+      throw new AppError('Award not found', HTTP_STATUS.NOT_FOUND);
+    }
     return formatAward(record);
   }
 

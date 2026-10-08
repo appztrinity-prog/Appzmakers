@@ -16,6 +16,7 @@ import {
   FaYoutube,
 } from 'react-icons/fa6';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
+import FormattedText from '../ui/FormattedText';
 
 function normalizeQuery(value) {
   return String(value || '').trim().toLowerCase();
@@ -106,21 +107,16 @@ const LEADERSHIP_ROLE_ORDER = [
   { value: 'other', label: 'Other leadership' },
 ];
 
-function roleLabel(role) {
-  return LEADERSHIP_ROLE_ORDER.find((item) => item.value === role)?.label || '';
-}
-
-function MentorCard({ mentor, delay = 0, profileBasePath = '/about/leadership-team', eyebrow = 'Mentor' }) {
+function MentorCard({ mentor, delay = 0, profileBasePath = '/about/leadership-team' }) {
   const name = mentor.lead_name || mentor.name;
-  const position = mentor.lead_position || eyebrow;
   const photo = mentor.lead_image;
   const img = resolveMediaUrl(photo);
   const href = `${profileBasePath}/${mentor.slug || mentor.id}`;
+  // Show only the role entered in admin — do not remap to presets (e.g. "Manager" → "Managers")
   const typedRole = String(mentor.leadership_role || '').trim();
-  const knownRole = roleLabel(typedRole.toLowerCase());
-  const badge = knownRole || typedRole || eyebrow;
-  const positionText = String(position || '').trim();
-  const showPosition = positionText && positionText.toLowerCase() !== badge.toLowerCase();
+  const positionText = String(mentor.lead_position || '').trim();
+  const showPosition =
+    positionText && positionText.toLowerCase() !== typedRole.toLowerCase();
 
   return (
     <motion.div
@@ -148,8 +144,12 @@ function MentorCard({ mentor, delay = 0, profileBasePath = '/about/leadership-te
           )}
         </div>
         <div className="p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#34D399]">{badge}</p>
-          <h3 className="mt-1.5 text-lg font-bold text-[#0A1F44]">{name}</h3>
+          {typedRole ? (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#34D399]">
+              {typedRole}
+            </p>
+          ) : null}
+          <h3 className={`text-lg font-bold text-[#0A1F44] ${typedRole ? 'mt-1.5' : ''}`}>{name}</h3>
           {showPosition ? <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{positionText}</p> : null}
         </div>
       </Link>
@@ -165,11 +165,10 @@ export function AboutMentorProfile({
   showTopics = true,
 }) {
   const name = mentor.lead_name || mentor.name;
+  // Show only the role entered in admin — do not remap to presets (e.g. "Manager" → "Managers")
   const typedRole = String(mentor.leadership_role || '').trim();
-  const knownRole = roleLabel(typedRole.toLowerCase());
-  const roleText = knownRole || typedRole;
-  const position = mentor.lead_position || (showTopics ? 'Mentor' : '');
-  const showPosition = position && position.toLowerCase() !== (roleText || eyebrow).toLowerCase();
+  const position = String(mentor.lead_position || '').trim();
+  const showPosition = position && position.toLowerCase() !== typedRole.toLowerCase();
   const message = mentor.description || '';
   const topics = topicsList(mentor);
   const img = resolveMediaUrl(mentor.lead_image);
@@ -196,9 +195,9 @@ export function AboutMentorProfile({
           ← {listLabel}
         </Link>
 
-        <article className="mx-auto mt-6 max-w-4xl overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5">
+        <article className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5">
           <div className="grid gap-0 md:grid-cols-[320px_1fr]">
-            <div className="min-h-[320px] bg-slate-100">
+            <div className="min-h-[320px] overflow-hidden rounded-t-3xl bg-slate-100 md:rounded-l-3xl md:rounded-tr-none">
               {img ? (
                 <img src={img} alt={name} className="h-full w-full object-cover object-top" />
               ) : (
@@ -207,17 +206,20 @@ export function AboutMentorProfile({
                 </div>
               )}
             </div>
-            <div className="flex flex-col justify-center p-6 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34D399]">
-                {roleText || eyebrow}
-              </p>
-              <h1 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">{name}</h1>
-              {showPosition ? <p className="mt-2 text-base font-semibold text-[#0F4ED8]">{position}</p> : null}
-              {message ? (
-                <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-slate-600 sm:text-base">
-                  {message}
+            <div className="flex min-w-0 flex-col justify-center p-6 sm:p-10">
+              {typedRole ? (
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">
+                  {typedRole}
+                </p>
+              ) : showTopics ? (
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">
+                  {eyebrow}
                 </p>
               ) : null}
+              <h1 className={`text-3xl font-bold text-[#0A1F44] sm:text-4xl ${typedRole || showTopics ? 'mt-2' : ''}`}>
+                {name}
+              </h1>
+              {showPosition ? <p className="mt-2 text-base font-semibold text-[#0F4ED8]">{position}</p> : null}
               {showTopics && topics.length > 0 ? (
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Mentorship topics</p>
@@ -255,6 +257,16 @@ export function AboutMentorProfile({
             </div>
           </div>
         </article>
+
+        {message ? (
+          <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="text-2xl font-bold text-[#0A1F44]">About</h2>
+            <FormattedText
+              className="mt-5 text-base leading-relaxed text-slate-600"
+              text={message}
+            />
+          </section>
+        ) : null}
 
         {(mentor.email || mentor.phone || mentor.location) && (
           <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
@@ -412,7 +424,6 @@ export default function AboutLeadership({
                         mentor={person}
                         delay={i * 0.05}
                         profileBasePath={profileBasePath}
-                        eyebrow={cardEyebrow}
                       />
                     ))}
                   </div>
@@ -428,7 +439,6 @@ export default function AboutLeadership({
                 mentor={t}
                 delay={i * 0.05}
                 profileBasePath={profileBasePath}
-                eyebrow={cardEyebrow}
               />
             ))}
           </div>

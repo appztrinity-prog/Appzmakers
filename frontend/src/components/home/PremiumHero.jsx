@@ -93,12 +93,6 @@ export default function PremiumHero() {
                   <Link to="/consultation" className="btn-primary">
                     Book Consultation <FaArrowRight className="text-xs" />
                   </Link>
-                  <Link
-                    to="/quotation"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-primary-600 bg-white px-6 py-3.5 font-semibold text-primary-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-600 hover:text-white hover:shadow-lg"
-                  >
-                    Request Quote
-                  </Link>
                 </motion.div>
               </motion.div>
             </motion.div>

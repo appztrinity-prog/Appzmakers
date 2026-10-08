@@ -5,6 +5,13 @@ import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import TagInput from './TagInput';
 import { adminApi } from '../../api/services';
+import { COUNTRY_PHONE_OPTIONS, findCountryByCode } from '../../utils/countryOptions';
+import {
+  buildInternationalPhone,
+  parseInternationalPhone,
+  sanitizePhoneDigits,
+  validateInternationalPhone,
+} from '../../utils/internationalPhone';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active', desc: 'Visible where teams are shown' },
@@ -43,6 +50,8 @@ const EMPTY_FORM = {
   mentorship_topics: '',
   email: '',
   phone: '',
+  phone_country_code: 'LK',
+  phone_local: '',
   location: '',
   website: '',
   linkedin: '',
@@ -289,6 +298,7 @@ export default function TeamFormModal({
   const isLeadership = form.section === 'leadership';
   const isPerson = isExecutive || isLeadership;
   const isFamily = form.section === 'family';
+  const selectedPhoneCountry = findCountryByCode(form.phone_country_code || 'LK');
 
   const { data: caseStudiesData } = useQuery({
     queryKey: ['case-studies-options'],
@@ -322,12 +332,18 @@ export default function TeamFormModal({
 
   useEffect(() => {
     if (!open) return;
+    const parsedPhone = parseInternationalPhone(
+      initialForm?.phone || '',
+      COUNTRY_PHONE_OPTIONS
+    );
     const next = {
       ...EMPTY_FORM,
       ...(initialForm || {}),
       mentorship_topics: topicsToString(initialForm?.mentorship_topics),
       education: asRows(initialForm?.education, EMPTY_EDU),
       achievements: asRows(initialForm?.achievements, EMPTY_ACH),
+      phone_country_code: parsedPhone.countryCode || 'LK',
+      phone_local: parsedPhone.localNumber || '',
       members:
         Array.isArray(initialForm?.members) && initialForm.members.length
           ? initialForm.members.map((m) => ({
@@ -414,6 +430,12 @@ export default function TeamFormModal({
       } else if (!String(form.lead_position || '').trim()) {
         next.lead_position = 'Mentor position is required';
       }
+
+      const phoneCountry = findCountryByCode(form.phone_country_code || 'LK');
+      const phoneError = validateInternationalPhone(phoneCountry.dialCode, form.phone_local, {
+        required: false,
+      });
+      if (phoneError) next.phone = phoneError;
     } else {
       if (!String(form.name || '').trim()) next.name = 'Team name is required';
       if (!String(form.lead_name || '').trim()) next.lead_name = 'Team lead name is required';
@@ -441,6 +463,12 @@ export default function TeamFormModal({
     };
 
     if (isPerson) {
+      const phoneCountry = findCountryByCode(form.phone_country_code || 'LK');
+      const internationalPhone = buildInternationalPhone(
+        phoneCountry.dialCode,
+        form.phone_local
+      );
+
       payload.name = mentorName;
       payload.slug = form.slug || slugify(mentorName);
       payload.lead_name = mentorName;
@@ -449,6 +477,7 @@ export default function TeamFormModal({
         : String(form.lead_position || '').trim();
       payload.lead_image = form.lead_image || '';
       payload.description = form.description || '';
+      payload.phone = internationalPhone || '';
       payload.mentorship_topics = isLeadership ? form.mentorship_topics || '' : '';
       payload.leadership_role = isExecutive ? String(form.leadership_role || '').trim() : '';
       payload.logo = '';
@@ -468,6 +497,8 @@ export default function TeamFormModal({
         .filter((m) => m.name && m.position);
     }
 
+    delete payload.phone_country_code;
+    delete payload.phone_local;
     onSubmit(payload);
   };
 
@@ -660,15 +691,77 @@ export default function TeamFormModal({
                       placeholder="name@company.com"
                     />
                   </div>
-                  <div>
-                    <FieldLabel htmlFor="mentor-phone">Phone</FieldLabel>
-                    <input
-                      id="mentor-phone"
-                      className="input-field"
-                      value={form.phone}
-                      onChange={(e) => setField('phone', e.target.value)}
-                      placeholder="+94 77 000 0000"
-                    />
+                  <div className="sm:col-span-2">
+                    <FieldLabel htmlFor="mentor-phone-local">Phone</FieldLabel>
+                    <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                      <select
+                        id="mentor-phone-country"
+                        className={`input-field ${errors.phone ? '!border-rose-400' : ''}`}
+                        value={form.phone_country_code || 'LK'}
+                        onChange={(e) => {
+                          setForm((prev) => ({
+                            ...prev,
+                            phone_country_code: e.target.value,
+                            phone_local: '',
+                          }));
+                          if (errors.phone) {
+                            setErrors((prev) => {
+                              const next = { ...prev };
+                              delete next.phone;
+                              return next;
+                            });
+                          }
+                        }}
+                        aria-label="Phone country"
+                      >
+                        {COUNTRY_PHONE_OPTIONS.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.dialCode ? `${c.name} (${c.dialCode})` : c.name}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="flex gap-2">
+                        {selectedPhoneCountry.dialCode ? (
+                          <span className="input-field flex w-24 shrink-0 items-center justify-center bg-gray-50 text-sm font-semibold text-primary-800 dark:bg-gray-900/40">
+                            {selectedPhoneCountry.dialCode}
+                          </span>
+                        ) : null}
+                        <input
+                          id="mentor-phone-local"
+                          type="tel"
+                          inputMode="tel"
+                          className={`input-field min-w-0 flex-1 ${errors.phone ? '!border-rose-400' : ''}`}
+                          value={form.phone_local || ''}
+                          onChange={(e) => {
+                            setField(
+                              'phone_local',
+                              sanitizePhoneDigits(e.target.value, {
+                                allowLeadingPlus: !selectedPhoneCountry.dialCode,
+                              })
+                            );
+                            if (errors.phone) {
+                              setErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.phone;
+                                return next;
+                              });
+                            }
+                          }}
+                          placeholder={
+                            selectedPhoneCountry.dialCode ? '771234567' : '+14155552671'
+                          }
+                        />
+                      </div>
+                    </div>
+                    {errors.phone ? (
+                      <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>
+                    ) : (
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        {selectedPhoneCountry.dialCode
+                          ? `Digits only. Example: ${selectedPhoneCountry.dialCode}771234567`
+                          : 'Enter the full number with country code, e.g. +14155552671'}
+                      </p>
+                    )}
                   </div>
                   <div className="sm:col-span-2">
                     <FieldLabel htmlFor="mentor-location">Location</FieldLabel>

@@ -194,16 +194,6 @@ export function ProductDetailPage() {
         <div className="absolute top-0 right-0 w-1/2 h-full bg-[#48D0B3] opacity-[0.05] blur-[100px] pointer-events-none" />
         
         <div className="container-custom relative z-10 flex flex-col gap-6 md:flex-row md:items-center">
-          {product.logo ? (
-            <motion.div 
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/10 p-3 backdrop-blur-sm border border-white/20 shadow-xl"
-            >
-              <img src={product.logo} alt="" className="max-h-full max-w-full object-contain" />
-            </motion.div>
-          ) : null}
           <motion.div 
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -334,17 +324,6 @@ export function ProductDetailPage() {
                 </button>
               </div>
             </div>
-
-            {product.demoLink && (
-              <a
-                href={product.demoLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary inline-flex w-full items-center justify-center gap-2"
-              >
-                Open live demo <FaExternalLinkAlt className="text-xs" />
-              </a>
-            )}
           </aside>
         </div>
       </section>

@@ -400,6 +400,7 @@ export const homeApi = {
             })),
             awards: (awards.data || []).map((a) => ({
               ...a,
+              type: a.type === 'participant' ? 'participant' : 'award',
               image: a.image || '',
               display_order: a.displayOrder ?? a.display_order ?? 0,
             })),
@@ -818,6 +819,17 @@ export const publicApi = {
         };
       },
       () => mock.getActive('faqs')
+    ),
+
+  getAward: (id) =>
+    safeGet(
+      () => api.get(`/awards/${id}`).then(unwrap),
+      () => {
+        const row = mock
+          .raw('about_awards')
+          .find((a) => String(a.id) === String(id) && a.status !== 'inactive');
+        return Promise.resolve({ success: true, data: row || null });
+      }
     ),
 
   getLegalPages: (params) =>

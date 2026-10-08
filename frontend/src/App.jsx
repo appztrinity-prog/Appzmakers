@@ -19,6 +19,7 @@ import {
   AboutExecutiveDetailPage,
   AboutBoardOfDirectorsPage,
   AboutAwardsPage,
+  AboutAwardDetailPage,
 } from './pages/AboutSubPages';
 import { AboutAppZFamilyPage, AboutAppZFamilyTeamPage } from './pages/AboutAppZFamilyPage';
 import ServicesPage from './pages/ServicesPage';
@@ -90,6 +91,7 @@ export default function App() {
                   <Route path="director" element={<Navigate to="/about/founder" replace />} />
                   <Route path="board-of-directors" element={<Navigate to="/about/founder" replace />} />
                   <Route path="awards" element={<AboutAwardsPage />} />
+                  <Route path="awards/:slug" element={<AboutAwardDetailPage />} />
                   <Route path="careers" element={<CareersPage hideHero />} />
                   <Route path="contact" element={<ContactPage hideHero />} />
                 </Route>

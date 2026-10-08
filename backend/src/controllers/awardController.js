@@ -49,6 +49,11 @@ export const getPublicAwards = asyncHandler(async (req, res) => {
   });
 });
 
+export const getPublicAward = asyncHandler(async (req, res) => {
+  const data = await awardService.getPublicAwardById(req.params.id);
+  return successResponse(res, { message: 'Award retrieved successfully', data });
+});
+
 export const changeStatus = asyncHandler(async (req, res) => {
   const data = await awardService.changeStatus(
     req.params.id,
@@ -66,5 +71,6 @@ export default {
   getAward,
   getAwards,
   getPublicAwards,
+  getPublicAward,
   changeStatus,
 };

@@ -1,6 +1,6 @@
 import { DataTypes } from 'sequelize';
 import BaseModel from './BaseModel.js';
-import { AWARD_STATUS } from '../../constants/index.js';
+import { AWARD_STATUS, AWARD_TYPE } from '../../constants/index.js';
 
 class Award extends BaseModel {
   static initModel(sequelize) {
@@ -15,6 +15,11 @@ class Award extends BaseModel {
           type: DataTypes.STRING(200),
           allowNull: false,
           validate: { notEmpty: { msg: 'Title is required' } },
+        },
+        type: {
+          type: DataTypes.ENUM(...Object.values(AWARD_TYPE)),
+          allowNull: false,
+          defaultValue: AWARD_TYPE.AWARD,
         },
         organization: {
           type: DataTypes.STRING(200),
@@ -59,7 +64,7 @@ class Award extends BaseModel {
         modelName: 'Award',
         tableName: 'awards',
         ...BaseModel.baseOptions({ paranoid: true }),
-        indexes: [{ fields: ['status'] }, { fields: ['display_order'] }],
+        indexes: [{ fields: ['status'] }, { fields: ['type'] }, { fields: ['display_order'] }],
       }
     );
     return Award;

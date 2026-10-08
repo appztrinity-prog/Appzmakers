@@ -26,6 +26,7 @@ import {
 } from '../utils/internationalPhone';
 import { PageLoader } from '../components/ui/Skeleton';
 import CountrySelect from '../components/ui/CountrySelect';
+import TestimonialQuote from '../components/ui/TestimonialQuote';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
 import heroImage from '../assets/hero.png';
@@ -337,9 +338,15 @@ export function CareersPage({ hideHero = false }) {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-muted">
-                {employeeTestimonials[activeTestimonial].text || employeeTestimonials[activeTestimonial].review}
-              </p>
+              <TestimonialQuote
+                text={
+                  employeeTestimonials[activeTestimonial].text ||
+                  employeeTestimonials[activeTestimonial].review
+                }
+                className="mt-4 text-sm"
+                clampClass="line-clamp-5"
+                previewChars={220}
+              />
               <div className="mt-4 flex gap-2">
                 {employeeTestimonials.map((_, i) => (
                   <button key={i} type="button" onClick={() => setActiveTestimonial(i)} className={`h-2.5 w-8 rounded-full ${i === activeTestimonial ? 'bg-primary-600' : 'bg-slate-200'}`} />

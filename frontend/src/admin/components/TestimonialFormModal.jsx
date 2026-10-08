@@ -199,6 +199,28 @@ export default function TestimonialFormModal({
           </section>
 
           <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
+            <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Media</h3>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <ImageUploadField
+                label="Client photo"
+                value={form.photo}
+                onChange={(v) => setField('photo', v)}
+                folder="testimonials"
+                prefix="client"
+                hint="Square photo works best · JPG, PNG, WebP · max 5MB"
+              />
+              <ImageUploadField
+                label="Company logo"
+                value={form.company_logo}
+                onChange={(v) => setField('company_logo', v)}
+                folder="testimonials"
+                prefix="logo"
+                hint="Transparent PNG or SVG preferred · max 5MB"
+              />
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
             <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Visibility</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -216,7 +238,7 @@ export default function TestimonialFormModal({
                   ))}
                 </select>
               </div>
-              <label className="mt-7 flex items-center gap-2 cursor-pointer">
+              <label className="mt-7 flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={!!form.is_featured}
@@ -224,20 +246,6 @@ export default function TestimonialFormModal({
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">Featured</span>
               </label>
-            </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <ImageUploadField
-                label="Client photo"
-                value={form.photo}
-                onChange={(v) => setField('photo', v)}
-                folder="testimonials"
-              />
-              <ImageUploadField
-                label="Company logo"
-                value={form.company_logo}
-                onChange={(v) => setField('company_logo', v)}
-                folder="testimonials"
-              />
             </div>
           </section>
         </div>

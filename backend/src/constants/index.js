@@ -223,6 +223,12 @@ export const AWARD_STATUS = {
   INACTIVE: 'inactive',
 };
 
+/** Award vs participant entry type */
+export const AWARD_TYPE = {
+  AWARD: 'award',
+  PARTICIPANT: 'participant',
+};
+
 /** Startup / incubator project status */
 export const STARTUP_STATUS = {
   ACTIVE: 'active',
@@ -587,6 +593,7 @@ export default {
   FAQ_STATUS,
   DIRECTOR_STATUS,
   AWARD_STATUS,
+  AWARD_TYPE,
   STARTUP_STATUS,
   STARTUP_STAGE,
   LEGAL_PAGE_STATUS,

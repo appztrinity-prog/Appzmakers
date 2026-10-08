@@ -1,7 +1,7 @@
 import { Op } from 'sequelize';
 import { getModels } from '../database/models/index.js';
 import BaseRepository from './BaseRepository.js';
-import { AWARD_STATUS } from '../constants/index.js';
+import { AWARD_STATUS, AWARD_TYPE } from '../constants/index.js';
 import { getPagination } from '../utils/pagination.js';
 
 class AwardRepository extends BaseRepository {
@@ -13,6 +13,7 @@ class AwardRepository extends BaseRepository {
   async search({
     search,
     status,
+    type,
     publicOnly = false,
     page = 1,
     limit = 20,
@@ -25,6 +26,10 @@ class AwardRepository extends BaseRepository {
       where.status = AWARD_STATUS.ACTIVE;
     } else if (status) {
       where.status = status;
+    }
+
+    if (type && Object.values(AWARD_TYPE).includes(type)) {
+      where.type = type;
     }
 
     if (search && String(search).trim()) {

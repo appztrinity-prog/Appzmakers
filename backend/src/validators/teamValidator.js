@@ -57,7 +57,17 @@ const optionalRecordArray = (field) =>
 
 const mentorProfileValidators = [
   body('email').optional({ values: 'null' }).isLength({ max: 191 }),
-  body('phone').optional({ values: 'null' }).isLength({ max: 30 }),
+  body('phone')
+    .optional({ values: 'null' })
+    .custom((value) => {
+      if (value === null || value === undefined || value === '') return true;
+      const phone = String(value).trim();
+      if (phone.length > 30) throw new Error('Phone number is too long');
+      if (!/^\+[1-9]\d{6,29}$/.test(phone)) {
+        throw new Error('Phone must be a valid international number (digits only, with country code)');
+      }
+      return true;
+    }),
   body('location').optional({ values: 'null' }).isLength({ max: 255 }),
   body('website').optional({ values: 'null' }).isLength({ max: 500 }),
   body('linkedin').optional({ values: 'null' }).isLength({ max: 500 }),

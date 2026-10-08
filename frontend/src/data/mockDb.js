@@ -533,10 +533,10 @@ export const seed = {
   ],
 
   about_awards: [
-    { id: 1, title: 'Best Digital Transformation Partner', organization: 'TechWorld Awards', year: '2025', image: img(200, 200, 'Award1', '1D4ED8'), description: 'Recognized for excellence in digital transformation.', display_order: 1, status: 'active' },
-    { id: 2, title: 'Top SaaS Engineering Team', organization: 'Global IT Forum', year: '2024', image: img(200, 200, 'Award2', '22C55E'), description: 'Awarded for building scalable SaaS solutions.', display_order: 2, status: 'active' },
-    { id: 3, title: 'Excellence in Cloud Solutions', organization: 'Cloud Leadership Summit', year: '2023', image: img(200, 200, 'Award3', '0F3DDE'), description: 'Honored for outstanding cloud infrastructure designs.', display_order: 3, status: 'active' },
-    { id: 4, title: 'Innovation in AI Products', organization: 'AI Industry Awards', year: '2022', image: img(200, 200, 'Award4', '34D399'), description: 'Recognized for pioneering AI integration.', display_order: 4, status: 'active' },
+    { id: 1, type: 'award', title: 'Best Digital Transformation Partner', organization: 'TechWorld Awards', year: '2025', image: img(200, 200, 'Award1', '1D4ED8'), description: 'Recognized for excellence in digital transformation.', display_order: 1, status: 'active' },
+    { id: 2, type: 'award', title: 'Top SaaS Engineering Team', organization: 'Global IT Forum', year: '2024', image: img(200, 200, 'Award2', '22C55E'), description: 'Awarded for building scalable SaaS solutions.', display_order: 2, status: 'active' },
+    { id: 3, type: 'participant', title: 'GITEX Global', organization: 'Dubai World Trade Centre', year: '2024', image: img(200, 200, 'Part1', '0F3DDE'), description: 'Participated as an exhibitor showcasing enterprise digital products.', display_order: 1, status: 'active' },
+    { id: 4, type: 'participant', title: 'Web Summit', organization: 'Lisbon', year: '2023', image: img(200, 200, 'Part2', '34D399'), description: 'Represented AppZ Makers among global technology innovators.', display_order: 2, status: 'active' },
   ],
 
   about_gallery: [

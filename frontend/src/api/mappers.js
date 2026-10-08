@@ -228,6 +228,7 @@ export const normalizeAdminRow = (endpoint, row) => {
   if (endpoint === 'awards') {
     return {
       ...base,
+      type: base.type === 'participant' ? 'participant' : 'award',
       image: base.image || '',
       display_order: base.displayOrder ?? base.display_order,
     };
@@ -628,6 +629,7 @@ export const mapAdminPayload = (endpoint, data) => {
   if (endpoint === 'awards') {
     return {
       title: String(raw.title || '').trim(),
+      type: raw.type === 'participant' ? 'participant' : 'award',
       organization: raw.organization || null,
       year: raw.year || null,
       image: raw.image || null,

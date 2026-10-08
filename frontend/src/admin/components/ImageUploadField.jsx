@@ -1,8 +1,19 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { FaUpload } from 'react-icons/fa';
+import { FaTrash, FaUpload } from 'react-icons/fa';
 import { adminApi } from '../../api/services';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
+
+function displayFileName(value) {
+  if (!value) return '';
+  try {
+    const path = String(value).split('?')[0];
+    const parts = path.split('/').filter(Boolean);
+    return decodeURIComponent(parts[parts.length - 1] || path);
+  } catch {
+    return String(value);
+  }
+}
 
 /**
  * Local file upload field — uploads to backend and stores the returned /uploads/... path.
@@ -13,6 +24,7 @@ export default function ImageUploadField({
   onChange,
   folder = 'images',
   prefix,
+  hint,
 }) {
   const [uploading, setUploading] = useState(false);
 
@@ -66,17 +78,29 @@ export default function ImageUploadField({
   };
 
   const previewSrc = value ? resolveMediaUrl(value) : '';
+  const fileName = displayFileName(value);
 
   return (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-        {label}
-      </label>
-      <div className="flex gap-3 items-start">
-        <div className="flex-1">
-          <label className="flex items-center justify-center gap-2 w-full cursor-pointer rounded-lg border border-dashed border-gray-300 dark:border-gray-600 px-4 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-            <FaUpload className="shrink-0" />
-            {uploading ? 'Uploading…' : 'Choose image from device'}
+    <div className="min-w-0">
+      {label ? (
+        <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          {label}
+        </label>
+      ) : null}
+
+      <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50/80 p-3 dark:border-gray-600 dark:bg-gray-900/40 sm:flex-row sm:items-stretch">
+        <div className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-800 sm:mx-0">
+          {previewSrc ? (
+            <img src={previewSrc} alt="" className="h-full w-full object-contain p-1" />
+          ) : (
+            <span className="px-2 text-center text-[11px] leading-tight text-gray-400">No image</span>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+          <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700/60">
+            <FaUpload className="shrink-0 text-xs" />
+            <span className="truncate">{uploading ? 'Uploading…' : value ? 'Replace image' : 'Choose image'}</span>
             <input
               type="file"
               accept="image/*"
@@ -85,17 +109,26 @@ export default function ImageUploadField({
               onChange={handleFile}
             />
           </label>
-          {value && (
-            <p className="mt-1.5 text-xs text-gray-400 truncate" title={value}>
-              {value}
-            </p>
-          )}
-        </div>
-        <div className="w-16 h-16 rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden bg-gray-50 dark:bg-gray-700 flex items-center justify-center shrink-0">
-          {previewSrc ? (
-            <img src={previewSrc} alt="preview" className="w-full h-full object-cover" />
+
+          {fileName ? (
+            <div className="flex min-w-0 items-start gap-2">
+              <p className="min-w-0 flex-1 break-all text-xs leading-snug text-gray-500 dark:text-gray-400" title={value}>
+                {fileName}
+              </p>
+              <button
+                type="button"
+                onClick={() => onChange('')}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                title="Remove image"
+              >
+                <FaTrash className="text-[10px]" />
+                Remove
+              </button>
+            </div>
           ) : (
-            <span className="text-gray-300 text-xs text-center px-1">No image</span>
+            <p className="text-xs text-gray-400">
+              {hint || 'JPG, PNG, WebP, or SVG · max 5MB'}
+            </p>
           )}
         </div>
       </div>
