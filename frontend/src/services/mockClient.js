@@ -19,18 +19,12 @@ function loadDb() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      // Merge new seeded fields for case studies to prevent local cache stagnation
-      if (parsed.case_studies && Array.isArray(parsed.case_studies)) {
-        parsed.case_studies = parsed.case_studies.map(cs => {
-          const seededCs = seed.case_studies.find(s => s.id === cs.id);
-          if (seededCs) {
-            return {
-              ...seededCs,
-              ...cs
-            };
-          }
-          return cs;
-        });
+      // Ensure mock storage does not carry legacy seeded case studies
+      if (parsed.case_studies) {
+        parsed.case_studies = [];
+      }
+      if (parsed.portfolio) {
+        parsed.portfolio = [];
       }
       // Ensure newly added CMS collections exist for older localStorage caches
       Object.keys(seed).forEach((key) => {

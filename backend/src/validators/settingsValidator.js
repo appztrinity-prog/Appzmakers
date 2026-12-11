@@ -67,6 +67,172 @@ export const updateSettingsValidator = [
     .isLength({ max: 5000 })
     .withMessage('companyDescription must be at most 5000 characters'),
 
+  body('whyChooseTagline')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('whyChooseTagline must be at most 255 characters'),
+
+  body('whyChooseTitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('whyChooseTitle must be at most 255 characters'),
+
+  body('whyChooseDescription')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 5000 })
+    .withMessage('whyChooseDescription must be at most 5000 characters'),
+
+  body('whyChooseImage')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 500 })
+    .withMessage('whyChooseImage must be at most 500 characters'),
+
+  body('whyChooseFeatures')
+    .optional({ values: 'falsy' })
+    .custom((val) => {
+      if (!val) return true;
+      if (Array.isArray(val) || typeof val === 'object') return true;
+      if (typeof val === 'string') {
+        try {
+          JSON.parse(val);
+          return true;
+        } catch {
+          throw new Error('whyChooseFeatures must be valid JSON');
+        }
+      }
+      throw new Error('whyChooseFeatures format invalid');
+    }),
+
+  body('overviewTitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('overviewTitle must be at most 255 characters'),
+
+  body('overviewSubtitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 5000 })
+    .withMessage('overviewSubtitle must be at most 5000 characters'),
+
+  body('missionTitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('missionTitle must be at most 255 characters'),
+
+  body('missionContent')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 5000 })
+    .withMessage('missionContent must be at most 5000 characters'),
+
+  body('missionPoints')
+    .optional({ values: 'falsy' })
+    .custom((val) => {
+      if (!val) return true;
+      if (Array.isArray(val)) return true;
+      if (typeof val === 'string') {
+        try {
+          JSON.parse(val);
+          return true;
+        } catch {
+          throw new Error('missionPoints must be valid JSON array');
+        }
+      }
+      throw new Error('missionPoints must be an array');
+    }),
+
+  body('visionTitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('visionTitle must be at most 255 characters'),
+
+  body('visionContent')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 5000 })
+    .withMessage('visionContent must be at most 5000 characters'),
+
+  body('visionPoints')
+    .optional({ values: 'falsy' })
+    .custom((val) => {
+      if (!val) return true;
+      if (Array.isArray(val)) return true;
+      if (typeof val === 'string') {
+        try {
+          JSON.parse(val);
+          return true;
+        } catch {
+          throw new Error('visionPoints must be valid JSON array');
+        }
+      }
+      throw new Error('visionPoints must be an array');
+    }),
+
+  body('valuesTitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('valuesTitle must be at most 255 characters'),
+
+  body('valuesSubtitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 5000 })
+    .withMessage('valuesSubtitle must be at most 5000 characters'),
+
+  body('valuesItems')
+    .optional({ values: 'falsy' })
+    .custom((val) => {
+      if (!val) return true;
+      if (Array.isArray(val)) return true;
+      if (typeof val === 'string') {
+        try {
+          JSON.parse(val);
+          return true;
+        } catch {
+          throw new Error('valuesItems must be valid JSON array');
+        }
+      }
+      throw new Error('valuesItems must be an array');
+    }),
+
+  body('journeyTitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 255 })
+    .withMessage('journeyTitle must be at most 255 characters'),
+
+  body('journeySubtitle')
+    .optional({ values: 'falsy' })
+    .isLength({ max: 5000 })
+    .withMessage('journeySubtitle must be at most 5000 characters'),
+
+  body('journeyItems')
+    .optional({ values: 'falsy' })
+    .custom((val) => {
+      if (!val) return true;
+      if (Array.isArray(val)) return true;
+      if (typeof val === 'string') {
+        try {
+          JSON.parse(val);
+          return true;
+        } catch {
+          throw new Error('journeyItems must be valid JSON array');
+        }
+      }
+      throw new Error('journeyItems must be an array');
+    }),
+
+  body('pageBanners')
+    .optional({ values: 'falsy' })
+    .custom((val) => {
+      if (!val) return true;
+      if (typeof val === 'object' && !Array.isArray(val)) return true;
+      if (typeof val === 'string') {
+        try {
+          const parsed = JSON.parse(val);
+          if (typeof parsed === 'object' && !Array.isArray(parsed)) return true;
+        } catch {
+          throw new Error('pageBanners must be valid JSON object');
+        }
+      }
+      throw new Error('pageBanners must be an object');
+    }),
+
   optionalEmail('contactEmail'),
   optionalEmail('supportEmail'),
   optionalSriLankaMobile('phoneNumber'),
@@ -118,10 +284,11 @@ export const updateSettingsValidator = [
       throw new Error('businessHours must be a JSON object');
     }),
 
+  optionalUrl('linkedin'),
   optionalUrl('facebook'),
   optionalUrl('instagram'),
-  optionalUrl('linkedin'),
   optionalUrl('youtube'),
+  optionalUrl('tiktok'),
   optionalUrl('x'),
   optionalUrl('github'),
   optionalUrl('website'),

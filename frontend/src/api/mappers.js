@@ -234,6 +234,39 @@ export const normalizeAdminRow = (endpoint, row) => {
     };
   }
 
+  if (endpoint === 'partners') {
+    return {
+      ...base,
+      title: base.title || '',
+      logo: base.logo || '',
+      cover_image: base.coverImage || base.cover_image || '',
+      short_description: base.shortDescription || base.short_description || '',
+      description: base.description || '',
+      display_order: base.displayOrder ?? base.display_order ?? 0,
+    };
+  }
+
+  if (endpoint === 'asr') {
+    const imgs = Array.isArray(base.images)
+      ? base.images
+      : typeof base.images === 'string' && base.images.trim()
+        ? base.images.split(',').map((s) => s.trim()).filter(Boolean)
+        : [];
+    return {
+      ...base,
+      title: base.title || '',
+      slug: base.slug || '',
+      short_description: base.shortDescription || base.short_description || '',
+      description: base.description || '',
+      icon: base.icon || '',
+      banner_image: base.bannerImage || base.banner_image || '',
+      images: imgs,
+      images_csv: imgs.join(', '),
+      video_url: base.videoUrl || base.video_url || '',
+      display_order: base.displayOrder ?? base.display_order ?? 0,
+    };
+  }
+
   if (endpoint === 'startups') {
     return {
       ...base,
@@ -360,6 +393,8 @@ export const normalizeAdminRow = (endpoint, row) => {
       clients: toListString(base.clients),
       related_services: toListString(base.relatedServices || base.related_services),
       demo_link: base.liveDemoUrl || base.live_demo_url || base.demoLink || base.demo_link || '',
+      video_url: base.videoUrl || base.video_url || base.youtubeUrl || base.youtube_url || '',
+      videoUrl: base.videoUrl || base.video_url || base.youtubeUrl || base.youtube_url || '',
       is_featured: base.isFeatured ?? base.is_featured,
       display_order: base.displayOrder ?? base.display_order,
       status: base.status || 'draft',
@@ -398,16 +433,23 @@ export const normalizeAdminRow = (endpoint, row) => {
       base.countryName ||
       base.country_name ||
       '';
+    const schedule = base.availableSchedule !== undefined ? base.availableSchedule : base.available_schedule;
     return {
       ...base,
       managerName: pick(base, 'managerName', 'manager_name'),
       manager_name: pick(base, 'managerName', 'manager_name'),
       countryName,
       country_name: countryName,
+      countryId: base.countryId || base.country_id || base.country?.id,
+      country_id: base.countryId || base.country_id || base.country?.id,
       whatsappNumber: pick(base, 'whatsappNumber', 'whatsapp_number'),
       whatsapp_number: pick(base, 'whatsappNumber', 'whatsapp_number'),
       googleCalendarEmail: pick(base, 'googleCalendarEmail', 'google_calendar_email'),
       google_calendar_email: pick(base, 'googleCalendarEmail', 'google_calendar_email'),
+      profileImage: pick(base, 'profileImage', 'profile_image'),
+      profile_image: pick(base, 'profileImage', 'profile_image'),
+      availableSchedule: schedule,
+      available_schedule: schedule,
       is_active: isActiveBool,
       isActive: isActiveBool ? 'true' : 'false',
       status: isActiveBool ? 'active' : 'inactive',
@@ -634,6 +676,39 @@ export const mapAdminPayload = (endpoint, data) => {
       year: raw.year || null,
       image: raw.image || null,
       description: raw.description || null,
+      displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
+      status: raw.status || 'active',
+    };
+  }
+
+  if (endpoint === 'partners') {
+    return {
+      title: String(raw.title || '').trim(),
+      logo: raw.logo || null,
+      coverImage: raw.coverImage || raw.cover_image || null,
+      shortDescription: raw.shortDescription || raw.short_description || null,
+      description: raw.description || null,
+      displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
+      status: raw.status || 'active',
+    };
+  }
+
+  if (endpoint === 'asr') {
+    const rawImages = raw.images_csv !== undefined ? raw.images_csv : raw.images;
+    const images = Array.isArray(rawImages)
+      ? rawImages.map((s) => String(s || '').trim()).filter(Boolean)
+      : String(rawImages || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+    return {
+      title: String(raw.title || '').trim(),
+      shortDescription: raw.shortDescription || raw.short_description || null,
+      description: raw.description || null,
+      icon: raw.icon || null,
+      bannerImage: raw.bannerImage || raw.banner_image || null,
+      images,
+      videoUrl: raw.videoUrl || raw.video_url || null,
       displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
       status: raw.status || 'active',
     };
@@ -872,6 +947,7 @@ export const mapAdminPayload = (endpoint, data) => {
       clients: toList(raw.clients),
       relatedServices: toList(raw.relatedServices || raw.related_services),
       liveDemoUrl: raw.liveDemoUrl || raw.live_demo_url || raw.demoLink || raw.demo_link || null,
+      videoUrl: raw.videoUrl || raw.video_url || raw.youtubeUrl || raw.youtube_url || null,
       isFeatured: !!(raw.isFeatured ?? raw.is_featured),
       displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
       status: statusMap[raw.status] || raw.status || 'draft',
@@ -914,6 +990,7 @@ export const mapAdminPayload = (endpoint, data) => {
     };
     return {
       countryName: String(raw.countryName || raw.country_name || raw.country || '').trim(),
+      countryId: raw.countryId || raw.country_id || undefined,
       managerName: raw.managerName || raw.manager_name,
       designation: raw.designation || null,
       email: raw.email,
@@ -921,6 +998,8 @@ export const mapAdminPayload = (endpoint, data) => {
       whatsappNumber: raw.whatsappNumber || raw.whatsapp_number || null,
       googleCalendarEmail:
         raw.googleCalendarEmail || raw.google_calendar_email || null,
+      profileImage: raw.profileImage || raw.profile_image || null,
+      availableSchedule: raw.availableSchedule !== undefined ? raw.availableSchedule : raw.available_schedule,
       isActive: toBool(raw.isActive ?? raw.is_active ?? raw.status, true),
     };
   }
@@ -937,6 +1016,7 @@ export const mapAdminPayload = (endpoint, data) => {
 export const SETTINGS_UI_MAP = [
   { uiKey: 'company_logo', apiKey: 'companyLogo', label: 'Company Logo', section: 'media' },
   { uiKey: 'home_banner', apiKey: 'homeBanner', label: 'Home Page Banner', section: 'media' },
+  { uiKey: 'why_choose_image', apiKey: 'whyChooseImage', label: 'Why Choose Us Image', section: 'media' },
   { uiKey: 'company_profile', apiKey: 'companyProfile', label: 'Company Profile PDF', section: 'media' },
   { uiKey: 'company_tagline', apiKey: 'companyTagline', label: 'Tagline', section: 'company', wide: true },
   {
@@ -956,6 +1036,146 @@ export const SETTINGS_UI_MAP = [
     wide: true,
     multiline: true,
     help: 'Long description shown below the “About AppZ Makers” title on the Home page.',
+  },
+  {
+    uiKey: 'why_choose_tagline',
+    apiKey: 'whyChooseTagline',
+    label: 'Why Choose Us Eyebrow / Tagline',
+    section: 'why_choose',
+    wide: true,
+    placeholder: 'Why Choose Us',
+    help: 'Small label shown above the Why Choose Us title.',
+  },
+  {
+    uiKey: 'why_choose_title',
+    apiKey: 'whyChooseTitle',
+    label: 'Why Choose Us Section Title',
+    section: 'why_choose',
+    wide: true,
+    placeholder: 'Why Choose AppZ Makers',
+    help: 'Main heading for the Why Choose Us section.',
+  },
+  {
+    uiKey: 'why_choose_description',
+    apiKey: 'whyChooseDescription',
+    label: 'Why Choose Us Description',
+    section: 'why_choose',
+    wide: true,
+    multiline: true,
+    help: 'Introduction paragraph explaining your key strengths and value proposition.',
+  },
+  {
+    uiKey: 'why_choose_features',
+    apiKey: 'whyChooseFeatures',
+    label: 'Key Feature Points (JSON or list)',
+    section: 'why_choose',
+    wide: true,
+    isCustom: true,
+    help: '4 key strengths displayed as checkmark cards.',
+  },
+  {
+    uiKey: 'mission_title',
+    apiKey: 'missionTitle',
+    label: 'Mission Title',
+    section: 'overview',
+    wide: true,
+    placeholder: 'Our Mission',
+  },
+  {
+    uiKey: 'mission_content',
+    apiKey: 'missionContent',
+    label: 'Mission Description / Statement',
+    section: 'overview',
+    wide: true,
+    multiline: true,
+    help: 'Detail your company mission statement.',
+  },
+  {
+    uiKey: 'mission_points',
+    apiKey: 'missionPoints',
+    label: 'Mission Core Pillars (Comma separated)',
+    section: 'overview',
+    wide: true,
+    placeholder: 'Innovate, Empower, Excel',
+    help: 'Key pillars displayed at the bottom of the Mission card (comma-separated or items).',
+  },
+  {
+    uiKey: 'vision_title',
+    apiKey: 'visionTitle',
+    label: 'Vision Title',
+    section: 'overview',
+    wide: true,
+    placeholder: 'Our Vision',
+  },
+  {
+    uiKey: 'vision_content',
+    apiKey: 'visionContent',
+    label: 'Vision Description / Statement',
+    section: 'overview',
+    wide: true,
+    multiline: true,
+    help: 'Detail your company vision statement.',
+  },
+  {
+    uiKey: 'vision_points',
+    apiKey: 'visionPoints',
+    label: 'Vision Core Pillars (Comma separated)',
+    section: 'overview',
+    wide: true,
+    placeholder: 'Global Reach, Transformative Tech, Trusted Partnership',
+    help: 'Key pillars displayed at the bottom of the Vision card (comma-separated or items).',
+  },
+  {
+    uiKey: 'values_title',
+    apiKey: 'valuesTitle',
+    label: 'Our Values Section Title',
+    section: 'overview',
+    wide: true,
+    placeholder: 'Our Values',
+  },
+  {
+    uiKey: 'values_subtitle',
+    apiKey: 'valuesSubtitle',
+    label: 'Our Values Subtitle',
+    section: 'overview',
+    wide: true,
+    multiline: true,
+    placeholder: 'The core principles that guide everything we do and define who we are.',
+  },
+  {
+    uiKey: 'values_items',
+    apiKey: 'valuesItems',
+    label: 'Core Value Items',
+    section: 'overview',
+    wide: true,
+    isCustom: true,
+    help: 'Company core value cards with title and description.',
+  },
+  {
+    uiKey: 'journey_title',
+    apiKey: 'journeyTitle',
+    label: 'Our Journey Section Title',
+    section: 'journey',
+    wide: true,
+    placeholder: 'Milestones that shaped AppZ Makers',
+  },
+  {
+    uiKey: 'journey_subtitle',
+    apiKey: 'journeySubtitle',
+    label: 'Our Journey Subtitle',
+    section: 'journey',
+    wide: true,
+    multiline: true,
+    placeholder: 'A decade and a half of engineering breakthroughs, innovation, and trusted partnerships across the globe.',
+  },
+  {
+    uiKey: 'journey_items',
+    apiKey: 'journeyItems',
+    label: 'Journey Timeline Milestones',
+    section: 'journey',
+    wide: true,
+    isCustom: true,
+    help: 'Timeline milestones with Year, Title, and Description.',
   },
   { uiKey: 'copyright_text', apiKey: 'copyrightText', label: 'Copyright Text', section: 'company', wide: true },
   {
@@ -992,11 +1212,12 @@ export const SETTINGS_UI_MAP = [
     multiline: true,
     help: 'Paste the Google Maps embed URL (or full iframe HTML). Shown on the Contact page.',
   },
-  { uiKey: 'facebook', apiKey: 'facebook', label: 'Facebook', section: 'social' },
-  { uiKey: 'twitter', apiKey: 'x', label: 'Twitter / X', section: 'social' },
   { uiKey: 'linkedin', apiKey: 'linkedin', label: 'LinkedIn', section: 'social' },
+  { uiKey: 'facebook', apiKey: 'facebook', label: 'Facebook', section: 'social' },
   { uiKey: 'instagram', apiKey: 'instagram', label: 'Instagram', section: 'social' },
   { uiKey: 'youtube', apiKey: 'youtube', label: 'YouTube', section: 'social' },
+  { uiKey: 'tiktok', apiKey: 'tiktok', label: 'TikTok', section: 'social' },
+  { uiKey: 'twitter', apiKey: 'x', label: 'Twitter (X)', section: 'social' },
 ];
 
 /** Normalize public settings for UI (camelCase + snake_case aliases). */
@@ -1020,6 +1241,26 @@ export const normalizePublicSettings = (raw = {}) => {
     companyShortDescription:
       s.companyShortDescription || s.company_short_description || '',
     companyDescription: s.companyDescription || s.company_description || '',
+    whyChooseTagline: s.whyChooseTagline || s.why_choose_tagline || '',
+    whyChooseTitle: s.whyChooseTitle || s.why_choose_title || '',
+    whyChooseDescription: s.whyChooseDescription || s.why_choose_description || '',
+    whyChooseImage: s.whyChooseImage || s.why_choose_image || '',
+    whyChooseFeatures: s.whyChooseFeatures ?? s.why_choose_features ?? null,
+    overviewTitle: s.overviewTitle || s.overview_title || '',
+    overviewSubtitle: s.overviewSubtitle || s.overview_subtitle || '',
+    missionTitle: s.missionTitle || s.mission_title || '',
+    missionContent: s.missionContent || s.mission_content || '',
+    missionPoints: s.missionPoints ?? s.mission_points ?? null,
+    visionTitle: s.visionTitle || s.vision_title || '',
+    visionContent: s.visionContent || s.vision_content || '',
+    visionPoints: s.visionPoints ?? s.vision_points ?? null,
+    valuesTitle: s.valuesTitle || s.values_title || 'Our Values',
+    valuesSubtitle: s.valuesSubtitle || s.values_subtitle || 'The core principles that guide everything we do and define who we are.',
+    valuesItems: s.valuesItems ?? s.values_items ?? null,
+    journeyTitle: s.journeyTitle || s.journey_title || '',
+    journeySubtitle: s.journeySubtitle || s.journey_subtitle || '',
+    journeyItems: s.journeyItems ?? s.journey_items ?? null,
+    pageBanners: s.pageBanners ?? s.page_banners ?? {},
     companyLogo: s.companyLogo || s.company_logo || '',
     homeBanner: s.homeBanner || s.home_banner || '',
     companyProfile: s.companyProfile || s.company_profile || '',
@@ -1033,11 +1274,12 @@ export const normalizePublicSettings = (raw = {}) => {
     country: s.country || '',
     postalCode: s.postalCode || s.postal_code || '',
     website: s.website || '',
-    facebook: s.facebook || '',
-    twitter: s.x || s.twitter || '',
     linkedin: s.linkedin || '',
+    facebook: s.facebook || '',
     instagram: s.instagram || '',
     youtube: s.youtube || '',
+    tiktok: s.tiktok || '',
+    twitter: s.x || s.twitter || '',
     copyrightText: s.copyrightText || s.copyright_text || '',
     privacyPolicyUrl: s.privacyPolicyUrl || s.privacy_policy_url || '/privacy',
     termsUrl: s.termsUrl || s.terms_url || '/terms',
@@ -1066,7 +1308,16 @@ export const settingsFromApi = (settings = {}) => {
 export const settingsToApi = (form = {}) => {
   const api = {};
   SETTINGS_UI_MAP.forEach(({ uiKey, apiKey }) => {
-    if (form[uiKey] !== undefined) api[apiKey] = form[uiKey];
+    if (form[uiKey] !== undefined) {
+      let val = form[uiKey];
+      if ((uiKey === 'mission_points' || uiKey === 'vision_points') && typeof val === 'string') {
+        val = val
+          .split(/[,|\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+      api[apiKey] = val;
+    }
   });
   return api;
 };
@@ -1094,6 +1345,8 @@ const STATUS_TOGGLE_MAP = {
   faqs: { published: 'draft', draft: 'published', archived: 'draft' },
   directors: { active: 'inactive', inactive: 'active' },
   awards: { active: 'inactive', inactive: 'active' },
+  partners: { active: 'inactive', inactive: 'active' },
+  asr: { active: 'inactive', inactive: 'active' },
   startups: { active: 'inactive', inactive: 'active' },
   'legal-pages': { published: 'draft', draft: 'published', archived: 'draft' },
   managers: { active: 'inactive', inactive: 'active' },
@@ -1138,6 +1391,8 @@ export const STATUS_PATCH_ENDPOINTS = new Set([
   'faqs',
   'directors',
   'awards',
+  'partners',
+  'asr',
   'startups',
   'legal-pages',
   'managers',

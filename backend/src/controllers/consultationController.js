@@ -153,9 +153,27 @@ export const exportConsultations = asyncHandler(async (req, res) => {
   return res.status(200).send(csv);
 });
 
+export const getPublicConsultants = asyncHandler(async (req, res) => {
+  const data = await consultationService.getPublicConsultants(req.query);
+  return successResponse(res, {
+    message: 'Consultants retrieved successfully',
+    data,
+  });
+});
+
+export const getConsultantAvailability = asyncHandler(async (req, res) => {
+  const data = await consultationService.getConsultantAvailability(req.query);
+  return successResponse(res, {
+    message: 'Consultant availability retrieved successfully',
+    data,
+  });
+});
+
 export default {
   submitConsultation,
   getConsultationStatus,
+  getPublicConsultants,
+  getConsultantAvailability,
   getConsultations,
   getConsultation,
   updateConsultation,

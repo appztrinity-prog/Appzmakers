@@ -62,6 +62,11 @@ class CountryManager extends BaseModel {
           defaultValue: true,
           field: 'is_active',
         },
+        availableSchedule: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'available_schedule',
+        },
       },
       {
         sequelize,

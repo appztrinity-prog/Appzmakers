@@ -6,9 +6,9 @@ import { resolveCoreServiceHref } from '../../utils/serviceMappers';
 
 const themes = {
   blue: {
-    iconWrap: 'bg-[#EAF2FF] text-[#1D4ED8] group-hover:bg-[#1D4ED8] group-hover:text-white',
-    cardHover: 'hover:bg-[#1D4ED8] hover:border-[#1D4ED8] hover:shadow-[0_18px_40px_rgba(29,78,216,0.22)]',
-    link: 'text-[#1D4ED8]',
+    iconWrap: 'bg-[#EAF2FF] text-[#0c2e8a] group-hover:bg-[#0c2e8a] group-hover:text-white',
+    cardHover: 'hover:bg-[#0c2e8a] hover:border-[#0c2e8a] hover:shadow-[0_18px_40px_rgba(29,78,216,0.22)]',
+    link: 'text-[#0c2e8a]',
   },
   green: {
     iconWrap: 'bg-[#ECFDF5] text-[#22C55E] group-hover:bg-[#22C55E] group-hover:text-white',
@@ -29,10 +29,10 @@ export default function ServiceDetailsCoreServices({ items, currentSlug, service
     <section className="bg-[#F8FAFC] py-20 md:py-24">
       <div className="container-custom">
         <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#1D4ED8]">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#0c2e8a]">
             Capabilities
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#0A1F44] md:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#0c2e8a] md:text-4xl">
             Our Core Services
           </h2>
           <p className="mt-3 text-slate-500">
@@ -59,7 +59,7 @@ export default function ServiceDetailsCoreServices({ items, currentSlug, service
                 >
                   <DynamicIcon name={item.icon} className="text-lg" />
                 </span>
-                <h3 className="text-lg font-bold text-[#0A1F44] transition-colors duration-[250ms] group-hover:text-white">
+                <h3 className="text-lg font-bold text-[#0c2e8a] transition-colors duration-[250ms] group-hover:text-white">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-500 transition-colors duration-[250ms] group-hover:text-white/80">

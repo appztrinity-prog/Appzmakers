@@ -29,6 +29,7 @@ const EMPTY_FORM = {
   screenshot: '',
   gallery_images: '',
   demo_link: '',
+  video_url: '',
   clients: '',
   related_services: '',
   is_featured: false,
@@ -238,6 +239,20 @@ export default function ProductFormModal({
                 onChange={(e) => setField('demo_link', e.target.value)}
                 placeholder="https://demo.example.com"
               />
+            </div>
+            <div className="mt-4">
+              <FieldLabel htmlFor="prod-video">YouTube Demo Video URL (optional)</FieldLabel>
+              <input
+                id="prod-video"
+                type="url"
+                className="input-field"
+                value={form.video_url}
+                onChange={(e) => setField('video_url', e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Provide a YouTube link to show a responsive video demo player on the product page.
+              </p>
             </div>
           </section>
 

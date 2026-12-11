@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 import DynamicIcon from '../ui/DynamicIcon';
 import { fadeUp, stagger, viewport } from './motion';
+import SectionTitle from './SectionTitle';
 import { publicApi } from '../../api/services';
 
 export default function FeaturedServices() {
@@ -37,7 +38,7 @@ export default function FeaturedServices() {
         >
           <div className="max-w-2xl">
             <span className="eyebrow">What We Do</span>
-            <h2 className="section-title mt-5">Services That Empower Your Business</h2>
+            <SectionTitle title="Services That Empower Your Business" highlight="Your Business" className="mt-5" />
             <p className="mt-4 text-lg leading-relaxed text-muted">
               End-to-end digital solutions designed to accelerate innovation, improve efficiency,
               and help your business scale with confidence.

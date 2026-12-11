@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);
 
-/** Admin-only theme. Do not put `dark` on <html> — that would affect the public site. */
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     if (typeof window === 'undefined') return 'light';
@@ -11,7 +10,12 @@ export const ThemeProvider = ({ children }) => {
       || 'light';
   });
 
-  // Clear legacy global dark class so the public website stays light.
+  const [siteTheme, setSiteThemeState] = useState(() => {
+    if (typeof window === 'undefined') return 'light';
+    return localStorage.getItem('appzmakers_site_theme') || 'light';
+  });
+
+  // Clear legacy global dark class so admin & public themes stay independently scoped.
   useEffect(() => {
     document.documentElement.classList.remove('dark');
   }, []);
@@ -32,8 +36,31 @@ export const ThemeProvider = ({ children }) => {
     setTheme(value);
   };
 
+  const toggleSiteTheme = () => {
+    setSiteThemeState((t) => {
+      const next = t === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('appzmakers_site_theme', next);
+      return next;
+    });
+  };
+
+  const setSiteTheme = (next) => {
+    const value = next === 'dark' ? 'dark' : 'light';
+    localStorage.setItem('appzmakers_site_theme', value);
+    setSiteThemeState(value);
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: setThemeSafe }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        toggleTheme,
+        setTheme: setThemeSafe,
+        siteTheme,
+        toggleSiteTheme,
+        setSiteTheme,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

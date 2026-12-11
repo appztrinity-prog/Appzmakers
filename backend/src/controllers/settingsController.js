@@ -79,6 +79,33 @@ export const updateHomeBanner = asyncHandler(async (req, res) => {
 });
 
 /**
+ * PATCH /api/admin/settings/why-choose-image — upload Why Choose Us image
+ */
+export const updateWhyChooseImage = asyncHandler(async (req, res) => {
+  const data = await settingsService.updateWhyChooseImage(req.file);
+
+  return successResponse(res, {
+    message: 'Why Choose Us image updated successfully',
+    statusCode: HTTP_STATUS.OK,
+    data,
+  });
+});
+
+/**
+ * PATCH /api/admin/settings/page-banner/:pageKey — upload banner for a specific page
+ */
+export const updatePageBanner = asyncHandler(async (req, res) => {
+  const { pageKey } = req.params;
+  const data = await settingsService.updatePageBanner(pageKey, req.file);
+
+  return successResponse(res, {
+    message: `${pageKey} page banner updated successfully`,
+    statusCode: HTTP_STATUS.OK,
+    data,
+  });
+});
+
+/**
  * PATCH /api/admin/settings/company-profile — upload company profile PDF
  */
 export const updateCompanyProfile = asyncHandler(async (req, res) => {
@@ -98,5 +125,7 @@ export default {
   updateLogo,
   updateFavicon,
   updateHomeBanner,
+  updateWhyChooseImage,
+  updatePageBanner,
   updateCompanyProfile,
 };

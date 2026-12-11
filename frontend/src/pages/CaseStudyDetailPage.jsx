@@ -17,6 +17,7 @@ import {
 import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import FormattedText from '../components/ui/FormattedText';
+import YouTubeEmbed, { getYouTubeVideoId } from '../components/ui/YouTubeEmbed';
 import { DEFAULT_HERO, DEFAULT_LOGO } from '../utils/defaultImages';
 
 export function CaseStudyDetailPage() {
@@ -147,6 +148,25 @@ export function CaseStudyDetailPage() {
 
       <section className="section-padding">
         <div className="container-custom grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+          {cs.video_url || cs.videoUrl ? (
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                    Video Walkthrough
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold text-primary-900 dark:text-white">
+                    Project Video Demo
+                  </h2>
+                </div>
+              </div>
+              <YouTubeEmbed
+                url={cs.video_url || cs.videoUrl}
+                title={`${cs.title} Video Walkthrough`}
+              />
+            </div>
+          ) : null}
+
           <div className="space-y-10">
             {cs.challenge && (
               <div>

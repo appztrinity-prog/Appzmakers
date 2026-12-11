@@ -54,6 +54,106 @@ class WebsiteSetting extends BaseModel {
           allowNull: true,
           field: 'company_profile',
         },
+        whyChooseTagline: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'why_choose_tagline',
+        },
+        whyChooseTitle: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'why_choose_title',
+        },
+        whyChooseDescription: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'why_choose_description',
+        },
+        whyChooseImage: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'why_choose_image',
+        },
+        whyChooseFeatures: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          field: 'why_choose_features',
+        },
+        overviewTitle: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'overview_title',
+        },
+        overviewSubtitle: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'overview_subtitle',
+        },
+        missionTitle: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'mission_title',
+        },
+        missionContent: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'mission_content',
+        },
+        missionPoints: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          field: 'mission_points',
+        },
+        visionTitle: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'vision_title',
+        },
+        visionContent: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'vision_content',
+        },
+        visionPoints: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          field: 'vision_points',
+        },
+        valuesTitle: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'values_title',
+        },
+        valuesSubtitle: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'values_subtitle',
+        },
+        valuesItems: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          field: 'values_items',
+        },
+        journeyTitle: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+          field: 'journey_title',
+        },
+        journeySubtitle: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          field: 'journey_subtitle',
+        },
+        journeyItems: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          field: 'journey_items',
+        },
+        pageBanners: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          field: 'page_banners',
+        },
         contactEmail: {
           type: DataTypes.STRING(191),
           allowNull: true,
@@ -126,6 +226,10 @@ class WebsiteSetting extends BaseModel {
           allowNull: true,
         },
         youtube: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+        },
+        tiktok: {
           type: DataTypes.STRING(500),
           allowNull: true,
         },

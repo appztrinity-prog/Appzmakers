@@ -33,7 +33,7 @@ export default function MegaMenu() {
     return (
       <div className="flex h-[280px] flex-col items-center justify-center gap-3 bg-white px-6 text-center">
         <p className="text-sm text-slate-500">No services available yet.</p>
-        <Link to="/services" className="text-sm font-semibold text-[#1D4ED8]">
+        <Link to="/services" className="text-sm font-semibold text-[#0c2e8a]">
           View All Services <FaArrowRight className="ml-1 inline text-[10px]" />
         </Link>
       </div>
@@ -41,20 +41,22 @@ export default function MegaMenu() {
   }
 
   return (
-    <div
-      className="grid w-full grid-cols-[32%_68%] bg-[#FFFFFF]"
-      style={{ height: 'min(420px, calc(100vh - var(--navbar-height)))' }}
-    >
-      <div className="mega-scroll flex flex-col border-r border-[#ECECEC] bg-[#FAFAFA]">
+    <div className="grid w-full select-none grid-cols-[240px_1fr] gap-0 bg-[#FFFFFF] px-5 py-4 dark:bg-[#0c1830]">
+      <div className="flex w-[240px] shrink-0 flex-col border-r border-slate-100 bg-white pr-4 dark:border-slate-800 dark:bg-[#0c1830]">
+        <div className="px-3 pb-2 pt-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+            Categories
+          </p>
+        </div>
         <CategoryList
           categories={categories}
           activeId={activeId}
           onSelect={setActiveId}
         />
-        <div className="mt-auto border-t border-[#ECECEC] bg-[#FAFAFA] p-3">
+        <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
           <Link
             to="/services"
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2.5 text-[13px] font-semibold text-[#1D4ED8] shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-[#EFF6FF]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[13px] font-semibold text-[#0c2e8a] shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-[#EFF6FF] dark:bg-slate-800/80 dark:text-blue-300 dark:ring-slate-700 dark:hover:bg-blue-600/25 dark:hover:text-white"
           >
             {hasMore ? `View All Services (${total})` : 'View All Services'}
             <FaArrowRight className="text-[10px]" />
@@ -62,7 +64,7 @@ export default function MegaMenu() {
         </div>
       </div>
 
-      <div className="mega-scroll bg-white px-6 py-5">
+      <div className="flex min-w-0 flex-1 flex-col pl-5 pr-1">
         <FeaturedServices category={active} />
       </div>
     </div>

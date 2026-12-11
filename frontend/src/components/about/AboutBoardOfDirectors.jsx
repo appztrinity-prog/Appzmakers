@@ -36,7 +36,7 @@ function ContactRow({ icon: Icon, href, children }) {
   if (!children) return null;
   const content = (
     <>
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0c2e8a]">
         <Icon />
       </span>
       <span className="min-w-0 break-words text-sm text-slate-600">{children}</span>
@@ -60,8 +60,8 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
       <section id="founder" className="scroll-mt-44 section-padding bg-white">
         <div className="container-custom">
           <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-slate-200 bg-[#F8FAFC] px-6 py-16 text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">Founder</p>
-            <h2 className="mt-2 text-2xl font-bold text-[#0A1F44]">Founder profile coming soon</h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0c2e8a]">Founder</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#0c2e8a]">Founder profile coming soon</h2>
             <p className="mt-3 text-slate-500">The founder portfolio will appear here once it is published.</p>
           </div>
         </div>
@@ -89,19 +89,19 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
         />
       </Helmet>
 
-      <div className="relative overflow-hidden bg-[#0A1F44]">
+      <div className="relative overflow-hidden bg-[#0c2e8a]">
         {banner ? (
           <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0A1F44] via-[#0F4ED8] to-[#0A1F44]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0c2e8a] via-[#0c2e8a] to-[#0c2e8a]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44] via-[#0A1F44]/70 to-[#0A1F44]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0c2e8a] via-[#0c2e8a]/70 to-[#0c2e8a]/30" />
         <div className="container-custom relative z-10 pt-16 pb-28 sm:pt-20 sm:pb-32">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#48D0B3]">Founder</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#50d8af]">Founder</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             {profile.name}
           </h1>
-          <p className="mt-3 text-lg font-semibold text-[#48D0B3]">{profile.designation}</p>
+          <p className="mt-3 text-lg font-semibold text-[#50d8af]">{profile.designation}</p>
           {profile.tagline && (
             <p className="mt-4 max-w-2xl text-base text-slate-200 sm:text-lg">{profile.tagline}</p>
           )}
@@ -125,7 +125,7 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
                       className="h-36 w-36 rounded-3xl border-4 border-white object-cover shadow-lg sm:h-44 sm:w-44"
                     />
                   ) : (
-                    <div className="flex h-36 w-36 items-center justify-center rounded-3xl border-4 border-white bg-[#EFF6FF] text-4xl font-bold text-[#0F4ED8] shadow-lg sm:h-44 sm:w-44">
+                    <div className="flex h-36 w-36 items-center justify-center rounded-3xl border-4 border-white bg-[#EFF6FF] text-4xl font-bold text-[#0c2e8a] shadow-lg sm:h-44 sm:w-44">
                       {(profile.name || '?').charAt(0)}
                     </div>
                   )}
@@ -133,7 +133,7 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
                 <div className="min-w-0 flex-1 pb-1">
                   <div className="flex flex-wrap items-center gap-3">
                     {years ? (
-                      <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#0F4ED8]">
+                      <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#0c2e8a]">
                         {years}+ years experience
                       </span>
                     ) : null}
@@ -153,7 +153,7 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
                           target="_blank"
                           rel="noreferrer"
                           aria-label={item.label}
-                          className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#0F4ED8] transition-colors hover:bg-[#0F4ED8] hover:text-white"
+                          className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#0c2e8a] transition-colors hover:bg-[#0c2e8a] hover:text-white"
                         >
                           <item.icon />
                         </a>
@@ -166,10 +166,10 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
 
             {bio && (
               <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-                <h2 className="text-2xl font-bold text-[#0A1F44]">About</h2>
+                <h2 className="text-2xl font-bold text-[#0c2e8a]">About</h2>
                 {profile.quote && (
                   <blockquote className="mt-5 flex gap-3 rounded-2xl bg-[#F8FAFC] p-5 text-slate-700">
-                    <FaQuoteLeft className="mt-1 shrink-0 text-[#48D0B3]" />
+                    <FaQuoteLeft className="mt-1 shrink-0 text-[#50d8af]" />
                     <p className="text-lg italic leading-relaxed">“{profile.quote}”</p>
                   </blockquote>
                 )}
@@ -188,17 +188,17 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
             {education.length > 0 && (
               <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0c2e8a]">
                     <FaGraduationCap />
                   </span>
-                  <h2 className="text-2xl font-bold text-[#0A1F44]">Education</h2>
+                  <h2 className="text-2xl font-bold text-[#0c2e8a]">Education</h2>
                 </div>
                 <ol className="relative space-y-6 border-l border-slate-200 pl-6">
                   {education.map((item, index) => (
                     <li key={`${item.degree}-${index}`}>
-                      <span className="absolute -left-[7px] mt-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#0F4ED8]" />
-                      <p className="font-bold text-[#0A1F44]">{item.degree || item.title}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">
+                      <span className="absolute -left-[7px] mt-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#0c2e8a]" />
+                      <p className="font-bold text-[#0c2e8a]">{item.degree || item.title}</p>
+                      <p className="mt-1 text-sm font-semibold text-[#0c2e8a]">
                         {[item.institution, item.year].filter(Boolean).join(' · ')}
                       </p>
                       {item.description && <p className="mt-2 text-sm text-slate-600">{item.description}</p>}
@@ -211,18 +211,18 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
             {experience.length > 0 && (
               <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0c2e8a]">
                     <FaBriefcase />
                   </span>
-                  <h2 className="text-2xl font-bold text-[#0A1F44]">Career</h2>
+                  <h2 className="text-2xl font-bold text-[#0c2e8a]">Career</h2>
                 </div>
                 <div className="space-y-5">
                   {experience.map((item, index) => (
                     <article key={`${item.title}-${index}`} className="rounded-2xl bg-[#F8FAFC] p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-bold text-[#0A1F44]">{item.title}</h3>
-                          {item.company && <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{item.company}</p>}
+                          <h3 className="font-bold text-[#0c2e8a]">{item.title}</h3>
+                          {item.company && <p className="mt-1 text-sm font-semibold text-[#0c2e8a]">{item.company}</p>}
                         </div>
                         {item.period && (
                           <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-500">
@@ -240,16 +240,16 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
             {achievements.length > 0 && (
               <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0c2e8a]">
                     <FaTrophy />
                   </span>
-                  <h2 className="text-2xl font-bold text-[#0A1F44]">Achievements</h2>
+                  <h2 className="text-2xl font-bold text-[#0c2e8a]">Achievements</h2>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {achievements.map((item, index) => (
                     <article key={`${item.title || item}-${index}`} className="rounded-2xl border border-slate-100 p-5">
-                      {item.year && <p className="text-xs font-bold uppercase tracking-wide text-[#48D0B3]">{item.year}</p>}
-                      <h3 className="mt-1 font-bold text-[#0A1F44]">{item.title || item}</h3>
+                      {item.year && <p className="text-xs font-bold uppercase tracking-wide text-[#50d8af]">{item.year}</p>}
+                      <h3 className="mt-1 font-bold text-[#0c2e8a]">{item.title || item}</h3>
                       {item.description && <p className="mt-2 text-sm text-slate-600">{item.description}</p>}
                     </article>
                   ))}
@@ -260,7 +260,7 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
 
           <aside className="space-y-6 lg:sticky lg:top-40 lg:self-start">
             <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-[#0A1F44]">Contact</h2>
+              <h2 className="text-lg font-bold text-[#0c2e8a]">Contact</h2>
               <div className="mt-4 space-y-1">
                 <ContactRow icon={FaEnvelope} href={profile.email ? `mailto:${profile.email}` : undefined}>
                   {profile.email}
@@ -280,12 +280,12 @@ export default function AboutBoardOfDirectors({ director = null, board = [] }) {
 
             {specialties.length > 0 && (
               <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-                <h2 className="text-lg font-bold text-[#0A1F44]">Expertise</h2>
+                <h2 className="text-lg font-bold text-[#0c2e8a]">Expertise</h2>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {specialties.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#0F4ED8]"
+                      className="rounded-full bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#0c2e8a]"
                     >
                       {item}
                     </span>

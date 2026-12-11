@@ -193,9 +193,12 @@ const ADMIN_ENDPOINT_MAP = {
   faqs: '/admin/faqs',
   directors: '/admin/directors',
   awards: '/admin/awards',
+  partners: '/admin/partners',
+  asr: '/admin/asr',
   startups: '/admin/startups',
   'legal-pages': '/admin/legal-pages',
   managers: '/admin/managers',
+  countries: '/admin/countries',
   jobs: '/admin/vacancies',
   consultations: '/admin/consultations',
   consultants: '/admin/country-managers',
@@ -348,12 +351,13 @@ export const homeApi = {
   getAbout: () =>
     safeGet(
       async () => {
-        const [settings, teams, testimonials, directors, awards] = await Promise.all([
+        const [settings, teams, testimonials, directors, awards, partners] = await Promise.all([
           api.get('/settings').then(unwrap),
           api.get('/teams', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/testimonials', { params: { limit: 20 } }).then(unwrap),
           api.get('/directors', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
           api.get('/awards', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
+          api.get('/partners', { params: { limit: 50 } }).then(unwrap).catch(() => ({ data: [] })),
         ]);
 
         const allTeams = (teams.data || [])
@@ -404,6 +408,14 @@ export const homeApi = {
               image: a.image || '',
               display_order: a.displayOrder ?? a.display_order ?? 0,
             })),
+            partners: (partners.data || []).map((p) => ({
+              ...p,
+              logo: p.logo || '',
+              cover_image: p.coverImage || p.cover_image || '',
+              short_description: p.shortDescription || p.short_description || '',
+              description: p.description || '',
+              display_order: p.displayOrder ?? p.display_order ?? 0,
+            })),
             gallery: [],
             branches: [],
             testimonials: (testimonials.data || []).map(normalizeTestimonial),
@@ -432,6 +444,7 @@ export const homeApi = {
             appzFamilyTeams: [],
             boardOfDirectors: active(mock.raw('board_of_directors')),
             awards: active(mock.raw('about_awards')),
+            partners: [],
             gallery: active(mock.raw('about_gallery')),
             branches: active(mock.raw('branches')),
             testimonials: mock
@@ -484,6 +497,12 @@ export const publicApi = {
 
   getCountryManagers: (countryId) =>
     api.get(`/countries/${countryId}/managers`).then(unwrap),
+
+  getConsultants: (params) =>
+    api.get('/consultations/consultants', { params }).then(unwrap),
+
+  getConsultantAvailability: (params) =>
+    api.get('/consultations/availability', { params }).then(unwrap),
 
   getStartups: (params) =>
     safeGet(
@@ -832,6 +851,40 @@ export const publicApi = {
       }
     ),
 
+  getPartners: (params) =>
+    safeGet(
+      async () => {
+        const body = withMetaAsPagination(
+          await api.get('/partners', { params }).then(unwrap)
+        );
+        return { ...body, data: body.data || [] };
+      },
+      () => Promise.resolve({ success: true, data: [] })
+    ),
+
+  getPartner: (id) =>
+    safeGet(
+      () => api.get(`/partners/${id}`).then(unwrap),
+      () => Promise.resolve({ success: true, data: null })
+    ),
+
+  getAsrList: (params) =>
+    safeGet(
+      async () => {
+        const body = withMetaAsPagination(
+          await api.get('/asr', { params }).then(unwrap)
+        );
+        return { ...body, data: body.data || [] };
+      },
+      () => Promise.resolve({ success: true, data: [] })
+    ),
+
+  getAsrBySlug: (idOrSlug) =>
+    safeGet(
+      () => api.get(`/asr/${idOrSlug}`).then(unwrap),
+      () => Promise.resolve({ success: true, data: null })
+    ),
+
   getLegalPages: (params) =>
     safeGet(
       async () => {
@@ -900,6 +953,7 @@ export const publicApi = {
 
     const managerId = raw.managerId || raw.manager_id;
     if (managerId) payload.managerId = Number(managerId);
+    if (raw.turnstileToken) payload.turnstileToken = raw.turnstileToken;
 
     return api.post('/consultations', payload).then(unwrap);
   },
@@ -938,6 +992,7 @@ export const publicApi = {
         companyDetails: raw.companyDetails,
         address: raw.address,
         emailVerificationToken: raw.emailVerificationToken,
+        turnstileToken: raw.turnstileToken,
       })
       .then(unwrap);
   },
@@ -970,6 +1025,7 @@ export const publicApi = {
         country: raw.country || null,
         source: 'website',
         preferredContactMethod: 'email',
+        turnstileToken: raw.turnstileToken,
       })
       .then(unwrap);
   },
@@ -1001,6 +1057,7 @@ export const publicApi = {
     );
     fd.append('source', 'website');
     fd.append('preferredContactMethod', 'email');
+    if (raw.turnstileToken) fd.append('turnstileToken', raw.turnstileToken);
 
     const file = raw.attachment || raw.enquiry || raw.file;
     if (file instanceof File) fd.append('enquiry', file);
@@ -1032,6 +1089,7 @@ export const publicApi = {
     if (raw.timeline) fd.append('timeline', raw.timeline);
     if (raw.country) fd.append('country', raw.country);
     if (raw.currency) fd.append('currency', raw.currency);
+    if (raw.turnstileToken) fd.append('turnstileToken', raw.turnstileToken);
 
     const file = raw.srs || raw.srs_file || raw.file;
     if (file instanceof File) fd.append('file', file);
@@ -1361,6 +1419,64 @@ export const adminApi = {
           })();
 
     return api.patch('/admin/settings/home-banner', fd).then(unwrap);
+  },
+
+  /**
+   * PATCH /api/admin/settings/why-choose-image
+   * Uploads the Why Choose Us section image.
+   */
+  updateWhyChooseImage: (formDataOrFile) => {
+    if (USE_MOCK) {
+      const file =
+        formDataOrFile instanceof FormData
+          ? formDataOrFile.get('file') || formDataOrFile.get('image')
+          : formDataOrFile;
+      return mock
+        .uploadMedia(file)
+        .then((r) => mock.updateSettings({ why_choose_image: r.data.file_url }));
+    }
+
+    const fd =
+      formDataOrFile instanceof FormData
+        ? formDataOrFile
+        : (() => {
+            const f = new FormData();
+            f.append('file', formDataOrFile);
+            return f;
+          })();
+
+    return api.patch('/admin/settings/why-choose-image', fd).then(unwrap);
+  },
+
+  /**
+   * PATCH /api/admin/settings/page-banner/:pageKey
+   * Uploads a banner image for a specific page.
+   */
+  updatePageBanner: (pageKey, formDataOrFile) => {
+    if (USE_MOCK) {
+      const file =
+        formDataOrFile instanceof FormData
+          ? formDataOrFile.get('file') || formDataOrFile.get('image')
+          : formDataOrFile;
+      return mock
+        .uploadMedia(file)
+        .then((r) => {
+          const currentBanners = mock.getSettings()?.data?.page_banners || {};
+          currentBanners[pageKey] = r.data.file_url;
+          return mock.updateSettings({ page_banners: currentBanners });
+        });
+    }
+
+    const fd =
+      formDataOrFile instanceof FormData
+        ? formDataOrFile
+        : (() => {
+            const f = new FormData();
+            f.append('file', formDataOrFile);
+            return f;
+          })();
+
+    return api.patch(`/admin/settings/page-banner/${pageKey}`, fd).then(unwrap);
   },
 
   /**

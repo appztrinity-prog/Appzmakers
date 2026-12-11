@@ -13,7 +13,7 @@ export default function ConsultationForm() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061533] via-[#0a1f44] to-[#123a7a] px-6 py-12 text-white sm:px-12 sm:py-14"
+          className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061533] via-[#0c2e8a] to-[#123a7a] px-6 py-12 text-white sm:px-12 sm:py-14"
         >
           <div className="pointer-events-none absolute -left-10 top-0 h-48 w-48 rounded-full bg-accent-400/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-16 right-0 h-56 w-56 rounded-full bg-primary-400/25 blur-3xl" />
@@ -22,9 +22,23 @@ export default function ConsultationForm() {
             <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-accent-300">
               <FaCalendarCheck className="text-xl" />
             </div>
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
+            >
               Book a free consultation
-            </h2>
+            </motion.h2>
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              whileInView={{ scaleX: 1, opacity: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className="mx-auto mt-3.5 h-1 w-12 origin-center rounded-full bg-accent-400"
+              aria-hidden
+            />
             <p className="mt-4 text-base leading-relaxed text-white/75 sm:text-lg">
               Share your goals and get a clear roadmap, timeline, and delivery approach from our
               consultants.

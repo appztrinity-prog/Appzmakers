@@ -5,6 +5,7 @@ import { FaPaperPlane } from 'react-icons/fa6';
 import { publicApi } from '../../api/services';
 import { getApiErrorMessage, isValidEmail, EMAIL_HELP } from '../../utils/apiError';
 import { fadeUp, viewport } from './motion';
+import SectionTitle from './SectionTitle';
 
 export default function NewsletterBanner() {
   const [email, setEmail] = useState('');
@@ -48,7 +49,7 @@ export default function NewsletterBanner() {
           <div className="pointer-events-none absolute -bottom-12 right-0 h-56 w-56 rounded-full bg-primary-700/20 blur-3xl" />
 
           <div className="relative mx-auto max-w-2xl">
-            <h2 className="text-3xl font-extrabold text-primary-900 sm:text-4xl">Stay Connected</h2>
+            <SectionTitle title="Stay Connected" highlight="Connected" align="center" size="md" />
             <p className="mt-3 text-primary-900/80">
               Subscribe to our newsletter for the latest insights on technology, design, and digital growth.
             </p>

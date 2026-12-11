@@ -5,7 +5,12 @@ import { homeApi } from '../../api/services';
 import { normalizePublicSettings } from '../../api/mappers';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
-export default function Logo({ variant = 'dark', className = '', imgClass = 'h-12 md:h-14' }) {
+export default function Logo({
+  variant = 'dark',
+  className = '',
+  imgClass = 'h-12 md:h-14',
+  wrapperClass = 'rounded-2xl bg-white/95 px-4 py-2.5 shadow-lg shadow-black/10 ring-1 ring-white/40 backdrop-blur-md transition-all duration-300',
+}) {
   const isLight = variant === 'light';
 
   const { data: settingsRes } = useQuery({
@@ -21,8 +26,8 @@ export default function Logo({ variant = 'dark', className = '', imgClass = 'h-1
   return (
     <Link to="/" className={`inline-flex shrink-0 items-center ${className}`} aria-label={`${alt} home`}>
       {isLight ? (
-        <span className="inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-sm">
-          <img src={src} alt={alt} className={imgClass} />
+        <span className={`logo-light-badge inline-flex items-center ${wrapperClass}`}>
+          <img src={src} alt={alt} className={`${imgClass} w-auto object-contain`} />
         </span>
       ) : (
         <img src={src} alt={alt} className={`${imgClass} w-auto object-contain`} />

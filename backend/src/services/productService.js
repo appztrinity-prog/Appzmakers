@@ -81,7 +81,12 @@ class ProductService {
       liveDemoUrl: payload.liveDemoUrl ?? null,
       githubUrl: payload.githubUrl ?? null,
       documentationUrl: payload.documentationUrl ?? null,
-      videoUrl: payload.videoUrl ?? null,
+      videoUrl:
+        payload.videoUrl ??
+        payload.video_url ??
+        payload.youtubeUrl ??
+        payload.youtube_url ??
+        null,
       displayOrder: payload.displayOrder ?? 0,
       isFeatured: Boolean(payload.isFeatured),
       status: payload.status || PRODUCT_STATUS.DRAFT,
@@ -168,6 +173,13 @@ class ProductService {
         updates[field] = payload[field] === '' ? null : payload[field];
       }
     });
+
+    if (payload.video_url !== undefined && updates.videoUrl === undefined) {
+      updates.videoUrl = payload.video_url === '' ? null : payload.video_url;
+    }
+    if (payload.youtube_url !== undefined && updates.videoUrl === undefined) {
+      updates.videoUrl = payload.youtube_url === '' ? null : payload.youtube_url;
+    }
 
     if (payload.shortDescription !== undefined) {
       updates.shortDescription = sanitizeShortDescription(payload.shortDescription);

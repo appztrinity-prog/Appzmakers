@@ -17,11 +17,11 @@ function TechCard({ item, index }) {
       {Icon ? (
         <Icon
           className="mb-1.5 text-[26px] transition-transform duration-[250ms] ease-out group-hover:scale-110"
-          style={{ color: item.color || '#0A1F44' }}
+          style={{ color: item.color || '#0c2e8a' }}
           aria-hidden
         />
       ) : null}
-      <p className="truncate text-center text-[12px] font-semibold leading-tight text-[#0A1F44]">
+      <p className="truncate text-center text-[12px] font-semibold leading-tight text-[#0c2e8a]">
         {item.name}
       </p>
     </motion.article>
@@ -48,7 +48,7 @@ export default function ServiceDetailsTechnologies({ items }) {
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary-600">
             Tech Stack
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#0A1F44] md:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#0c2e8a] md:text-4xl">
             Technologies We Use
           </h2>
           <p className="mt-4 text-[15px] leading-relaxed text-slate-500 md:text-base">

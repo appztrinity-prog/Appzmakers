@@ -22,6 +22,7 @@ import AdminServiceCategories from './AdminServiceCategories';
 import ProductFormModal from './components/ProductFormModal';
 import CaseStudyFormModal from './components/CaseStudyFormModal';
 import TeamFormModal from './components/TeamFormModal';
+import ConsultantFormModal from './components/ConsultantFormModal';
 import ConsultationDetailPanel, {
   formatLabel as formatConsultationLabel,
   STATUS_STYLES as CONSULTATION_STATUS_STYLES,
@@ -47,6 +48,7 @@ export function AdminServices() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [initialForm, setInitialForm] = useState(null);
@@ -56,13 +58,14 @@ export function AdminServices() {
   const api = adminApi.crud('services');
 
   const { data, isLoading } = useQuery({
-    queryKey: ['services', page, search, statusFilter],
+    queryKey: ['services', page, search, statusFilter, categoryFilter],
     queryFn: () =>
       api.getAll({
         page,
         limit: 10,
         search,
         ...(statusFilter ? { status: statusFilter } : {}),
+        ...(categoryFilter ? { categoryId: categoryFilter } : {}),
       }),
   });
 
@@ -265,6 +268,21 @@ export function AdminServices() {
           />
         </div>
         <select
+          className="input-field w-full sm:w-auto sm:max-w-[200px]"
+          value={categoryFilter}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All Categories</option>
+          {serviceCategories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
           className="input-field w-full sm:w-auto sm:max-w-[180px]"
           value={statusFilter}
           onChange={(e) => {
@@ -308,7 +326,6 @@ export function AdminServices() {
                 <thead className="bg-gray-50 dark:bg-gray-900/50">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Service</th>
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Slug</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Category</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Status</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Order</th>
@@ -334,13 +351,9 @@ export function AdminServices() {
                             </div>
                             <div className="min-w-0">
                               <p className="truncate font-semibold text-gray-900 dark:text-white">{row.title}</p>
-                              <p className="truncate text-xs text-gray-500">
-                                {row.short_description || row.shortDescription || 'No summary'}
-                              </p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-gray-500">{row.slug}</td>
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                           {row.category_name || '—'}
                         </td>
@@ -401,7 +414,7 @@ export function AdminServices() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-gray-900 dark:text-white">{row.title}</p>
-                      <p className="text-xs text-gray-500">{row.slug}</p>
+                      {row.category_name && <p className="text-xs text-gray-500">{row.category_name}</p>}
                       <div className="mt-2 flex items-center gap-2">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
@@ -1162,16 +1175,52 @@ export function AdminCaseStudies() {
   );
 }
 
-export function AdminTeam() {
+const TEAM_SECTION_META = {
+  executive: {
+    title: 'Leadership Team',
+    subtitle: 'Manage executives and company leaders displayed on About Us → Leadership team.',
+    addLabel: 'Add Leader',
+    emptyLabel: 'No leadership team members found',
+  },
+  leadership: {
+    title: 'Our Mentors',
+    subtitle: 'Manage mentors and advisors displayed on About Us → Our mentors.',
+    addLabel: 'Add Mentor',
+    emptyLabel: 'No mentors found',
+  },
+  family: {
+    title: 'AppZ Family',
+    subtitle: 'Manage operational teams and members displayed on About Us → AppZ Family.',
+    addLabel: 'Add Team',
+    emptyLabel: 'No AppZ Family teams found',
+  },
+};
+
+export function AdminTeam({ lockedSection = '' } = {}) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [sectionFilter, setSectionFilter] = useState('');
+  const [sectionFilter, setSectionFilter] = useState(lockedSection);
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [initialForm, setInitialForm] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
+
+  const effectiveSection = lockedSection || sectionFilter;
+  const sectionMeta = TEAM_SECTION_META[lockedSection] || {
+    title: 'Teams',
+    subtitle: 'Manage the Leadership team, Our mentors, and AppZ Family teams.',
+    addLabel: 'Add Team',
+    emptyLabel: 'No teams found',
+  };
+
+  useEffect(() => {
+    setSectionFilter(lockedSection);
+    setPage(1);
+    setSearch('');
+    setSearchInput('');
+  }, [lockedSection]);
 
   const queryClient = useQueryClient();
   const api = adminApi.crud('teams');
@@ -1185,14 +1234,14 @@ export function AdminTeam() {
   }, [searchInput]);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-teams', page, search, statusFilter, sectionFilter],
+    queryKey: ['admin-teams', page, search, statusFilter, effectiveSection],
     queryFn: () =>
       api.getAll({
         page,
         limit: 10,
         ...(search ? { search } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
-        ...(sectionFilter ? { section: sectionFilter } : {}),
+        ...(effectiveSection ? { section: effectiveSection } : {}),
       }),
   });
 
@@ -1279,7 +1328,7 @@ export function AdminTeam() {
       education: [{ degree: '', institution: '', year: '', description: '' }],
       achievements: [{ title: '', year: '', description: '' }],
       leadership_role: '',
-      section: '',
+      section: lockedSection || '',
       members: [{ name: '', position: '', image: '' }],
       case_study_ids: [],
       service_ids: [],
@@ -1360,13 +1409,13 @@ export function AdminTeam() {
     <div>
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Teams</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{sectionMeta.title}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            Manage the Leadership team, Our mentors, and AppZ Family teams.
+            {sectionMeta.subtitle}
           </p>
         </div>
         <button onClick={openCreate} className="btn-primary text-sm !py-2 !px-4 flex items-center justify-center gap-2 cursor-pointer">
-          <FaPlus /> Add Team
+          <FaPlus /> {sectionMeta.addLabel}
         </button>
       </div>
 
@@ -1383,19 +1432,21 @@ export function AdminTeam() {
             }}
           />
         </div>
-        <select
-          className="input-field w-full sm:w-auto sm:max-w-[180px]"
-          value={sectionFilter}
-          onChange={(e) => {
-            setSectionFilter(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All Sections</option>
-          <option value="executive">Leadership team</option>
-          <option value="leadership">Our mentors</option>
-          <option value="family">AppZ Family</option>
-        </select>
+        {!lockedSection && (
+          <select
+            className="input-field w-full sm:w-auto sm:max-w-[180px]"
+            value={sectionFilter}
+            onChange={(e) => {
+              setSectionFilter(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All Sections</option>
+            <option value="executive">Leadership team</option>
+            <option value="leadership">Our mentors</option>
+            <option value="family">AppZ Family</option>
+          </select>
+        )}
         <select
           className="input-field w-full sm:w-auto sm:max-w-[180px]"
           value={statusFilter}
@@ -1417,7 +1468,7 @@ export function AdminTeam() {
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">No teams found</div>
+        <div className="card p-12 text-center text-gray-400 dark:bg-gray-800">{sectionMeta.emptyLabel}</div>
       ) : (
         <>
           <div className="hidden md:block card overflow-hidden dark:bg-gray-800 dark:border-gray-700">
@@ -2922,51 +2973,418 @@ export function AdminConsultations() {
   );
 }
 
+function getConsultantScheduleSummary(schedule) {
+  if (!schedule) return { daysCount: 0, slotsCount: 0 };
+  let parsed = schedule;
+  if (typeof schedule === 'string') {
+    try {
+      parsed = JSON.parse(schedule);
+    } catch {
+      return { daysCount: 0, slotsCount: 0 };
+    }
+  }
+  let daysCount = 0;
+  let slotsCount = 0;
+  const daysKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  daysKeys.forEach((k) => {
+    if (parsed[k]?.enabled) {
+      daysCount++;
+      slotsCount += parsed[k]?.slots?.length || 0;
+    }
+  });
+  return { daysCount, slotsCount };
+}
+
 export function AdminConsultants() {
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const queryClient = useQueryClient();
+  const api = adminApi.crud('consultants');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['consultants', page, search],
+    queryFn: () => api.getAll({ page, limit: 10, search }),
+  });
+
+  const rows = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
+  const pagination = data?.meta || data?.pagination;
+
+  const createMutation = useMutation({
+    mutationFn: (d) => api.create(d),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['consultants'] });
+      toast.success('Consultant and 7-day schedule created successfully');
+      setShowForm(false);
+      setEditItem(null);
+    },
+    onError: (err) => {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to create consultant';
+      toast.error(msg);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data: d }) => api.update(id, d),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['consultants'] });
+      toast.success('Consultant and 7-day schedule updated successfully');
+      setShowForm(false);
+      setEditItem(null);
+    },
+    onError: (err) => {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to update consultant';
+      toast.error(msg);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['consultants'] });
+      toast.success('Consultant deleted successfully');
+      setDeleteId(null);
+    },
+    onError: () => toast.error('Failed to delete consultant'),
+  });
+
+  const toggleStatus = (item) => {
+    const isCurrentlyActive = item.isActive !== undefined ? Boolean(item.isActive) : item.status === 'active';
+    const nextStatus = !isCurrentlyActive;
+    api
+      .patchStatus(item.id, nextStatus)
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ['consultants'] });
+        toast.success(`Consultant is now ${nextStatus ? 'active' : 'inactive'}`);
+      })
+      .catch(() => toast.error('Failed to change status'));
+  };
+
+  const handleFormSubmit = (formData) => {
+    if (editItem) {
+      updateMutation.mutate({ id: editItem.id, data: formData });
+    } else {
+      createMutation.mutate(formData);
+    }
+  };
+
+  const openAdd = () => {
+    setEditItem(null);
+    setShowForm(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setShowForm(true);
+  };
+
   return (
-    <DataTable
-      endpoint="consultants"
-      title="Consultants"
-      searchable
-      statusField="status"
-      columns={[
-        { key: 'manager_name', label: 'Name' },
-        { key: 'country_name', label: 'Country' },
-        { key: 'email', label: 'Email' },
-        { key: 'designation', label: 'Designation' },
-        { key: 'status', label: 'Status', type: 'status' },
-      ]}
-      formFields={[
-        { name: 'countryName', label: 'Country' },
-        { name: 'managerName', label: 'Consultant Name' },
-        { name: 'designation', label: 'Designation' },
-        { name: 'email', label: 'Email', type: 'email' },
-        { name: 'phone', label: 'Phone' },
-        { name: 'whatsappNumber', label: 'WhatsApp Number' },
-        { name: 'googleCalendarEmail', label: 'Google Calendar Email', type: 'email' },
-        {
-          name: 'isActive',
-          label: 'Status',
-          type: 'select',
-          defaultValue: 'true',
-          options: [
-            { value: 'true', label: 'Active' },
-            { value: 'false', label: 'Inactive' },
-          ],
-        },
-      ]}
-    />
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Consultants & 7-Day Available Times</h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Manage consultants and configure custom available booking time slots across all 7 days (Monday–Sunday).
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="btn-primary flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+        >
+          <FaPlus /> Add Consultant
+        </button>
+      </div>
+
+      {/* SEARCH / FILTERS */}
+      <div className="card p-4 dark:border-gray-700 dark:bg-gray-800">
+        <div className="relative max-w-md">
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by name, country, or email..."
+            className="input-field pl-9 text-sm w-full"
+          />
+        </div>
+      </div>
+
+      {/* TABLE */}
+      <div className="card overflow-hidden dark:border-gray-700 dark:bg-gray-800">
+        {isLoading ? (
+          <div className="p-12 text-center text-sm text-gray-400">Loading consultants...</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-gray-500">
+            No consultants found. Click "+ Add Consultant" to add one with a 7-day availability schedule.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-gray-100 bg-gray-50/75 dark:border-gray-700 dark:bg-gray-800/80">
+                <tr>
+                  <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Consultant</th>
+                  <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Assigned Country</th>
+                  <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Contact Details</th>
+                  <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">7-Day Live Availability</th>
+                  <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                {rows.map((row) => {
+                  const isActive = row.isActive !== undefined ? Boolean(row.isActive) : row.status === 'active';
+                  const summary = getConsultantScheduleSummary(row.availableSchedule || row.available_schedule);
+                  const name = row.managerName || row.manager_name;
+                  const country = row.country?.countryName || row.country_name || 'Global';
+                  const countryCode = row.country?.countryCode || '';
+                  const img = row.profileImage || row.profile_image;
+
+                  return (
+                    <tr key={row.id} className="hover:bg-slate-50/70 dark:hover:bg-gray-900/30 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-slate-100 dark:bg-gray-700 border border-slate-200 dark:border-gray-600">
+                            {img ? (
+                              <img src={resolveMediaUrl(img)} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-xs font-bold text-primary-700">
+                                {name ? name.charAt(0).toUpperCase() : 'C'}
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-gray-900 dark:text-white truncate">{name}</p>
+                            <p className="text-xs text-gray-500 truncate">{row.designation || 'Consultant'}</p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-medium text-gray-800 dark:text-gray-200">{country}</span>
+                          {countryCode && (
+                            <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-gray-700 text-slate-600 dark:text-gray-300">
+                              {countryCode}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-xs text-gray-600 dark:text-gray-300 space-y-0.5">
+                        <div className="truncate text-primary-600 dark:text-primary-400 font-medium">{row.email}</div>
+                        {(row.phone || row.whatsappNumber) && (
+                          <div className="text-gray-500">{row.whatsappNumber || row.phone}</div>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <div className="inline-flex flex-col gap-1">
+                          {summary.slotsCount > 0 ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 border border-primary-200/60 dark:border-primary-800/60">
+                              <span className="h-1.5 w-1.5 rounded-full bg-primary-600"></span>
+                              {summary.daysCount} Days Active · {summary.slotsCount} Weekly Slots
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">
+                              No timeslots added
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(row)}
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide cursor-pointer transition-colors ${
+                            isActive
+                              ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                              : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200'
+                          }`}
+                        >
+                          {isActive ? 'Active' : 'Inactive'}
+                        </button>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(row)}
+                            className="cursor-pointer rounded-lg p-2 text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950/40"
+                            title="Edit Consultant & Schedule"
+                          >
+                            <FaEdit />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteId(row.id)}
+                            className="cursor-pointer rounded-lg p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                            title="Delete Consultant"
+                          >
+                            <FaTrash />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* PAGINATION */}
+        {pagination && pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 px-4 py-3">
+            <span className="text-xs text-gray-500">
+              Page {pagination.page} of {pagination.totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={!pagination.hasPrev}
+                onClick={() => setPage((p) => p - 1)}
+                className="btn-outline text-xs !py-1 !px-2.5 disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <button
+                type="button"
+                disabled={!pagination.hasNext}
+                onClick={() => setPage((p) => p + 1)}
+                className="btn-outline text-xs !py-1 !px-2.5 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* CONSULTANT & 7-DAY SCHEDULE MODAL */}
+      <ConsultantFormModal
+        open={showForm}
+        onClose={() => {
+          setShowForm(false);
+          setEditItem(null);
+        }}
+        editItem={editItem}
+        onSubmit={handleFormSubmit}
+        isPending={createMutation.isPending || updateMutation.isPending}
+      />
+
+      {/* CONFIRM DELETE DIALOG */}
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => deleteMutation.mutate(deleteId)}
+        loading={deleteMutation.isPending}
+        message="Are you sure you want to delete this consultant? Any past bookings will remain in records."
+      />
+    </div>
   );
 }
 
-export function AdminSettings() {
+const PAGE_BANNER_CONFIG = [
+  {
+    key: 'home',
+    label: 'Home Page Hero Banner',
+    path: '/',
+    hint: 'Displayed on the home page hero section beside introductory text.',
+  },
+  {
+    key: 'about',
+    label: 'About Us Page Banner',
+    path: '/about',
+    hint: 'Right angled graphic banner on About Us & Company Info headers.',
+  },
+  {
+    key: 'services',
+    label: 'Services Page Banner',
+    path: '/services',
+    hint: 'Angled banner header on the main Services directory page.',
+  },
+  {
+    key: 'products',
+    label: 'Products & Portfolio Page Banner',
+    path: '/products',
+    hint: 'Angled banner header on the Products and Portfolio pages.',
+  },
+  {
+    key: 'case_studies',
+    label: 'Case Studies Page Banner',
+    path: '/case-studies',
+    hint: 'Angled banner header on the Case Studies showcase page.',
+  },
+  {
+    key: 'startups',
+    label: 'Start Up Page Banner',
+    path: '/startup',
+    hint: 'Hero banner for the Start Up Lab accelerator page.',
+  },
+  {
+    key: 'careers',
+    label: 'Careers Page Banner',
+    path: '/careers',
+    hint: 'Featured team collaboration image on the Careers header.',
+  },
+  {
+    key: 'contact',
+    label: 'Contact Us Page Banner',
+    path: '/contact',
+    hint: 'Header graphic on the Contact Us and Enquiry page.',
+  },
+  {
+    key: 'events',
+    label: 'Events Page Banner',
+    path: '/events',
+    hint: 'Dark atmosphere backdrop for Workshops & Webinars listings.',
+  },
+  {
+    key: 'blogs',
+    label: 'Blog Page Banner',
+    path: '/blogs',
+    hint: 'Dark atmosphere backdrop for Articles & Insights listings.',
+  },
+];
+
+const LOCKED_SETTINGS_META = {
+  overview: {
+    title: 'About Us — Overview',
+    subtitle: 'Manage the company overview, mission, vision, and core values displayed on About Us → Overview.',
+  },
+  journey: {
+    title: 'About Us — Corporate Info',
+    subtitle: 'Manage the company journey timeline and milestones displayed on About Us → Corporate Info.',
+  },
+};
+
+export function AdminSettings({ lockedTab = '' } = {}) {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['admin-settings'], queryFn: adminApi.getSettings });
   const [form, setForm] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [settingsTab, setSettingsTab] = useState(lockedTab || 'general'); // 'general' | 'overview' | 'journey' | 'banners'
+
+  useEffect(() => {
+    if (lockedTab) setSettingsTab(lockedTab);
+  }, [lockedTab]);
+
+  const activeSettingsTab = lockedTab || settingsTab;
+  const lockedMeta = LOCKED_SETTINGS_META[lockedTab] || null;
   const [homeBannerFile, setHomeBannerFile] = useState(null);
+  const [whyChooseImageFile, setWhyChooseImageFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
   const [companyProfileFile, setCompanyProfileFile] = useState(null);
+  const [bannerFiles, setBannerFiles] = useState({});
 
   useEffect(() => {
     if (!data?.data) return;
@@ -3029,6 +3447,49 @@ export function AdminSettings() {
       setHomeBannerFile(null);
     },
     onError: () => toast.error('Failed to update banner'),
+  });
+
+  const whyChooseImageMutation = useMutation({
+    mutationFn: (fd) => adminApi.updateWhyChooseImage(fd),
+    onSuccess: (res) => {
+      const raw = res?.data?.settings || res?.settings || res?.data || {};
+      const mapped = settingsFromApi(raw);
+      if (mapped.why_choose_image) {
+        setForm((prev) => ({ ...(prev || {}), why_choose_image: mapped.why_choose_image }));
+      }
+      toast.success('Why Choose Us image updated');
+      invalidateSettings();
+      setWhyChooseImageFile(null);
+    },
+    onError: () => toast.error('Failed to update Why Choose Us image'),
+  });
+
+  const pageBannerMutation = useMutation({
+    mutationFn: ({ pageKey, file }) => {
+      const fd = new FormData();
+      fd.append('file', file);
+      return adminApi.updatePageBanner(pageKey, fd);
+    },
+    onSuccess: (res, vars) => {
+      const raw = res?.data?.settings || res?.settings || res?.data || {};
+      const updatedBanners = raw.page_banners || raw.pageBanners || {};
+      setForm((prev) => ({
+        ...(prev || {}),
+        page_banners: updatedBanners,
+        pageBanners: updatedBanners,
+        ...(vars.pageKey === 'home' && raw.home_banner ? { home_banner: raw.home_banner } : {}),
+      }));
+      toast.success(`${PAGE_BANNER_CONFIG.find(p => p.key === vars.pageKey)?.label || vars.pageKey} banner updated`);
+      invalidateSettings();
+      setBannerFiles((prev) => {
+        const next = { ...prev };
+        delete next[vars.pageKey];
+        return next;
+      });
+    },
+    onError: (err, vars) => {
+      toast.error(getApiErrorMessage(err, `Failed to update ${vars.pageKey} banner`));
+    },
   });
 
   const companyProfileMutation = useMutation({
@@ -3121,6 +3582,7 @@ export function AdminSettings() {
     const {
       company_logo: _logo,
       home_banner: _banner,
+      why_choose_image: _whyChooseImg,
       company_profile: _profile,
       ...payload
     } = form;
@@ -3131,12 +3593,28 @@ export function AdminSettings() {
     return <div className="card p-8 text-center text-gray-400">Loading settings…</div>;
   }
 
-  const sections = [
+  const generalSections = [
     { id: 'company', title: 'Company' },
+    { id: 'why_choose', title: 'Why Choose Us Section' },
     { id: 'contact', title: 'Contact' },
     { id: 'location', title: 'Location' },
     { id: 'social', title: 'Social media' },
   ];
+
+  const overviewSections = [
+    { id: 'overview', title: 'Overview & Mission / Vision' },
+  ];
+
+  const journeySections = [
+    { id: 'journey', title: 'Our Journey Timeline' },
+  ];
+
+  const sections =
+    activeSettingsTab === 'overview'
+      ? overviewSections
+      : activeSettingsTab === 'journey'
+        ? journeySections
+        : generalSections;
 
   const fieldsFor = (section) =>
     SETTINGS_UI_MAP.filter((f) => f.section === section);
@@ -3144,13 +3622,150 @@ export function AdminSettings() {
   return (
     <div>
       <div className="mb-4 sm:mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold dark:text-white">Website Settings</h1>
+        <h1 className="text-xl sm:text-2xl font-bold dark:text-white">
+          {lockedMeta ? lockedMeta.title : 'Website Settings'}
+        </h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          These values power the public website — logo, home banner, footer, contact page, and hero copy.
-          Manage Privacy Policy and Terms under Legal Pages.
+          {lockedMeta
+            ? lockedMeta.subtitle
+            : 'These values power the public website — logo, home banner, footer, contact page, hero copy, and company overview. Manage Privacy Policy and Terms under Legal Pages.'}
         </p>
+
+        {/* Tab switcher (hidden when locked to a dedicated About Us section) */}
+        {!lockedTab && (
+          <div className="mt-5 flex gap-2 border-b border-gray-200 dark:border-gray-700">
+            <button
+              type="button"
+              onClick={() => setSettingsTab('general')}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                activeSettingsTab === 'general'
+                  ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+              }`}
+            >
+              General Settings
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsTab('overview')}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                activeSettingsTab === 'overview'
+                  ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+              }`}
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsTab('journey')}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                activeSettingsTab === 'journey'
+                  ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+              }`}
+            >
+              Our Journey
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsTab('banners')}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                activeSettingsTab === 'banners'
+                  ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+              }`}
+            >
+              Banner Management
+            </button>
+          </div>
+        )}
       </div>
 
+      {activeSettingsTab === 'banners' ? (
+        <div className="card p-4 sm:p-6 max-w-4xl space-y-8">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Page Banners</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Upload custom banner images for any page across the website. If no custom image is uploaded, high quality defaults will display automatically.
+            </p>
+          </div>
+
+          <div className="divide-y divide-gray-100 dark:divide-gray-800 space-y-6">
+            {PAGE_BANNER_CONFIG.map((page, idx) => {
+              const currentBanner =
+                form?.page_banners?.[page.key] ||
+                form?.pageBanners?.[page.key] ||
+                (page.key === 'home' ? form?.home_banner : '');
+              const selectedFile = bannerFiles[page.key];
+              const isUploading = pageBannerMutation.isPending && pageBannerMutation.variables?.pageKey === page.key;
+
+              return (
+                <div key={page.key} className={idx > 0 ? 'pt-6' : ''}>
+                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <label className="label !mb-0 font-bold dark:text-gray-200">{page.label}</label>
+                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-gray-800 dark:text-gray-400">
+                          {page.path}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{page.hint}</p>
+
+                      <div className="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="input-field w-full sm:flex-1"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0] || null;
+                            setBannerFiles((prev) => ({ ...prev, [page.key]: f }));
+                          }}
+                        />
+                        <button
+                          type="button"
+                          disabled={!selectedFile || isUploading}
+                          onClick={() => {
+                            if (!selectedFile) return;
+                            pageBannerMutation.mutate({ pageKey: page.key, file: selectedFile });
+                          }}
+                          className="btn-primary whitespace-nowrap cursor-pointer disabled:opacity-50"
+                        >
+                          {isUploading ? 'Uploading…' : 'Upload Banner'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="w-full md:w-60">
+                      {currentBanner ? (
+                        <div className="relative group overflow-hidden rounded-xl border border-gray-100 shadow-sm dark:border-gray-700">
+                          <img
+                            src={resolveMediaUrl(currentBanner)}
+                            alt={`${page.label} preview`}
+                            className="h-28 w-full object-cover"
+                          />
+                          <a
+                            href={resolveMediaUrl(currentBanner)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs font-semibold text-white transition-opacity"
+                          >
+                            View full
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="flex h-28 w-full items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/50 text-xs text-gray-400 dark:border-gray-700 dark:bg-gray-800/40">
+                          Default banner active
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
       <div className="card p-4 sm:p-6 max-w-4xl space-y-8">
         {sections.map((section) => {
           const fields = fieldsFor(section.id);
@@ -3164,7 +3779,135 @@ export function AdminSettings() {
                 {fields.map((f) => (
                   <div key={f.uiKey} className={f.wide ? 'sm:col-span-2' : ''}>
                     <label className="label dark:text-gray-300">{f.label}</label>
-                    {f.multiline ? (
+                    {f.isCustom && (f.uiKey === 'why_choose_features' || f.uiKey === 'values_items' || f.uiKey === 'journey_items') ? (
+                      <div className="space-y-3">
+                        {(() => {
+                          let items = form[f.uiKey];
+                          if (typeof items === 'string') {
+                            try {
+                              items = JSON.parse(items);
+                            } catch {
+                              items = [];
+                            }
+                          }
+                          if (!Array.isArray(items)) {
+                            items = [];
+                          }
+                          const updateItem = (index, key, val) => {
+                            const updated = [...items];
+                            updated[index] = { ...updated[index], [key]: val };
+                            setField(f.uiKey, updated);
+                          };
+                          const addItem = () => {
+                            const defaultItem =
+                              f.uiKey === 'journey_items'
+                                ? { year: '', title: '', description: '' }
+                                : { title: '', desc: '' };
+                            const updated = [...items, defaultItem];
+                            setField(f.uiKey, updated);
+                          };
+                          const removeItem = (index) => {
+                            const updated = items.filter((_, i) => i !== index);
+                            setField(f.uiKey, updated);
+                          };
+
+                          if (f.uiKey === 'journey_items') {
+                            return (
+                              <>
+                                <div className="space-y-3">
+                                  {items.map((item, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3.5 dark:border-gray-700 dark:bg-gray-800/40"
+                                    >
+                                      <div className="flex flex-col sm:flex-row items-center gap-2">
+                                        <input
+                                          type="text"
+                                          placeholder="Year (e.g. 2024)"
+                                          className="input-field sm:w-28 font-bold text-primary-700 dark:text-primary-400"
+                                          value={item.year || ''}
+                                          onChange={(e) => updateItem(idx, 'year', e.target.value)}
+                                        />
+                                        <input
+                                          type="text"
+                                          placeholder="Milestone Title (e.g. 250 Projects Delivered)"
+                                          className="input-field flex-1 font-semibold"
+                                          value={item.title || ''}
+                                          onChange={(e) => updateItem(idx, 'title', e.target.value)}
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => removeItem(idx)}
+                                          className="self-end sm:self-center rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                        >
+                                          Remove
+                                        </button>
+                                      </div>
+                                      <textarea
+                                        rows={2}
+                                        placeholder="Detailed Milestone Description (e.g. Scaled delivery across regions with global enterprise partnerships...)"
+                                        className="input-field w-full text-xs"
+                                        value={item.description || item.desc || ''}
+                                        onChange={(e) => updateItem(idx, 'description', e.target.value)}
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={addItem}
+                                  className="rounded-lg border border-dashed border-gray-300 px-3.5 py-2 text-xs font-medium text-primary-700 hover:border-primary-500 hover:bg-primary-50/50 dark:border-gray-600 dark:text-blue-300 dark:hover:bg-gray-800"
+                                >
+                                  + Add Milestone Year
+                                </button>
+                              </>
+                            );
+                          }
+
+                          return (
+                            <>
+                              <div className="space-y-3">
+                                {items.map((item, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 dark:border-gray-700 dark:bg-gray-800/40 sm:flex-row sm:items-center"
+                                  >
+                                    <input
+                                      type="text"
+                                      placeholder={f.uiKey === 'values_items' ? 'Value Title (e.g. Innovation)' : 'Title (e.g. Experienced Team)'}
+                                      className="input-field sm:w-1/3"
+                                      value={item.title || ''}
+                                      onChange={(e) => updateItem(idx, 'title', e.target.value)}
+                                    />
+                                    <input
+                                      type="text"
+                                      placeholder="Description"
+                                      className="input-field flex-1"
+                                      value={item.desc || ''}
+                                      onChange={(e) => updateItem(idx, 'desc', e.target.value)}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => removeItem(idx)}
+                                      className="self-end rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 sm:self-center"
+                                    >
+                                      Remove
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={addItem}
+                                className="rounded-lg border border-dashed border-gray-300 px-3 py-1.5 text-xs font-medium text-primary-700 hover:border-primary-500 hover:bg-primary-50/50 dark:border-gray-600 dark:text-blue-300 dark:hover:bg-gray-800"
+                              >
+                                {f.uiKey === 'values_items' ? '+ Add Value Card' : '+ Add Feature Card'}
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </div>
+                    ) : f.multiline ? (
                       <textarea
                         className="input-field"
                         rows={3}
@@ -3214,11 +3957,12 @@ export function AdminSettings() {
           );
         })}
 
-        <div>
-          <h2 className="mb-3 border-b border-gray-100 pb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
-            Media
-          </h2>
-          <div className="space-y-6">
+        {activeSettingsTab === 'general' && (
+          <div>
+            <h2 className="mb-3 border-b border-gray-100 pb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
+              Media
+            </h2>
+            <div className="space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
               <div className="min-w-0 flex-1">
                 <label className="label dark:text-gray-300">Company Logo</label>
@@ -3302,6 +4046,47 @@ export function AdminSettings() {
 
             <div className="flex flex-col gap-4 border-t border-gray-100 pt-4 dark:border-gray-700 md:flex-row md:items-center md:gap-6">
               <div className="min-w-0 flex-1">
+                <label className="label dark:text-gray-300">Why Choose Us Image</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="input-field w-full"
+                  onChange={(e) => setWhyChooseImageFile(e.target.files?.[0] || null)}
+                />
+                <p className="mt-1 text-xs text-gray-500">Image displayed beside the Why Choose Us section on the home page.</p>
+                <div className="flex gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!whyChooseImageFile) return;
+                      const fd = new FormData();
+                      fd.append('file', whyChooseImageFile);
+                      whyChooseImageMutation.mutate(fd);
+                    }}
+                    disabled={!whyChooseImageFile || whyChooseImageMutation.isPending}
+                    className="btn-primary flex-1 cursor-pointer disabled:opacity-50"
+                  >
+                    {whyChooseImageMutation.isPending ? 'Uploading…' : 'Upload Why Choose Image'}
+                  </button>
+                </div>
+              </div>
+              <div className="w-full md:w-64">
+                {form.why_choose_image ? (
+                  <img
+                    src={resolveMediaUrl(form.why_choose_image)}
+                    alt="Why Choose Us preview"
+                    className="h-32 w-full rounded-xl border border-gray-100 object-cover dark:border-gray-700 md:h-40"
+                  />
+                ) : (
+                  <div className="flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700 md:h-40">
+                    Default image will be used
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-gray-100 pt-4 dark:border-gray-700 md:flex-row md:items-center md:gap-6">
+              <div className="min-w-0 flex-1">
                 <label className="label dark:text-gray-300">Company Profile (Contact Us)</label>
                 <input
                   type="file"
@@ -3350,6 +4135,7 @@ export function AdminSettings() {
             </div>
           </div>
         </div>
+        )}
 
         <div className="pt-2">
           <button
@@ -3362,6 +4148,7 @@ export function AdminSettings() {
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

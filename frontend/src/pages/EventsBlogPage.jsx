@@ -6,11 +6,12 @@ import toast from 'react-hot-toast';
 import {
   FaArrowRight, FaCalendarDays, FaClock, FaLocationDot, FaUser,
 } from 'react-icons/fa6';
-import { publicApi } from '../api/services';
+import { publicApi, homeApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { DEFAULT_HERO } from '../utils/defaultImages';
 import RichHtml from '../components/ui/RichHtml';
+import { normalizePublicSettings } from '../api/mappers';
 
 function formatDate(value) {
   if (!value) return '';
@@ -33,6 +34,13 @@ function formatTime(value) {
 }
 
 export function EventsPage() {
+  const { data: rawSettings } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+  const settings = normalizePublicSettings(rawSettings);
+  const heroImage = resolveMediaUrl(settings?.pageBanners?.events);
+
   const upcomingQuery = useQuery({
     queryKey: ['events-upcoming'],
     queryFn: () => publicApi.getUpcomingEvents({ limit: 50 }),
@@ -57,7 +65,9 @@ export function EventsPage() {
         />
       </Helmet>
       <section className="relative overflow-hidden bg-primary-900 py-20 md:py-28">
-        <img src={DEFAULT_HERO} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        {heroImage ? (
+          <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-r from-primary-950/95 via-primary-900/85 to-primary-800/70" />
         <div className="container-custom relative z-10 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-300">Events</p>
@@ -159,8 +169,8 @@ export function EventDetailPage() {
     } catch (err) {
       toast.error(
         err?.response?.data?.message ||
-          err?.response?.data?.errors?.[0]?.msg ||
-          'Could not complete registration'
+        err?.response?.data?.errors?.[0]?.msg ||
+        'Could not complete registration'
       );
     } finally {
       setSubmitting(false);
@@ -279,6 +289,13 @@ export function EventDetailPage() {
 
 export function BlogPage() {
   const [search, setSearch] = useState('');
+  const { data: rawSettings } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+  const settings = normalizePublicSettings(rawSettings);
+  const heroImage = resolveMediaUrl(settings?.pageBanners?.blogs);
+
   const { data, isLoading } = useQuery({
     queryKey: ['blogs', search],
     queryFn: () => publicApi.getBlogs({ search, limit: 50 }),
@@ -304,7 +321,9 @@ export function BlogPage() {
         />
       </Helmet>
       <section className="relative overflow-hidden bg-primary-900 py-20 md:py-28">
-        <img src={DEFAULT_HERO} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        {heroImage ? (
+          <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-r from-primary-950/95 via-primary-900/85 to-primary-800/70" />
         <div className="container-custom relative z-10 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-300">Blog</p>
@@ -332,11 +351,10 @@ export function BlogPage() {
                     key={c}
                     type="button"
                     onClick={() => setCategory(c)}
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      category === c
-                        ? 'bg-primary-700 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${category === c
+                      ? 'bg-primary-700 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
                   >
                     {c}
                   </button>

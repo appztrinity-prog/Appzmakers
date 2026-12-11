@@ -12,7 +12,7 @@ export default function ServiceDetailsCaseStudies({ caseStudies }) {
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-primary-600">
             Portfolio
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#0A1F44] md:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#0c2e8a] md:text-4xl">
             Featured Case Studies
           </h2>
           <p className="mt-3 text-slate-500">
@@ -51,7 +51,7 @@ export default function ServiceDetailsCaseStudies({ caseStudies }) {
                     </span>
                   ))}
                 </div>
-                <h3 className="text-xl font-bold text-[#0A1F44]">{study.name}</h3>
+                <h3 className="text-xl font-bold text-[#0c2e8a]">{study.name}</h3>
 
                 <dl className="mt-4 space-y-3 text-sm">
                   <div>
@@ -64,7 +64,7 @@ export default function ServiceDetailsCaseStudies({ caseStudies }) {
                   </div>
                   <div>
                     <dt className="font-semibold text-slate-400">Outcome</dt>
-                    <dd className="mt-0.5 font-medium text-[#0F3DDE]">{study.outcome}</dd>
+                    <dd className="mt-0.5 font-medium text-[#0c2e8a]">{study.outcome}</dd>
                   </div>
                 </dl>
 

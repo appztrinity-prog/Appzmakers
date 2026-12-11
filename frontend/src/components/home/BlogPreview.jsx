@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 import { fadeUp, stagger, viewport } from './motion';
+import SectionTitle from './SectionTitle';
 import { publicApi } from '../../api/services';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 import { DEFAULT_HERO } from '../../utils/defaultImages';
@@ -20,8 +21,7 @@ export default function BlogPreview() {
     <section className="section-padding bg-section">
       <div className="container-custom">
         <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={viewport} className="mb-14 text-center">
-          <span className="eyebrow">Our Blogs</span>
-          <h2 className="section-title mt-5">Latest Articles</h2>
+          <SectionTitle title="Latest Articles" highlight="Articles" align="center" />
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
             Insights on technology, design, cloud, and digital transformation from the AppZ Makers team.
           </p>

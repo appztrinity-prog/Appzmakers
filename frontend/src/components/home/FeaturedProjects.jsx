@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa6';
 import { fadeUp, stagger, viewport } from './motion';
+import SectionTitle from './SectionTitle';
 import { publicApi } from '../../api/services';
 import { mapProductToPublic } from '../../utils/productMappers';
 
@@ -38,8 +39,7 @@ export default function FeaturedProjects() {
           className="mb-14 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end"
         >
           <div className="max-w-2xl">
-            <span className="eyebrow">Our Recent Work</span>
-            <h2 className="section-title mt-5">Solutions We Are Proud Of</h2>
+            <SectionTitle title="Solutions We Are Proud Of" highlight="Proud Of" />
           </div>
           <Link to="/products" className="btn-outline whitespace-nowrap">
             View All Products <FaArrowRight className="text-xs" />

@@ -8,12 +8,31 @@ export const careersHeroStats = [
 ];
 
 export const whyJoinReasons = [
-  'Learning Culture',
-  'Career Growth',
-  'Latest Technologies',
-  'Friendly Team',
-  'Flexible Environment',
-  'Innovation',
+  {
+    title: 'A Culture of Innovation',
+    description:
+      'Work on exciting projects involving modern technologies, AI, web and mobile applications, and digital transformation.',
+  },
+  {
+    title: 'Continuous Learning & Development',
+    description:
+      'Enhance your technical and professional skills through practical experience, mentorship, training, and knowledge sharing.',
+  },
+  {
+    title: 'Career Growth Opportunities',
+    description:
+      'We encourage our people to take ownership, explore new responsibilities, develop leadership skills, and build rewarding careers.',
+  },
+  {
+    title: 'Collaborative Team Environment',
+    description:
+      'Be part of a supportive and inclusive workplace where teamwork, creativity, and new ideas are valued.',
+  },
+  {
+    title: 'Real-World Project Experience',
+    description:
+      'Contribute to meaningful projects for local and international clients while gaining valuable industry experience.',
+  },
 ];
 
 export const lifeGallery = [
@@ -35,23 +54,84 @@ export const values = [
 ];
 
 export const benefits = [
-  'Health Benefits',
-  'Flexible Hours',
-  'Remote Work',
-  'Training',
-  'Certifications',
-  'Annual Trips',
-  'Performance Bonuses',
-  'Career Growth',
+  {
+    title: 'Career Growth & Development',
+    description:
+      'Build your career through practical experience, new responsibilities, leadership opportunities, and continuous professional development.',
+  },
+  {
+    title: 'Learning & Innovation',
+    description:
+      'Explore new technologies, work on innovative projects, and expand your knowledge in software engineering, AI, data analytics, digital transformation, and emerging technologies.',
+  },
+  {
+    title: 'Mentorship & Guidance',
+    description:
+      'Learn from experienced professionals, industry mentors, and team leaders who support your professional and personal development.',
+  },
+  {
+    title: 'Real-World Project Experience',
+    description:
+      'Gain hands-on experience by contributing to real projects, solving business challenges, and developing solutions for local and international clients.',
+  },
+  {
+    title: 'Recognition & Appreciation',
+    description:
+      'We value dedication, creativity, teamwork, and achievements. We believe every contribution deserves recognition and appreciation.',
+  },
+  {
+    title: 'Collaborative Team Culture',
+    description:
+      'Work in a supportive environment that encourages communication, knowledge sharing, respect, teamwork, and collective success.',
+  },
+  {
+    title: 'Ownership & Responsibility',
+    description:
+      'We empower our team members to take initiative, share ideas, make decisions, and contribute meaningfully to projects and organizational growth.',
+  },
+  {
+    title: 'Continuous Skill Development',
+    description:
+      'Enhance your technical, communication, leadership, problem-solving, and professional skills through learning opportunities and practical exposure.',
+  },
+  {
+    title: 'People-First Culture',
+    description:
+      'We believe in creating a workplace where people feel valued, respected, supported, and motivated to reach their full potential.',
+  },
 ];
 
 export const hiringProcess = [
-  'Application',
-  'Resume Review',
-  'Technical Interview',
-  'HR Interview',
-  'Offer Letter',
-  'Welcome to AppZ Makers',
+  {
+    title: 'Submit Your Application',
+    description:
+      'Explore our available career opportunities and submit your application with your updated CV and relevant details through our careers page.',
+  },
+  {
+    title: 'Application Review',
+    description:
+      'Our HR and recruitment team will carefully review your application, qualifications, skills, experience, and suitability for the position.',
+  },
+  {
+    title: 'Initial HR Discussion',
+    description:
+      'Shortlisted candidates will be invited for an initial discussion to understand their background, career goals, communication skills, and expectations.',
+  },
+  {
+    title: 'Technical / Skills Assessment',
+    description:
+      'Depending on the position, candidates may be invited to complete a technical assessment, practical assignment, or role-specific evaluation to demonstrate their knowledge and capabilities.',
+  },
+  {
+    title: 'Final Interview',
+    description:
+      'Successful candidates will proceed to a final interview with the relevant department leads or management team to discuss role expectations, responsibilities, and career opportunities.',
+  },
+  {
+    title: 'Offer & Onboarding',
+    description:
+      'Selected candidates will receive an employment offer. Once accepted, our HR team will guide them through the onboarding process and welcome them to the AppZ Makers family.',
+  },
 ];
 
 export const internships = [

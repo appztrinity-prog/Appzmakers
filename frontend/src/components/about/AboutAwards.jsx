@@ -1,7 +1,19 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import { FaArrowRight, FaBuilding, FaCalendarDays, FaTrophy, FaUsers } from 'react-icons/fa6';
+import {
+  FaArrowRight,
+  FaBuilding,
+  FaCalendarDays,
+  FaTrophy,
+  FaUsers,
+  FaMedal,
+  FaAward,
+  FaCertificate,
+  FaStar,
+  FaFilter,
+} from 'react-icons/fa6';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 import FormattedText from '../ui/FormattedText';
 
@@ -40,133 +52,220 @@ export function findAwardByParam(awards, param) {
   return list.find((a) => awardDetailPath(a).endsWith(`/${raw}`)) || null;
 }
 
-function AwardImage({ award, className = 'h-20 w-20' }) {
+function AwardThumbnail({ award, isLarge = false }) {
+  const [imgError, setImgError] = useState(false);
   const src = resolveMediaUrl(award.image);
-  if (src) {
+  const isPart = isParticipant(award);
+
+  if (src && !imgError) {
     return (
-      <img
-        src={src}
-        alt={award.title}
-        loading="lazy"
-        className={`${className} rounded-xl object-cover`}
-      />
+      <div
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200/60 p-2.5 shadow-md ${
+          isLarge ? 'h-64 sm:h-72 w-full sm:w-72' : 'h-48 sm:h-52 w-full'
+        }`}
+      >
+        <img
+          src={src}
+          alt={award.title}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className="h-full w-full rounded-xl object-contain object-center transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
     );
   }
+
+  // Senior UI/UX fallback icon badge when no image or image fails to load
   return (
     <div
-      className={`${className} mx-auto flex items-center justify-center rounded-xl bg-[#EFF6FF] text-xl font-bold text-[#0F4ED8]`}
+      className={`relative mx-auto flex items-center justify-center rounded-2xl shadow-xl transition-transform duration-300 group-hover:scale-105 ${
+        isLarge ? 'h-64 sm:h-72 w-full sm:w-72' : 'h-48 sm:h-52 w-full'
+      } ${
+        isPart
+          ? 'bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-800 text-white shadow-emerald-500/25'
+          : 'bg-gradient-to-br from-[#0c2e8a] via-blue-600 to-indigo-900 text-white shadow-blue-500/30'
+      }`}
     >
-      {(award.year || award.title || '?').toString().slice(0, 4)}
-    </div>
-  );
-}
-
-function ItemGrid({ items }) {
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((award, i) => (
-        <motion.div
-          key={award.id || `${award.title}-${i}`}
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: i * 0.05 }}
-        >
-          <Link
-            to={awardDetailPath(award)}
-            className="group flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-6 text-center shadow-lg shadow-primary-900/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-          >
-            <div className="mx-auto mb-4">
-              <AwardImage award={award} />
-            </div>
-            <h3 className="font-bold text-[#0A1F44] transition-colors group-hover:text-[#0F4ED8]">
-              {award.title}
-            </h3>
-            {award.organization ? (
-              <p className="mt-2 text-sm text-slate-500">{award.organization}</p>
-            ) : null}
-            {award.year ? (
-              <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{award.year}</p>
-            ) : null}
-            <span className="mt-4 inline-flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#0F4ED8]">
-              View details{' '}
-              <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-function TypeSection({ eyebrow, title, emptyMessage, items, icon: Icon }) {
-  return (
-    <div className="mb-16 last:mb-0">
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-[#34D399]">
-            {Icon ? <Icon className="text-base" /> : null}
-            {eyebrow}
-          </p>
-          <h2 className="mt-2 text-2xl font-bold text-[#0A1F44] sm:text-3xl">{title}</h2>
-        </div>
-        <p className="text-sm font-semibold text-slate-500">
-          {items.length} {items.length === 1 ? 'item' : 'items'}
-        </p>
+      <div className="absolute inset-0 bg-white/10 opacity-30 rounded-2xl" />
+      <div className="flex flex-col items-center justify-center gap-2 z-10 p-4 text-center">
+        {isPart ? (
+          <FaUsers className={isLarge ? 'text-7xl text-emerald-200' : 'text-5xl text-emerald-100'} />
+        ) : (
+          <FaTrophy className={isLarge ? 'text-7xl text-amber-300' : 'text-5xl text-amber-300'} />
+        )}
+        <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
+          {award.year || (isPart ? 'Event Participant' : 'Award Honor')}
+        </span>
       </div>
-
-      {items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center text-slate-500">
-          {emptyMessage}
-        </div>
-      ) : (
-        <ItemGrid items={items} />
-      )}
     </div>
   );
 }
 
 export default function AboutAwards({ awards = [] }) {
   const list = Array.isArray(awards) ? awards : [];
+  const [filter, setFilter] = useState('all'); // 'all' | 'awards' | 'participants'
+
   const awardItems = list.filter((item) => !isParticipant(item));
   const participantItems = list.filter((item) => isParticipant(item));
 
+  const filteredItems =
+    filter === 'awards'
+      ? awardItems
+      : filter === 'participants'
+        ? participantItems
+        : list;
+
   return (
-    <section id="awards" className="scroll-mt-44 section-padding bg-[#F8FAFC]">
-      <div className="container-custom">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#34D399]">
-            Awards and Participants
+    <section id="awards" className="relative scroll-mt-44 section-padding bg-[#F8FAFC]">
+      {/* Decorative background blurs */}
+      <div className="pointer-events-none absolute -top-10 right-0 h-96 w-96 rounded-full bg-blue-100/60 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-10 left-0 h-96 w-96 rounded-full bg-emerald-100/50 blur-3xl" />
+
+      <div className="container-custom relative z-10">
+        {/* Header section */}
+        <div className="mx-auto mb-12 max-w-3xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-4 py-1.5 shadow-sm">
+            <FaTrophy className="text-xs text-[#0c2e8a]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#0c2e8a]">
+              Honors & Global Events
+            </span>
+          </div>
+
+          <h1 className="mt-4 text-3xl font-extrabold text-[#0c2e8a] sm:text-4xl lg:text-5xl tracking-tight">
+            Awards & Participants
+          </h1>
+          <p className="mt-4 text-base text-slate-600 sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            Industry accolades earned for engineering excellence, alongside premier global tech summits and forums we have joined.
           </p>
-          <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">
-            Recognition for excellence
-          </h2>
-          <p className="mt-3 text-sm text-slate-500 sm:text-base">
-            Awards we have won and events we have participated in — open any item for full details.
-          </p>
+
+          {/* Filter Pills */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-sm ${filter === 'all'
+                ? 'bg-[#0c2e8a] text-white shadow-md'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
+            >
+              <FaFilter className="text-xs" />
+              All Entries ({list.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('awards')}
+              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-sm ${filter === 'awards'
+                ? 'bg-[#0c2e8a] text-white shadow-md'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
+            >
+              <FaTrophy className="text-xs text-amber-400" />
+              Awards Won ({awardItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('participants')}
+              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-sm ${filter === 'participants'
+                ? 'bg-emerald-600 text-white shadow-md'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
+            >
+              <FaUsers className="text-xs" />
+              Participations ({participantItems.length})
+            </button>
+          </div>
         </div>
 
-        {list.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center text-slate-500">
-            Awards and Participants will appear here once they are published.
+        {/* Empty State */}
+        {filteredItems.length === 0 ? (
+          <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-sm">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-[#0c2e8a]">
+              <FaMedal />
+            </div>
+            <h3 className="mt-4 text-lg font-bold text-slate-900">No items available</h3>
+            <p className="mt-2 text-sm text-slate-500">
+              Awards and participation records will appear here once published in the dashboard.
+            </p>
           </div>
         ) : (
-          <>
-            <TypeSection
-              eyebrow="Awards"
-              title="Awards we have earned"
-              emptyMessage="No awards published yet."
-              items={awardItems}
-              icon={FaTrophy}
-            />
-            <TypeSection
-              eyebrow="Participants"
-              title="Events we have participated in"
-              emptyMessage="No participant entries published yet."
-              items={participantItems}
-              icon={FaUsers}
-            />
-          </>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredItems.map((award, i) => {
+              const isPart = isParticipant(award);
+              return (
+                <motion.div
+                  key={award.id || `${award.title}-${i}`}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05 }}
+                >
+                  <Link
+                    to={awardDetailPath(award)}
+                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/5"
+                  >
+                    <div>
+                      {/* Top badge and icon */}
+                      <div className="flex items-center justify-between mb-5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${isPart
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200/60'
+                            }`}
+                        >
+                          {isPart ? (
+                            <FaUsers className="text-[10px]" />
+                          ) : (
+                            <FaTrophy className="text-[10px] text-amber-500" />
+                          )}
+                          {awardTypeLabel(award)}
+                        </span>
+
+                        {award.year ? (
+                          <span className="flex items-center gap-1 text-xs font-bold text-slate-400">
+                            <FaCalendarDays className="text-[10px]" />
+                            {award.year}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      {/* Visual Thumbnail */}
+                      <div className="mb-5 flex justify-center">
+                        <AwardThumbnail award={award} />
+                      </div>
+
+                      {/* Content */}
+                      <h3 className="text-lg font-bold text-[#0c2e8a] transition-colors group-hover:text-[#0c2e8a] line-clamp-2">
+                        {award.title}
+                      </h3>
+
+                      {award.organization ? (
+                        <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-500">
+                          <FaBuilding className="text-slate-400 shrink-0" />
+                          <span className="truncate">{award.organization}</span>
+                        </p>
+                      ) : null}
+
+                      {award.description ? (
+                        <p className="mt-3 text-xs leading-relaxed text-slate-500 line-clamp-2">
+                          {String(award.description).replace(/<[^>]*>/g, '')}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {/* Bottom CTA bar */}
+                    <div className="mt-6 border-t border-slate-100 pt-4 flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#0c2e8a] group-hover:underline">
+                        Explore Details
+                      </span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 text-[#0c2e8a] transition-transform group-hover:translate-x-1 group-hover:bg-[#0c2e8a] group-hover:text-white">
+                        <FaArrowRight className="text-[10px]" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
         )}
       </div>
     </section>
@@ -176,9 +275,9 @@ export default function AboutAwards({ awards = [] }) {
 export function AboutAwardProfile({ award }) {
   if (!award) return null;
 
-  const image = resolveMediaUrl(award.image);
   const typeLabel = awardTypeLabel(award);
-  const TypeIcon = isParticipant(award) ? FaUsers : FaTrophy;
+  const isPart = isParticipant(award);
+  const TypeIcon = isPart ? FaUsers : FaTrophy;
 
   return (
     <section className="section-padding bg-[#F8FAFC]">
@@ -199,40 +298,42 @@ export function AboutAwardProfile({ award }) {
       <div className="container-custom">
         <Link
           to="/about/awards"
-          className="inline-flex items-center text-sm font-semibold text-[#0F4ED8] hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#0c2e8a] hover:underline"
         >
-          ← Awards and Participants
+          ← Back to Awards and Participants
         </Link>
 
-        <article className="mx-auto mt-6 max-w-4xl overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-lg shadow-primary-900/5">
-          <div className="grid gap-0 md:grid-cols-[280px_1fr]">
-            <div className="flex min-h-[240px] items-center justify-center bg-slate-50 p-8 md:min-h-[320px]">
-              {image ? (
-                <img
-                  src={image}
-                  alt={award.title}
-                  className="max-h-56 w-full max-w-[200px] object-contain md:max-h-64"
-                />
-              ) : (
-                <div className="flex h-40 w-40 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#0F4ED8]">
-                  <TypeIcon className="text-5xl" />
-                </div>
-              )}
+        {/* Hero Card */}
+        <article className="mx-auto mt-6 max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/50">
+          <div className="grid gap-0 md:grid-cols-[340px_1fr]">
+            <div className="flex items-center justify-center bg-slate-50/80 p-8 border-b md:border-b-0 md:border-r border-slate-100">
+              <AwardThumbnail award={award} isLarge />
             </div>
+
             <div className="flex min-w-0 flex-col justify-center p-6 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34D399]">
+              <span
+                className={`inline-flex items-center gap-1.5 self-start rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${isPart
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}
+              >
+                <TypeIcon className="text-xs" />
                 {typeLabel}
-              </p>
-              <h1 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">{award.title}</h1>
-              <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              </span>
+
+              <h1 className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0c2e8a] tracking-tight">
+                {award.title}
+              </h1>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
                 {award.organization ? (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1.5 font-semibold text-slate-600">
-                    <FaBuilding className="text-[#0F4ED8]" />
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3.5 py-2 font-semibold text-slate-700">
+                    <FaBuilding className="text-[#0c2e8a]" />
                     {award.organization}
                   </span>
                 ) : null}
                 {award.year ? (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] px-3 py-1.5 font-semibold text-[#0F4ED8]">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3.5 py-2 font-semibold text-[#0c2e8a]">
                     <FaCalendarDays />
                     {award.year}
                   </span>
@@ -242,11 +343,15 @@ export function AboutAwardProfile({ award }) {
           </div>
         </article>
 
+        {/* Description Section */}
         {award.description ? (
-          <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-2xl font-bold text-[#0A1F44]">About</h2>
+          <section className="mx-auto mt-8 max-w-4xl rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+            <h2 className="text-xl font-bold text-[#0c2e8a] flex items-center gap-2">
+              <FaAward className="text-[#0c2e8a]" />
+              Detailed Summary
+            </h2>
             <FormattedText
-              className="mt-5 text-base leading-relaxed text-slate-600"
+              className="mt-4 text-base leading-relaxed text-slate-600"
               text={award.description}
             />
           </section>

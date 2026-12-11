@@ -140,6 +140,11 @@ class CaseStudy extends BaseModel {
           allowNull: true,
           field: 'client_website',
         },
+        videoUrl: {
+          type: DataTypes.STRING(500),
+          allowNull: true,
+          field: 'video_url',
+        },
         status: {
           type: DataTypes.ENUM(...Object.values(CASE_STUDY_STATUS)),
           allowNull: false,

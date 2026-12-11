@@ -6,6 +6,7 @@ import {
 import { validate } from '../middlewares/validationMiddleware.js';
 import { uploadSingle } from '../middlewares/uploadMiddleware.js';
 import { formRateLimiter } from '../middlewares/rateLimiter.js';
+import { requireTurnstile } from '../middlewares/turnstileMiddleware.js';
 import {
   submitEnquiryValidator,
   enquiryNumberParamValidator,
@@ -20,6 +21,7 @@ router.post(
   '/',
   formRateLimiter,
   uploadSingle('enquiry'),
+  requireTurnstile,
   submitEnquiryValidator,
   validate,
   submitEnquiry

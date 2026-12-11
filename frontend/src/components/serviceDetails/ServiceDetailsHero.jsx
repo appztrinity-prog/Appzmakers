@@ -21,7 +21,7 @@ export default function ServiceDetailsHero({ hero, serviceName, compactTop = fal
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-primary-600">
             {serviceName}
           </p>
-          <h1 className="max-w-xl text-3xl font-extrabold leading-tight text-[#0A1F44] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+          <h1 className="max-w-xl text-3xl font-extrabold leading-tight text-[#0c2e8a] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
             {hero.heading}
           </h1>
           <FormattedText
@@ -68,7 +68,7 @@ export default function ServiceDetailsHero({ hero, serviceName, compactTop = fal
                 key={item.label}
                 className="rounded-xl border border-[#E8EEF8] bg-white px-3 py-3 text-center shadow-xl sm:px-4"
               >
-                <p className="text-lg font-extrabold text-[#0F3DDE] sm:text-xl">{item.value}</p>
+                <p className="text-lg font-extrabold text-[#0c2e8a] sm:text-xl">{item.value}</p>
                 <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-[11px]">
                   {item.label}
                 </p>

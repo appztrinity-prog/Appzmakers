@@ -11,7 +11,7 @@ export default function ServiceDetailsIndustries({ industries }) {
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-primary-600">
             Markets
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#0A1F44] md:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#0c2e8a] md:text-4xl">
             Industries We Serve
           </h2>
           <p className="mt-3 text-slate-500">
@@ -33,7 +33,7 @@ export default function ServiceDetailsIndustries({ industries }) {
               <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                 <DynamicIcon name={item.icon} className="text-base" />
               </span>
-              <h3 className="font-bold text-[#0A1F44]">{item.title}</h3>
+              <h3 className="font-bold text-[#0c2e8a]">{item.title}</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{item.description}</p>
             </motion.article>
           ))}

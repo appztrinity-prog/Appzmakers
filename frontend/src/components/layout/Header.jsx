@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FaBars, FaXmark, FaChevronDown, FaArrowRight,
+  FaBars, FaXmark, FaChevronDown, FaArrowRight, FaMoon, FaSun,
 } from 'react-icons/fa6';
 import Logo from '../ui/Logo';
 import MegaMenu from '../megaMenu/MegaMenu';
@@ -10,6 +10,7 @@ import ResourcesMegaMenu from '../megaMenu/ResourcesMegaMenu';
 import { MegaMenuAccordion, MegaMenuMobileDrawer } from '../megaMenu/MegaMenuMobile';
 import { ResourcesMegaMenuAccordion, ResourcesMegaMenuMobileDrawer } from '../megaMenu/ResourcesMegaMenuMobile';
 import { useResourcesMegaMenu } from '../../hooks/useResourcesMegaMenu';
+import { useTheme } from '../../context/ThemeContext';
 
 const HOVER_CLOSE_DELAY_MS = 180;
 
@@ -35,6 +36,7 @@ function isResourcesRoute(pathname) {
     || pathname.startsWith('/resources/')
     || pathname.startsWith('/blog')
     || pathname.startsWith('/events')
+    || pathname.startsWith('/asr')
   );
 }
 
@@ -49,8 +51,12 @@ function isNavItemActive(link, pathname, activeMegaMenu) {
 
 export default function Header() {
   const { hasResources } = useResourcesMegaMenu();
+  const { siteTheme, toggleSiteTheme } = useTheme();
+  const isDark = siteTheme === 'dark';
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [isNavHovered, setIsNavHovered] = useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState(null);
   const [servicesAccordion, setServicesAccordion] = useState(false);
   const [resourcesAccordion, setResourcesAccordion] = useState(false);
@@ -58,6 +64,7 @@ export default function Header() {
   const [resourcesMobileDrawerOpen, setResourcesMobileDrawerOpen] = useState(false);
   const location = useLocation();
   const closeTimerRef = useRef(null);
+  const scrollIdleTimerRef = useRef(null);
   const headerRef = useRef(null);
   const megaPanelRef = useRef(null);
 
@@ -87,14 +94,41 @@ export default function Header() {
   }, [clearCloseTimer]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const pastTop = currentY > 8;
+      setScrolled(pastTop);
+
+      if (scrollIdleTimerRef.current) {
+        clearTimeout(scrollIdleTimerRef.current);
+        scrollIdleTimerRef.current = null;
+      }
+
+      if (pastTop) {
+        setIsScrolling(true);
+        scrollIdleTimerRef.current = setTimeout(() => {
+          setIsScrolling(false);
+          scrollIdleTimerRef.current = null;
+        }, 600);
+      } else {
+        setIsScrolling(false);
+      }
+    };
+
+    setScrolled(window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (scrollIdleTimerRef.current) {
+        clearTimeout(scrollIdleTimerRef.current);
+        scrollIdleTimerRef.current = null;
+      }
+    };
   }, []);
 
   useEffect(() => {
     setOpen(false);
+    setIsScrolling(false);
     setActiveMegaMenu(null);
     setServicesAccordion(false);
     setResourcesAccordion(false);
@@ -215,22 +249,56 @@ export default function Header() {
     setActiveMegaMenu((prev) => (prev === type ? null : type));
   };
 
+  const isGlass = scrolled && isScrolling && !isNavHovered && !isMegaOpen && !open;
+
   return (
     <>
       <header
         ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-50 bg-[#FAF9F6] transition-shadow duration-300 ${
-          scrolled ? 'shadow-[0_2px_12px_rgba(0,0,0,0.05)]' : ''
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          isGlass
+            ? 'bg-transparent'
+            : isDark
+              ? 'bg-[#08142b]'
+              : 'bg-[#FAF9F6]'
         }`}
-        onMouseLeave={scheduleCloseMega}
-        onMouseEnter={clearCloseTimer}
+        onMouseLeave={() => {
+          setIsNavHovered(false);
+          scheduleCloseMega();
+        }}
+        onMouseEnter={() => {
+          setIsNavHovered(true);
+          clearCloseTimer();
+        }}
       >
-        {/* Navbar — cream bar only; no dim layer when mega opens */}
-        <div className="relative z-20 border-b border-[#E8E4DF] bg-[#FAF9F6]">
-          <div className="mx-auto grid h-[92px] w-full max-w-[1320px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:gap-4 xl:px-6">
+        {/* Navbar */}
+        <div
+          className={`relative z-20 border-b transition-all duration-300 ${
+            isGlass
+              ? isDark
+                ? 'border-[#50d8af]/20 bg-[#08142b]/60 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.55)] backdrop-blur-xl backdrop-saturate-150'
+                : 'border-white/50 bg-white/60 shadow-[0_10px_35px_-12px_rgba(12,46,138,0.16)] backdrop-blur-xl backdrop-saturate-150'
+              : isDark
+                ? 'border-slate-800/90 bg-[#08142b]/95 backdrop-blur-md'
+                : 'border-[#E8E4DF] bg-[#FAF9F6]'
+          }`}
+        >
+          {/* Subtle modern brand gradient hairline when scrolled */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#50d8af]/70 to-transparent transition-opacity duration-300 ${
+              isGlass ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <div className="mx-auto grid h-[92px] w-full max-w-[1360px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:gap-4 xl:px-6">
             {/* Brand */}
             <div className="flex shrink-0 items-center">
-              <Logo imgClass="h-[72px] w-auto xl:h-[78px]" />
+              <Logo
+                variant={isDark ? 'light' : 'dark'}
+                imgClass={isDark ? 'h-[58px] w-auto xl:h-[64px]' : 'h-[72px] w-auto xl:h-[78px]'}
+                wrapperClass="rounded-xl bg-white/95 px-2.5 py-1.5 shadow-md shadow-black/20 ring-1 ring-white/30"
+              />
             </div>
 
             {/* Primary navigation — centered in the middle column */}
@@ -254,8 +322,12 @@ export default function Header() {
                         onClick={() => handleMegaToggle(link.megaMenu)}
                         className={`group relative flex h-full select-none items-center gap-1 text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${
                           active
-                            ? 'font-bold text-slate-900'
-                            : 'font-medium text-slate-600 hover:text-slate-900'
+                            ? isDark
+                              ? 'font-bold text-white'
+                              : 'font-bold text-slate-900'
+                            : isDark
+                              ? 'font-medium text-slate-300 hover:text-white'
+                              : 'font-medium text-slate-600 hover:text-slate-900'
                         }`}
                         aria-expanded={isOpen}
                         aria-haspopup="true"
@@ -264,8 +336,12 @@ export default function Header() {
                         <FaChevronDown
                           className={`text-[9px] transition-transform duration-200 ${
                             isOpen
-                              ? 'rotate-180 text-slate-900'
-                              : 'text-slate-400 group-hover:text-slate-900'
+                              ? isDark
+                                ? 'rotate-180 text-white'
+                                : 'rotate-180 text-slate-900'
+                              : isDark
+                                ? 'text-slate-400 group-hover:text-white'
+                                : 'text-slate-400 group-hover:text-slate-900'
                           }`}
                         />
                       </button>
@@ -280,8 +356,12 @@ export default function Header() {
                     onMouseEnter={scheduleCloseMega}
                     className={`group relative flex h-full items-center text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${
                       active
-                        ? 'font-bold text-slate-900'
-                        : 'font-medium text-slate-600 hover:text-slate-900'
+                        ? isDark
+                          ? 'font-bold text-white'
+                          : 'font-bold text-slate-900'
+                        : isDark
+                          ? 'font-medium text-slate-300 hover:text-white'
+                          : 'font-medium text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {link.label}
@@ -291,12 +371,16 @@ export default function Header() {
             </nav>
 
             {/* Actions — separated from nav with a divider */}
-            <div className="flex shrink-0 items-center justify-end">
-              <div className="hidden h-11 items-stretch gap-3 border-l border-slate-200/90 pl-4 lg:flex xl:gap-4 xl:pl-5">
+            <div className="flex shrink-0 items-center justify-end gap-2">
+              <div
+                className={`hidden h-11 items-center gap-2.5 border-l pl-3.5 lg:flex xl:h-12 xl:gap-3 xl:pl-4 ${
+                  isDark ? 'border-slate-700/80' : 'border-slate-200/90'
+                }`}
+              >
                 <Link
                   to="/contact"
                   onMouseEnter={scheduleCloseMega}
-                  className={`inline-flex h-11 min-w-[124px] items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-primary-900 shadow-[0_4px_14px_rgba(35,213,171,0.22)] transition-all duration-200 xl:h-12 xl:min-w-[132px] xl:px-5 xl:text-[15px] ${
+                  className={`inline-flex h-11 min-w-[116px] items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-primary-900 shadow-[0_4px_14px_rgba(35,213,171,0.22)] transition-all duration-200 xl:h-12 xl:min-w-[126px] xl:px-5 xl:text-[15px] ${
                     isActive(location.pathname, '/contact')
                       ? 'bg-accent-500'
                       : 'bg-accent-400 hover:bg-accent-500'
@@ -307,17 +391,50 @@ export default function Header() {
                 <Link
                   to="/quotation"
                   onMouseEnter={scheduleCloseMega}
-                  className="inline-flex h-11 min-w-[168px] items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-5 text-sm font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(29,78,216,0.18)] transition-all duration-200 hover:bg-primary-700 hover:shadow-[0_6px_18px_rgba(29,78,216,0.24)] xl:h-12 xl:min-w-[188px] xl:px-6 xl:text-[15px]"
+                  className="inline-flex h-11 min-w-[162px] items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-4 text-sm font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(29,78,216,0.18)] transition-all duration-200 hover:bg-primary-700 hover:shadow-[0_6px_18px_rgba(29,78,216,0.24)] xl:h-12 xl:min-w-[180px] xl:px-5 xl:text-[15px]"
                 >
                   Let&apos;s Work Together
                   <span aria-hidden className="text-base leading-none">→</span>
                 </Link>
+                <button
+                  type="button"
+                  onClick={toggleSiteTheme}
+                  onMouseEnter={scheduleCloseMega}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:-translate-y-0.5 xl:h-12 xl:w-12 ${
+                    isDark
+                      ? 'border-[#50d8af]/50 bg-[#0c2e8a] text-[#50d8af] shadow-[0_4px_14px_rgba(80,216,175,0.2)] hover:border-[#50d8af] hover:bg-[#50d8af] hover:text-[#0c2e8a]'
+                      : 'border-[#0c2e8a]/25 bg-[#0c2e8a]/10 text-[#0c2e8a] shadow-sm hover:border-[#0c2e8a] hover:bg-[#0c2e8a] hover:text-[#50d8af]'
+                  }`}
+                >
+                  {isDark ? <FaSun className="text-base" /> : <FaMoon className="text-base" />}
+                </button>
               </div>
+
+              {/* Mobile dark/light toggle + hamburger menu */}
+              <button
+                type="button"
+                onClick={toggleSiteTheme}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all lg:hidden ${
+                  isDark
+                    ? 'border-[#50d8af]/50 bg-[#0c2e8a] text-[#50d8af] hover:bg-[#50d8af] hover:text-[#0c2e8a]'
+                    : 'border-[#0c2e8a]/25 bg-[#0c2e8a]/10 text-[#0c2e8a] hover:bg-[#0c2e8a] hover:text-[#50d8af]'
+                }`}
+              >
+                {isDark ? <FaSun className="text-base" /> : <FaMoon className="text-base" />}
+              </button>
 
               <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="ml-1 rounded-lg p-2.5 text-[#1E293B] hover:bg-slate-100 lg:hidden"
+                className={`rounded-lg p-2.5 lg:hidden ${
+                  isDark
+                    ? 'text-slate-100 hover:bg-slate-800'
+                    : 'text-[#1E293B] hover:bg-slate-100'
+                }`}
                 aria-label="Toggle menu"
                 aria-expanded={open}
               >
@@ -334,7 +451,7 @@ export default function Header() {
         {activeMegaMenu && (
           <div
             ref={megaPanelRef}
-            className="mega-menu mega-menu-panel absolute left-1/2 top-full z-10 hidden w-[min(1140px,calc(100vw-48px))] -translate-x-1/2 lg:block"
+            className="mega-menu mega-menu-panel absolute left-1/2 top-full z-10 hidden w-[min(760px,calc(100vw-48px))] -translate-x-1/2 lg:block"
             onMouseEnter={clearCloseTimer}
             onMouseLeave={scheduleCloseMega}
             role="region"

@@ -37,7 +37,7 @@ export default function AboutStatistics({ stats }) {
   }));
 
   return (
-    <section ref={ref} className="section-padding bg-gradient-to-br from-[#0A1F44] via-[#0F3DDE] to-[#1D4ED8]">
+    <section ref={ref} className="section-padding bg-gradient-to-br from-[#0c2e8a] via-[#0c2e8a] to-[#0c2e8a]">
       <div className="container-custom grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
         {items.map((stat, i) => {
           const Icon = icons[stat.icon] || FaProjectDiagram;

@@ -39,11 +39,23 @@ export const resourcesCategories = [
     ctaLabel: 'View All Events',
     ctaPath: '/events',
   },
+  {
+    id: 'asr',
+    label: 'AppZ Social Responsibility',
+    icon: 'FaHandHoldingHeart',
+    heading: 'AppZ Social Responsibility',
+    description:
+      'Discover how AppZ Makers gives back through community empowerment, education, sustainability, and social impact initiatives.',
+    items: [],
+    ctaLabel: 'Explore Initiatives',
+    ctaPath: '/asr',
+  },
 ];
 
 export const resourcesQuickLinks = [
   { label: 'Blogs', path: '/blog' },
   { label: 'Events', path: '/events' },
+  { label: 'AppZ Social Responsibility', path: '/asr' },
   { label: 'Case Studies', path: '/case-studies' },
   { label: 'Products', path: '/products' },
   { label: 'Careers', path: '/careers' },

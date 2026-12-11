@@ -20,6 +20,8 @@ import {
   AboutBoardOfDirectorsPage,
   AboutAwardsPage,
   AboutAwardDetailPage,
+  AboutPartnersPage,
+  AboutPartnerDetailPage,
 } from './pages/AboutSubPages';
 import { AboutAppZFamilyPage, AboutAppZFamilyTeamPage } from './pages/AboutAppZFamilyPage';
 import ServicesPage from './pages/ServicesPage';
@@ -29,6 +31,7 @@ import { TeamPage, TeamDetailPage, FounderPage } from './pages/TeamCaseStudyPage
 import { CaseStudiesPage } from './pages/CaseStudiesPage';
 import { CaseStudyDetailPage } from './pages/CaseStudyDetailPage';
 import { EventsPage, EventDetailPage, BlogPage, BlogDetailPage } from './pages/EventsBlogPage';
+import { AsrPage, AsrDetailPage } from './pages/AsrPage';
 import { CareersPage, CareerDetailPage, ContactPage, ProjectEnquiryPage, QuotationPage } from './pages/CareersContactPage';
 import ConsultationPage from './pages/ConsultationPage';
 import { StartupPage, StartupDetailPage } from './pages/StartupPage';
@@ -49,6 +52,8 @@ import AdminEmployeeTestimonials from './admin/AdminEmployeeTestimonials';
 import AdminNewsletter from './admin/AdminNewsletter';
 import AdminDirectors from './admin/AdminDirectors';
 import AdminAwards from './admin/AdminAwards';
+import AdminPartners from './admin/AdminPartners';
+import AdminAsr from './admin/AdminAsr';
 import AdminStartups from './admin/AdminStartups';
 import AdminLegalPages from './admin/AdminLegalPages';
 import AdminManagers from './admin/AdminManagers';
@@ -92,6 +97,8 @@ export default function App() {
                   <Route path="board-of-directors" element={<Navigate to="/about/founder" replace />} />
                   <Route path="awards" element={<AboutAwardsPage />} />
                   <Route path="awards/:slug" element={<AboutAwardDetailPage />} />
+                  <Route path="partners" element={<AboutPartnersPage />} />
+                  <Route path="partners/:slug" element={<AboutPartnerDetailPage />} />
                   <Route path="careers" element={<CareersPage hideHero />} />
                   <Route path="contact" element={<ContactPage hideHero />} />
                 </Route>
@@ -112,6 +119,8 @@ export default function App() {
                 <Route path="events/:slug" element={<EventDetailPage />} />
                 <Route path="blog" element={<BlogPage />} />
                 <Route path="blog/:slug" element={<BlogDetailPage />} />
+                <Route path="asr" element={<AsrPage />} />
+                <Route path="asr/:slug" element={<AsrDetailPage />} />
                 <Route path="careers" element={<CareersPage />} />
                 <Route path="careers/:slug" element={<CareerDetailPage />} />
                 <Route path="contact" element={<ContactPage />} />
@@ -134,13 +143,23 @@ export default function App() {
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="case-studies" element={<AdminCaseStudies />} />
                 <Route path="team" element={<AdminTeam />} />
+                <Route path="about/overview" element={<SettingsRoute><AdminSettings lockedTab="overview" /></SettingsRoute>} />
+                <Route path="about/corporate-info" element={<SettingsRoute><AdminSettings lockedTab="journey" /></SettingsRoute>} />
+                <Route path="about/leadership-team" element={<AdminTeam lockedSection="executive" />} />
+                <Route path="about/mentors" element={<AdminTeam lockedSection="leadership" />} />
+                <Route path="about/appz-family" element={<AdminTeam lockedSection="family" />} />
+                <Route path="about/founder" element={<AdminDirectors />} />
+                <Route path="about/awards" element={<AdminAwards />} />
+                <Route path="about/partners" element={<AdminPartners />} />
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="blogs" element={<AdminBlogs />} />
+                <Route path="asr" element={<AdminAsr />} />
                 <Route path="testimonials" element={<AdminTestimonials />} />
                 <Route path="employee-testimonials" element={<AdminEmployeeTestimonials />} />
                 <Route path="faqs" element={<AdminFaqs />} />
                 <Route path="directors" element={<AdminDirectors />} />
                 <Route path="awards" element={<AdminAwards />} />
+                <Route path="partners" element={<AdminPartners />} />
                 <Route path="startups" element={<AdminStartups />} />
                 <Route path="legal-pages" element={<AdminLegalPages />} />
                 <Route path="jobs" element={<AdminJobs />} />

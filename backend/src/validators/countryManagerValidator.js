@@ -36,6 +36,8 @@ export const createCountryManagerValidator = [
     .optional({ values: 'falsy' })
     .isEmail()
     .normalizeEmail(),
+  body('profileImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
+  body('availableSchedule').optional(),
   body('isActive').optional().isBoolean(),
 ];
 
@@ -63,6 +65,8 @@ export const updateCountryManagerValidator = [
     .optional({ values: 'falsy' })
     .isEmail()
     .normalizeEmail(),
+  body('profileImage').optional({ values: 'falsy' }).isLength({ max: 500 }),
+  body('availableSchedule').optional(),
   body('isActive').optional().isBoolean(),
 ];
 

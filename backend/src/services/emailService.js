@@ -290,22 +290,121 @@ export const sendEnquiryReplyEmail = async (enquiry) => {
 };
 
 export const sendQuotationConfirmationEmail = async (quotation) => {
+  const brand = await loadEmailBrand();
+  const companyName = brand.companyName || 'AppZ Makers';
   const statusUrl = `${env.app.frontendUrl}/quotation/status/${quotation.quotationNumber}`;
 
   return sendMail({
     to: quotation.email,
-    subject: `Quotation Request Received — ${quotation.quotationNumber}`,
+    subject: `We've Received Your Quotation Request — ${quotation.quotationNumber}`,
     html: `
-      <p>Hello ${quotation.fullName},</p>
-      <p>Thank you for requesting a project quotation from AppZ Makers.</p>
-      <p>Your quotation number is <strong>${quotation.quotationNumber}</strong>.</p>
-      <p><strong>Project:</strong> ${quotation.projectTitle}</p>
-      <p>Track status:
-        <a href="${statusUrl}">${statusUrl}</a>
-      </p>
-      <p>Our team will review your requirements and get back to you soon.</p>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px 16px; color: #1e293b; background-color: #ffffff;">
+        <div style="background: linear-gradient(135deg, #0c2e8a 0%, #0c2e8a 100%); padding: 32px 24px; border-radius: 16px; text-align: center; color: #ffffff;">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">${escapeHtml(companyName)}</h1>
+          <p style="margin: 8px 0 0; font-size: 15px; color: #e2e8f0;">Quotation Request Confirmation</p>
+        </div>
+
+        <div style="padding: 28px 8px 16px;">
+          <h2 style="font-size: 18px; font-weight: 700; color: #0c2e8a; margin-top: 0;">Hello ${escapeHtml(quotation.fullName)},</h2>
+          <p style="font-size: 15px; line-height: 1.6; color: #334155;">
+            Thank you for reaching out to <strong>${escapeHtml(companyName)}</strong>! We have received your request for a project quotation and our engineering & solutions team is already reviewing your requirements.
+          </p>
+
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
+            <p style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; font-weight: 700; color: #64748b; letter-spacing: 0.5px;">Request Summary</p>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 6px 0; color: #64748b; width: 140px;">Quotation Number:</td>
+                <td style="padding: 6px 0; color: #0c2e8a; font-weight: 700;">${escapeHtml(quotation.quotationNumber)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Project Title:</td>
+                <td style="padding: 6px 0; color: #0f172a; font-weight: 600;">${escapeHtml(quotation.projectTitle)}</td>
+              </tr>
+              ${quotation.projectCategory ? `
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Category:</td>
+                <td style="padding: 6px 0; color: #0f172a;">${escapeHtml(quotation.projectCategory)}</td>
+              </tr>` : ''}
+              ${quotation.timeline ? `
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Estimated Timeline:</td>
+                <td style="padding: 6px 0; color: #0f172a;">${escapeHtml(quotation.timeline)}</td>
+              </tr>` : ''}
+              ${quotation.estimatedBudget ? `
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Estimated Budget:</td>
+                <td style="padding: 6px 0; color: #0f172a;">${escapeHtml(quotation.estimatedBudget)}</td>
+              </tr>` : ''}
+            </table>
+          </div>
+
+          <p style="font-size: 15px; line-height: 1.6; color: #334155;">
+            You can track the progress and review status updates anytime through your tracking link:
+          </p>
+
+          <div style="text-align: center; margin: 28px 0;">
+            <a href="${statusUrl}" style="background-color: #0c2e8a; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px 28px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 12px rgba(15, 78, 216, 0.25);">
+              Track Quotation Status &rarr;
+            </a>
+          </div>
+
+          <p style="font-size: 14px; line-height: 1.6; color: #64748b;">
+            What happens next? One of our senior technical consultants will analyze your specifications and prepare an initial estimate or follow up to schedule a detailed discovery discussion within 24 business hours.
+          </p>
+        </div>
+
+        <div style="border-top: 1px solid #e2e8f0; margin-top: 24px; padding-top: 20px; font-size: 13px; color: #94a3b8; text-align: center;">
+          <p style="margin: 0 0 6px;">Need urgent assistance? Reply directly to this email or contact us at <a href="mailto:${escapeHtml(brand.contactEmail || 'info@appzmakers.com')}" style="color: #0c2e8a; text-decoration: none;">${escapeHtml(brand.contactEmail || 'info@appzmakers.com')}</a>.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} ${escapeHtml(companyName)}. All rights reserved.</p>
+        </div>
+      </div>
     `,
-    text: `Hello ${quotation.fullName}, we received quotation ${quotation.quotationNumber} for ${quotation.projectTitle}. Track: ${statusUrl}`,
+    text: `Hello ${quotation.fullName},\n\nThank you for requesting a project quotation from ${companyName}.\n\nQuotation #: ${quotation.quotationNumber}\nProject: ${quotation.projectTitle}\n\nYou can track status here: ${statusUrl}\n\nOur team is reviewing your requirements and will reach out shortly.\n\nBest regards,\n${companyName} Team`,
+  });
+};
+
+export const sendQuotationAdminNotificationEmail = async (
+  quotation,
+  adminEmail
+) => {
+  if (!adminEmail) {
+    logger.warn('No contact email configured for quotation admin notification');
+    return { sent: false };
+  }
+
+  const statusUrl = `${env.app.frontendUrl}/admin/quotation-requests`;
+
+  return sendMail({
+    to: adminEmail,
+    subject: `New Quotation Request — ${quotation.quotationNumber} (${quotation.projectTitle || 'New Quote'})`,
+    html: `
+      <p>A new quotation request has been submitted on the website.</p>
+      <ul>
+        <li><strong>Quotation #:</strong> ${escapeHtml(quotation.quotationNumber)}</li>
+        <li><strong>Client Name:</strong> ${escapeHtml(quotation.fullName)}</li>
+        <li><strong>Email:</strong> ${escapeHtml(quotation.email)}</li>
+        <li><strong>Phone:</strong> ${escapeHtml(quotation.phone || 'N/A')}</li>
+        <li><strong>Company:</strong> ${escapeHtml(quotation.companyName || 'N/A')}</li>
+        <li><strong>Country / City:</strong> ${escapeHtml([quotation.country, quotation.city].filter(Boolean).join(', ') || 'N/A')}</li>
+        <li><strong>Project Title:</strong> ${escapeHtml(quotation.projectTitle)}</li>
+        <li><strong>Category:</strong> ${escapeHtml(quotation.projectCategory || 'General')}</li>
+        <li><strong>Estimated Budget:</strong> ${escapeHtml(quotation.estimatedBudget || quotation.budget || 'Not specified')}</li>
+        <li><strong>Timeline:</strong> ${escapeHtml(quotation.timeline || 'Flexible')}</li>
+        <li><strong>Preferred Contact:</strong> ${escapeHtml(quotation.preferredContactMethod || 'Email')}</li>
+      </ul>
+      <p><strong>Project Description / Requirements:</strong></p>
+      <blockquote style="border-left:3px solid #0c2e8a;padding-left:12px;margin:12px 0;color:#334155;white-space:pre-wrap;">
+${escapeHtml(quotation.projectDescription || quotation.requirements || 'No description provided')}
+      </blockquote>
+      ${
+        quotation.srsDocument
+          ? `<p><strong>Attached SRS / Spec Document:</strong> <a href="${escapeHtml(absoluteUrl(quotation.srsDocument))}">${escapeHtml(quotation.srsDocument)}</a></p>`
+          : ''
+      }
+      <p>Review in Admin Dashboard: <a href="${statusUrl}">${statusUrl}</a></p>
+    `,
+    text: `New quotation ${quotation.quotationNumber} from ${quotation.fullName} (${quotation.email}) for ${quotation.projectTitle}.\nPhone: ${quotation.phone}\nDescription: ${quotation.projectDescription || ''}`,
   });
 };
 
@@ -462,10 +561,11 @@ const loadEmailBrand = async () => {
 
 const buildSocialLinksHtml = (settings = {}) => {
   const links = [
+    ['LinkedIn', settings.linkedin],
     ['Facebook', settings.facebook],
     ['Instagram', settings.instagram],
-    ['LinkedIn', settings.linkedin],
     ['YouTube', settings.youtube],
+    ['TikTok', settings.tiktok],
     ['X', settings.x],
     ['GitHub', settings.github],
   ].filter(([, url]) => url);
@@ -515,7 +615,7 @@ export const buildNewsletterWrapper = ({
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;max-width:600px;width:100%;">
         <tr>
-          <td style="padding:28px 32px;background:#0a1f44;text-align:center;">
+          <td style="padding:28px 32px;background:#0c2e8a;text-align:center;">
             ${logoHtml}
             <div style="color:#ffffff;font-size:20px;font-weight:bold;">${escapeHtml(companyName)}</div>
           </td>
@@ -653,17 +753,42 @@ const productOtpPurposeLabel = (purpose) => {
 };
 
 export const sendProductRequestOtpEmail = async ({ email, otp, purpose }) => {
+  const brand = await loadEmailBrand();
+  const companyName = brand.companyName || 'AppZ Makers';
   const label = productOtpPurposeLabel(purpose);
+
   return sendMail({
     to: email,
-    subject: `AppZ Makers — ${label} email verification code`,
+    subject: `${otp} is your ${companyName} verification code`,
     html: `
-      <p>Hello,</p>
-      <p>Use this verification code to continue your <strong>${escapeHtml(label)}</strong> request:</p>
-      <p style="font-size:28px;font-weight:bold;letter-spacing:4px;">${escapeHtml(otp)}</p>
-      <p>This code expires in 10 minutes. If you did not request this, you can ignore this email.</p>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px 16px; color: #1e293b; background-color: #ffffff;">
+        <div style="background: linear-gradient(135deg, #0c2e8a 0%, #0c2e8a 100%); padding: 28px 24px; border-radius: 16px; text-align: center; color: #ffffff;">
+          <h1 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">${escapeHtml(companyName)}</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: #e2e8f0;">Email Verification</p>
+        </div>
+
+        <div style="padding: 24px 8px 12px; text-align: center;">
+          <h2 style="font-size: 18px; font-weight: 700; color: #0c2e8a; margin-top: 0;">Verify your email address</h2>
+          <p style="font-size: 15px; line-height: 1.6; color: #475569; margin: 8px 0 24px;">
+            Please enter the 6-digit verification code below to verify your email and complete your <strong>${escapeHtml(label)}</strong> request:
+          </p>
+
+          <div style="display: inline-block; background-color: #f1f5f9; border: 2px dashed #0c2e8a; border-radius: 14px; padding: 16px 36px; margin: 0 auto;">
+            <span style="font-family: Consolas, monospace; font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #0c2e8a;">${escapeHtml(otp)}</span>
+          </div>
+
+          <p style="font-size: 13px; color: #94a3b8; margin: 20px 0 0;">
+            This verification code is valid for <strong>5 minutes</strong>. Never share this code with anyone.
+          </p>
+        </div>
+
+        <div style="border-top: 1px solid #e2e8f0; margin-top: 24px; padding-top: 18px; font-size: 12px; color: #94a3b8; text-align: center;">
+          <p style="margin: 0 0 4px;">If you did not request a ${escapeHtml(label).toLowerCase()}, you can safely ignore this email.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} ${escapeHtml(companyName)}. All rights reserved.</p>
+        </div>
+      </div>
     `,
-    text: `Your AppZ Makers verification code for ${label}: ${otp}. Expires in 10 minutes.`,
+    text: `Your ${companyName} verification code for ${label} is: ${otp}\n\nThis code will expire in 5 minutes.\nIf you did not request this, please ignore this email.`,
   });
 };
 
@@ -671,19 +796,73 @@ const productRequestTypeLabel = (type) =>
   type === 'book_demo' ? 'Book Demo' : 'Order Product';
 
 export const sendProductRequestConfirmationEmail = async (request) => {
+  const brand = await loadEmailBrand();
+  const companyName = brand.companyName || 'AppZ Makers';
   const label = productRequestTypeLabel(request.requestType);
-  const productName = request.product?.name || 'Product';
+  const productName = request.product?.title || request.product?.name || 'Product';
 
   return sendMail({
     to: request.email,
-    subject: `${label} request received — ${request.requestNumber}`,
+    subject: `We've Received Your ${label} Request — ${request.requestNumber}`,
     html: `
-      <p>Hello ${escapeHtml(request.fullName)},</p>
-      <p>Thank you for your <strong>${escapeHtml(label)}</strong> request for <strong>${escapeHtml(productName)}</strong>.</p>
-      <p>Reference: <strong>${escapeHtml(request.requestNumber)}</strong></p>
-      <p>Our team will contact you shortly. No payment was collected through this form.</p>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px 16px; color: #1e293b; background-color: #ffffff;">
+        <div style="background: linear-gradient(135deg, #0c2e8a 0%, #0c2e8a 100%); padding: 32px 24px; border-radius: 16px; text-align: center; color: #ffffff;">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">${escapeHtml(companyName)}</h1>
+          <p style="margin: 8px 0 0; font-size: 15px; color: #e2e8f0;">${escapeHtml(label)} Confirmation</p>
+        </div>
+
+        <div style="padding: 28px 8px 16px;">
+          <h2 style="font-size: 18px; font-weight: 700; color: #0c2e8a; margin-top: 0;">Hello ${escapeHtml(request.fullName)},</h2>
+          <p style="font-size: 15px; line-height: 1.6; color: #334155;">
+            Thank you for your interest in <strong>${escapeHtml(productName)}</strong>! We have received your request for a <strong>${escapeHtml(label)}</strong>.
+          </p>
+
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
+            <p style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; font-weight: 700; color: #64748b; letter-spacing: 0.5px;">Request Details</p>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 6px 0; color: #64748b; width: 140px;">Reference Number:</td>
+                <td style="padding: 6px 0; color: #0c2e8a; font-weight: 700;">${escapeHtml(request.requestNumber)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Requested Product:</td>
+                <td style="padding: 6px 0; color: #0f172a; font-weight: 600;">${escapeHtml(productName)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Request Type:</td>
+                <td style="padding: 6px 0; color: #0f172a; font-weight: 600;">${escapeHtml(label)}</td>
+              </tr>
+              ${request.companyDetails ? `
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Company / Organization:</td>
+                <td style="padding: 6px 0; color: #0f172a;">${escapeHtml(request.companyDetails)}</td>
+              </tr>` : ''}
+              ${request.country ? `
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Country:</td>
+                <td style="padding: 6px 0; color: #0f172a;">${escapeHtml(request.country)}</td>
+              </tr>` : ''}
+            </table>
+          </div>
+
+          <div style="background-color: #eff6ff; border-left: 4px solid #0c2e8a; padding: 14px 18px; border-radius: 8px; margin: 24px 0;">
+            <p style="margin: 0; font-size: 14px; color: #1e40af; line-height: 1.5;">
+              <strong>What's Next?</strong> A product specialist will connect with you via email or phone to arrange a convenient live walkthrough and answer any technical questions.
+            </p>
+          </div>
+
+          <p style="font-size: 14px; line-height: 1.6; color: #64748b;">
+            Please note: No payment was charged for this request.
+          </p>
+        </div>
+
+        <div style="border-top: 1px solid #e2e8f0; margin-top: 24px; padding-top: 20px; font-size: 13px; color: #94a3b8; text-align: center;">
+          <p style="margin: 0 0 6px;">Questions? Reach out to us at <a href="mailto:${escapeHtml(brand.contactEmail || 'info@appzmakers.com')}" style="color: #0c2e8a; text-decoration: none;">${escapeHtml(brand.contactEmail || 'info@appzmakers.com')}</a>.</p>
+          <p style="margin: 0;">&copy; ${new Date().getFullYear()} ${escapeHtml(companyName)}. All rights reserved.</p>
+        </div>
+      </div>
     `,
-    text: `Hello ${request.fullName}, we received your ${label} request (${request.requestNumber}) for ${productName}.`,
+    text: `Hello ${request.fullName},\n\nThank you for requesting a ${label} for ${productName} from ${companyName}.\n\nReference #: ${request.requestNumber}\nProduct: ${productName}\n\nA product specialist will contact you shortly to schedule the session.\n\nBest regards,\n${companyName} Team`,
   });
 };
 
@@ -697,7 +876,7 @@ export const sendProductRequestAdminNotificationEmail = async (
   }
 
   const label = productRequestTypeLabel(request.requestType);
-  const productName = request.product?.name || 'Product';
+  const productName = request.product?.title || request.product?.name || 'Product';
   const countryName = request.country || '';
 
   return sendMail({
@@ -783,6 +962,7 @@ export default {
   sendEnquiryAdminNotificationEmail,
   sendEnquiryReplyEmail,
   sendQuotationConfirmationEmail,
+  sendQuotationAdminNotificationEmail,
   sendQuotationAdminEmail,
   sendConsultationCustomerEmail,
   sendConsultationManagerEmail,

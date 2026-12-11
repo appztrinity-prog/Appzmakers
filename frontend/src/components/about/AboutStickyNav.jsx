@@ -1,33 +1,66 @@
 import { NavLink } from 'react-router-dom';
+import {
+  FaCompass,
+  FaBuilding,
+  FaUserTie,
+  FaGraduationCap,
+  FaPeopleGroup,
+  FaUserCheck,
+  FaTrophy,
+  FaHandshake,
+} from 'react-icons/fa6';
 import { aboutNavTabs } from '../../data/aboutPageData';
+
+const navIcons = {
+  FaCompass,
+  FaBuilding,
+  FaUserTie,
+  FaGraduationCap,
+  FaPeopleGroup,
+  FaUserCheck,
+  FaTrophy,
+  FaHandshake,
+};
 
 export default function AboutStickyNav() {
   return (
     <nav
       aria-label="About page sections"
-      className="sticky top-[92px] z-30 border-b border-[#ECECEC] bg-white/95 shadow-[0_4px_18px_rgba(15,31,68,0.05)] backdrop-blur"
+      className="sticky top-[92px] z-30 border-b border-slate-200/80 bg-white/90 shadow-[0_4px_20px_rgba(15,31,68,0.04)] backdrop-blur-md"
     >
-      <div className="mx-auto flex max-w-[1280px] gap-4 sm:gap-6 lg:gap-10 overflow-x-auto px-4 sm:px-8">
-        {aboutNavTabs.map((tab) => (
-          <NavLink
-            key={tab.id}
-            to={tab.href}
-            className={({ isActive }) =>
-              `relative whitespace-nowrap px-4 py-4 text-sm font-semibold transition-colors ${
-                isActive ? 'text-[#0F4ED8]' : 'text-slate-500 hover:text-[#0F4ED8]'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {tab.label}
-                {isActive && (
-                  <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-[#0F4ED8]" />
-                )}
-              </>
-            )}
-          </NavLink>
-        ))}
+      <div className="mx-auto flex max-w-[1340px] items-center gap-1 sm:gap-2 overflow-x-auto px-4 sm:px-6 py-2 scrollbar-none">
+        {aboutNavTabs.map((tab) => {
+          const Icon = navIcons[tab.icon];
+          return (
+            <NavLink
+              key={tab.id}
+              to={tab.href}
+              className={({ isActive }) =>
+                `group relative flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-[#0c2e8a]/10 text-[#0c2e8a] shadow-sm font-bold'
+                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {Icon && (
+                    <Icon
+                      className={`text-sm transition-transform duration-200 group-hover:scale-110 ${
+                        isActive ? 'text-[#0c2e8a]' : 'text-slate-400 group-hover:text-slate-600'
+                      }`}
+                    />
+                  )}
+                  <span>{tab.label}</span>
+                  {isActive && (
+                    <span className="absolute inset-x-3 -bottom-2 h-[2.5px] rounded-full bg-[#0c2e8a]" />
+                  )}
+                </>
+              )}
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );

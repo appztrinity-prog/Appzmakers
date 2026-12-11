@@ -146,6 +146,12 @@ class CaseStudyService {
         ) ?? {},
       testimonial: payload.testimonial ?? null,
       clientWebsite: payload.clientWebsite ?? null,
+      videoUrl:
+        payload.videoUrl ??
+        payload.video_url ??
+        payload.youtubeUrl ??
+        payload.youtube_url ??
+        null,
       status: payload.status || CASE_STUDY_STATUS.DRAFT,
       isFeatured: Boolean(payload.isFeatured),
       displayOrder: payload.displayOrder ?? 0,
@@ -243,6 +249,7 @@ class CaseStudyService {
       'bannerImage',
       'testimonial',
       'clientWebsite',
+      'videoUrl',
       'seoTitle',
       'seoDescription',
       'seoKeywords',
@@ -254,6 +261,13 @@ class CaseStudyService {
         updates[field] = payload[field] === '' ? null : payload[field];
       }
     });
+
+    if (payload.video_url !== undefined && updates.videoUrl === undefined) {
+      updates.videoUrl = payload.video_url === '' ? null : payload.video_url;
+    }
+    if (payload.youtube_url !== undefined && updates.videoUrl === undefined) {
+      updates.videoUrl = payload.youtube_url === '' ? null : payload.youtube_url;
+    }
 
     ['challenge', 'solution', 'implementation', 'result'].forEach((field) => {
       if (payload[field] !== undefined) {

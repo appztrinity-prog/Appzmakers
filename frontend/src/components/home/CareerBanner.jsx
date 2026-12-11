@@ -21,9 +21,23 @@ export default function CareerBanner() {
           <div className="relative grid gap-8 px-8 py-14 md:px-12 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-16">
             <div>
               <span className="eyebrow !border-white/20 !bg-white/10 !text-white">Careers</span>
-              <h2 className="mt-5 text-3xl font-extrabold text-white sm:text-4xl">
+              <motion.h2
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-5 text-3xl font-extrabold text-white sm:text-4xl"
+              >
                 Join Our Team
-              </h2>
+              </motion.h2>
+              <motion.div
+                initial={{ scaleX: 0, opacity: 0 }}
+                whileInView={{ scaleX: 1, opacity: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-3.5 h-1 w-12 origin-left rounded-full bg-accent-400"
+                aria-hidden
+              />
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
                 Build your future with AppZ Makers. Work on meaningful products, grow with
                 talented teams, and shape the future of enterprise technology.

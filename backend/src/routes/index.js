@@ -32,6 +32,10 @@ import directorsRoutes from './directors.routes.js';
 import adminDirectorsRoutes from './adminDirectors.routes.js';
 import awardsRoutes from './awards.routes.js';
 import adminAwardsRoutes from './adminAwards.routes.js';
+import partnersRoutes from './partners.routes.js';
+import adminPartnersRoutes from './adminPartners.routes.js';
+import asrRoutes from './asr.routes.js';
+import adminAsrRoutes from './adminAsr.routes.js';
 import startupsRoutes from './startups.routes.js';
 import adminStartupsRoutes from './adminStartups.routes.js';
 import vacanciesRoutes from './vacancies.routes.js';
@@ -119,6 +123,15 @@ router.use('/admin/directors', adminDirectorsRoutes);
 // Awards (public + admin)
 router.use('/awards', awardsRoutes);
 router.use('/admin/awards', adminAwardsRoutes);
+
+// Partners (public + admin)
+router.use('/partners', partnersRoutes);
+router.use('/admin/partners', adminPartnersRoutes);
+
+// AppZ Social Responsibility / ASR (public + admin)
+router.use('/asr', asrRoutes);
+router.use('/admin/asr', adminAsrRoutes);
+
 router.use('/startups', startupsRoutes);
 router.use('/admin/startups', adminStartupsRoutes);
 

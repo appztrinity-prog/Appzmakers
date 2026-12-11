@@ -229,6 +229,18 @@ export const AWARD_TYPE = {
   PARTICIPANT: 'participant',
 };
 
+/** Partner (About page) status */
+export const PARTNER_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
+/** AppZ Social Responsibility (ASR) status */
+export const ASR_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+};
+
 /** Startup / incubator project status */
 export const STARTUP_STATUS = {
   ACTIVE: 'active',
@@ -520,6 +532,8 @@ export const UPLOAD_FOLDERS = {
   FOUNDERS: 'founders',
   DIRECTORS: 'directors',
   AWARDS: 'awards',
+  PARTNERS: 'partners',
+  ASR: 'asr',
   LOGOS: 'logos',
   STARTUPS: 'startups',
   DOCUMENTS: 'documents',
@@ -542,6 +556,8 @@ export const IMAGE_FOLDERS = [
   UPLOAD_FOLDERS.FOUNDERS,
   UPLOAD_FOLDERS.DIRECTORS,
   UPLOAD_FOLDERS.AWARDS,
+  UPLOAD_FOLDERS.PARTNERS,
+  UPLOAD_FOLDERS.ASR,
   UPLOAD_FOLDERS.LOGOS,
   UPLOAD_FOLDERS.STARTUPS,
 ];
@@ -594,6 +610,8 @@ export default {
   DIRECTOR_STATUS,
   AWARD_STATUS,
   AWARD_TYPE,
+  PARTNER_STATUS,
+  ASR_STATUS,
   STARTUP_STATUS,
   STARTUP_STAGE,
   LEGAL_PAGE_STATUS,

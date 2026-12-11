@@ -19,8 +19,8 @@ export default function AboutTechStack() {
     <section className="section-padding bg-[#F8FAFC]">
       <div className="container-custom">
         <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">Technology Stack</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">Built with modern platforms</h2>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0c2e8a]">Technology Stack</p>
+          <h2 className="mt-2 text-3xl font-bold text-[#0c2e8a] sm:text-4xl">Built with modern platforms</h2>
         </div>
 
         <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9">

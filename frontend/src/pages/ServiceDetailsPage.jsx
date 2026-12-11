@@ -10,7 +10,6 @@ import { PageLoader } from '../components/ui/Skeleton';
 import {
   ServiceDetailsHero,
   ServiceDetailsOverview,
-  ServiceDetailsStats,
   ServiceDetailsCoreServices,
   ServiceDetailsTechnologies,
   ServiceDetailsProcess,
@@ -110,7 +109,7 @@ export default function ServiceDetailsPage() {
         <Helmet>
           <title>Service Not Found | AppZ Makers</title>
         </Helmet>
-        <h1 className="text-3xl font-extrabold text-[#0A1F44]">Service not found</h1>
+        <h1 className="text-3xl font-extrabold text-[#0c2e8a]">Service not found</h1>
         <p className="mt-3 max-w-md text-slate-500">
           We couldn&apos;t find a detail page for this service. Browse our catalog or return home.
         </p>
@@ -161,7 +160,6 @@ export default function ServiceDetailsPage() {
         compactTop={Boolean(service.category?.name)}
       />
       <ServiceDetailsOverview overview={service.overview} />
-      <ServiceDetailsStats stats={service.stats} />
       <ServiceDetailsCoreServices
         items={service.coreServices}
         currentSlug={service.slug}

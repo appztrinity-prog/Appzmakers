@@ -9,10 +9,23 @@ import logger from '../utils/logger.js';
 
 const otpRepo = new EmailOtpChallengeRepository();
 
-const OTP_TTL_MS = 10 * 60 * 1000;
+const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const VERIFY_TOKEN_TTL_MS = 30 * 60 * 1000;
 const MAX_VERIFY_ATTEMPTS = 5;
 const RESEND_COOLDOWN_MS = 60 * 1000;
+
+/** Parse stored UTC date string/Date to epoch millis reliably across environments */
+const toEpochMs = (dateVal) => {
+  if (!dateVal) return 0;
+  if (dateVal instanceof Date) return dateVal.getTime();
+  if (typeof dateVal === 'number') return dateVal;
+  const str = String(dateVal).trim();
+  if (str.endsWith('Z')) return new Date(str).getTime();
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}/.test(str)) {
+    return new Date(str.replace(' ', 'T') + 'Z').getTime();
+  }
+  return new Date(str).getTime();
+};
 
 const hashOtp = (otp) =>
   crypto.createHash('sha256').update(String(otp)).digest('hex');
@@ -55,7 +68,7 @@ class EmailOtpService {
       purpose
     );
     if (existing?.createdAt) {
-      const elapsed = Date.now() - new Date(existing.createdAt).getTime();
+      const elapsed = Date.now() - toEpochMs(existing.createdAt);
       if (elapsed < RESEND_COOLDOWN_MS) {
         throw new AppError(
           'Please wait a minute before requesting another code',
@@ -114,7 +127,7 @@ class EmailOtpService {
       throw new AppError('No verification code found. Request a new one.', HTTP_STATUS.BAD_REQUEST);
     }
 
-    if (new Date(challenge.expiresAt).getTime() < Date.now()) {
+    if (toEpochMs(challenge.expiresAt) < Date.now()) {
       throw new AppError('Verification code expired. Request a new one.', HTTP_STATUS.BAD_REQUEST);
     }
 
@@ -171,7 +184,7 @@ class EmailOtpService {
       );
     }
 
-    if (new Date(challenge.verifiedExpiresAt).getTime() < Date.now()) {
+    if (toEpochMs(challenge.verifiedExpiresAt) < Date.now()) {
       throw new AppError(
         'Email verification expired. Verify your email again.',
         HTTP_STATUS.BAD_REQUEST

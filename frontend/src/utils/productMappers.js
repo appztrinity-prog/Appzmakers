@@ -65,6 +65,18 @@ export function mapProductToPublic(product) {
       product.demoLink ||
       product.demo_link ||
       '',
+    videoUrl:
+      product.videoUrl ||
+      product.video_url ||
+      product.youtubeUrl ||
+      product.youtube_url ||
+      '',
+    video_url:
+      product.videoUrl ||
+      product.video_url ||
+      product.youtubeUrl ||
+      product.youtube_url ||
+      '',
     clients: toList(product.clients),
     relatedServices: toList(product.relatedServices || product.related_services),
     features,

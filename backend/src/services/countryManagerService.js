@@ -12,7 +12,15 @@ const countryRepo = new CountryRepository();
 
 const formatManager = (record) => {
   if (!record) return null;
-  return typeof record.toJSON === 'function' ? record.toJSON() : { ...record };
+  const data = typeof record.toJSON === 'function' ? record.toJSON() : { ...record };
+  if (data.availableSchedule && typeof data.availableSchedule === 'string') {
+    try {
+      data.availableSchedule = JSON.parse(data.availableSchedule);
+    } catch {
+      // keep raw if not valid JSON
+    }
+  }
+  return data;
 };
 
 const parseBool = (value, defaultValue = false) => {
@@ -88,7 +96,14 @@ class CountryManagerService {
           googleCalendarEmail: payload.googleCalendarEmail
             ? String(payload.googleCalendarEmail).trim().toLowerCase()
             : null,
-          profileImage: null,
+          profileImage: payload.profileImage
+            ? String(payload.profileImage).trim()
+            : null,
+          availableSchedule: payload.availableSchedule
+            ? (typeof payload.availableSchedule === 'object'
+                ? JSON.stringify(payload.availableSchedule)
+                : String(payload.availableSchedule))
+            : null,
           isPrimary: false,
           isActive,
         },
@@ -170,6 +185,18 @@ class CountryManagerService {
       if (payload.googleCalendarEmail !== undefined) {
         updates.googleCalendarEmail = payload.googleCalendarEmail
           ? String(payload.googleCalendarEmail).trim().toLowerCase()
+          : null;
+      }
+      if (payload.profileImage !== undefined) {
+        updates.profileImage = payload.profileImage
+          ? String(payload.profileImage).trim()
+          : null;
+      }
+      if (payload.availableSchedule !== undefined) {
+        updates.availableSchedule = payload.availableSchedule
+          ? (typeof payload.availableSchedule === 'object'
+              ? JSON.stringify(payload.availableSchedule)
+              : String(payload.availableSchedule))
           : null;
       }
       if (payload.isActive !== undefined) {

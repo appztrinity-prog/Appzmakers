@@ -20,6 +20,59 @@ const DEFAULT_SETTINGS = {
   favicon: null,
   homeBanner: null,
   companyProfile: null,
+  whyChooseTagline: 'Why Choose Us',
+  whyChooseTitle: 'Why Choose AppZ Makers',
+  whyChooseDescription:
+    'We combine strategic thinking, modern engineering, and premium design to deliver technology solutions that are reliable, scalable, and built for long-term success.',
+  whyChooseImage: null,
+  whyChooseFeatures: [
+    { title: 'Experienced Team', desc: 'Senior engineers, designers, and consultants with enterprise delivery expertise.' },
+    { title: 'Modern Technologies', desc: 'Cloud-native stacks, AI-ready architecture, and future-proof engineering practices.' },
+    { title: 'Fast Delivery', desc: 'Agile execution with transparent milestones and rapid iteration cycles.' },
+    { title: '24/7 Support', desc: 'Dedicated support and maintenance to keep your systems running smoothly.' },
+  ],
+  overviewTitle: 'Purpose That Drives Our Innovation',
+  overviewSubtitle: 'Discover the guiding principles, dedication, and strategic vision that shape every digital solution we engineer.',
+  missionTitle: 'Our Mission',
+  missionContent:
+    'To deliver innovative software solutions that empower businesses through technology, automation, and digital transformation. We are committed to creating exceptional value for our clients by combining expertise, creativity, and a relentless focus on quality.',
+  missionPoints: ['Innovate', 'Empower', 'Excel'],
+  visionTitle: 'Our Vision',
+  visionContent:
+    'To be a trusted global technology partner, helping organizations innovate, scale, and succeed in a digital-first world. We envision a future where technology creates endless opportunities and a better tomorrow for businesses and communities.',
+  visionPoints: ['Global Reach', 'Transformative Tech', 'Trusted Partnership'],
+  valuesTitle: 'Our Values',
+  valuesSubtitle: 'The core principles that guide everything we do and define who we are.',
+  valuesItems: [
+    { title: 'Innovation', desc: 'We embrace new ideas and emerging technologies to build smarter, faster, and future-ready solutions.' },
+    { title: 'Integrity', desc: 'We operate with honesty, transparency, and ethical responsibility in everything we do.' },
+    { title: 'Excellence', desc: 'We are committed to delivering the highest quality through continuous improvement and attention to detail.' },
+    { title: 'Collaboration', desc: 'We believe in the power of teamwork and partnerships to achieve greater results together.' },
+    { title: 'Customer Success', desc: "Our clients' success is our success. We build solutions that create real impact and long-term value." },
+    { title: 'Continuous Improvement', desc: 'We learn, adapt, and evolve constantly to stay ahead and deliver lasting value to our clients.' },
+  ],
+  journeyTitle: 'Milestones That Shaped AppZ Makers',
+  journeySubtitle: 'A decade and a half of engineering breakthroughs, innovation, and trusted partnerships across the globe.',
+  journeyItems: [
+    { year: '2010', title: 'Founded', description: 'AppZ Makers started with a vision to bridge technology and business growth.' },
+    { year: '2014', title: 'First Product', description: 'Launched our first enterprise-ready product suite for modern teams.' },
+    { year: '2018', title: 'International Expansion', description: 'Expanded delivery across regions and multi-market clients.' },
+    { year: '2021', title: '100 Projects', description: 'Crossed 100 successful digital transformation engagements.' },
+    { year: '2024', title: '250 Projects', description: 'Scaled to 250+ projects with global enterprise partnerships.' },
+    { year: '2026', title: 'Future Vision', description: 'Investing deeper in AI, cloud platforms, and product innovation.' },
+  ],
+  pageBanners: {
+    home: null,
+    about: null,
+    services: null,
+    products: null,
+    case_studies: null,
+    startups: null,
+    careers: null,
+    contact: null,
+    events: null,
+    blogs: null,
+  },
   contactEmail: 'info@appzmakers.com',
   supportEmail: 'support@appzmakers.com',
   phoneNumber: '+91 9876543210',
@@ -39,10 +92,11 @@ const DEFAULT_SETTINGS = {
     saturday: '10:00 - 14:00',
     sunday: 'Closed',
   },
+  linkedin: '',
   facebook: '',
   instagram: '',
-  linkedin: '',
   youtube: '',
+  tiktok: '',
   x: '',
   github: '',
   website: 'https://appzmakers.com',
@@ -65,6 +119,26 @@ const UPDATABLE_FIELDS = [
   'companyShortDescription',
   'companyDescription',
   'homeBanner',
+  'whyChooseTagline',
+  'whyChooseTitle',
+  'whyChooseDescription',
+  'whyChooseImage',
+  'whyChooseFeatures',
+  'overviewTitle',
+  'overviewSubtitle',
+  'missionTitle',
+  'missionContent',
+  'missionPoints',
+  'visionTitle',
+  'visionContent',
+  'visionPoints',
+  'valuesTitle',
+  'valuesSubtitle',
+  'valuesItems',
+  'journeyTitle',
+  'journeySubtitle',
+  'journeyItems',
+  'pageBanners',
   'contactEmail',
   'supportEmail',
   'phoneNumber',
@@ -76,10 +150,11 @@ const UPDATABLE_FIELDS = [
   'postalCode',
   'googleMapEmbed',
   'businessHours',
+  'linkedin',
   'facebook',
   'instagram',
-  'linkedin',
   'youtube',
+  'tiktok',
   'x',
   'github',
   'website',
@@ -184,6 +259,90 @@ class SettingsService {
       } catch {
         throw new AppError(
           'businessHours must be a valid JSON object',
+          HTTP_STATUS.BAD_REQUEST
+        );
+      }
+    }
+
+    // Parse whyChooseFeatures if sent as JSON string
+    if (typeof updates.whyChooseFeatures === 'string') {
+      try {
+        updates.whyChooseFeatures = updates.whyChooseFeatures.trim()
+          ? JSON.parse(updates.whyChooseFeatures)
+          : [];
+      } catch {
+        throw new AppError(
+          'whyChooseFeatures must be a valid JSON array or object',
+          HTTP_STATUS.BAD_REQUEST
+        );
+      }
+    }
+
+    // Parse missionPoints if sent as JSON string
+    if (typeof updates.missionPoints === 'string') {
+      try {
+        updates.missionPoints = updates.missionPoints.trim()
+          ? JSON.parse(updates.missionPoints)
+          : [];
+      } catch {
+        throw new AppError(
+          'missionPoints must be a valid JSON array',
+          HTTP_STATUS.BAD_REQUEST
+        );
+      }
+    }
+
+    // Parse visionPoints if sent as JSON string
+    if (typeof updates.visionPoints === 'string') {
+      try {
+        updates.visionPoints = updates.visionPoints.trim()
+          ? JSON.parse(updates.visionPoints)
+          : [];
+      } catch {
+        throw new AppError(
+          'visionPoints must be a valid JSON array',
+          HTTP_STATUS.BAD_REQUEST
+        );
+      }
+    }
+
+    // Parse valuesItems if sent as JSON string
+    if (typeof updates.valuesItems === 'string') {
+      try {
+        updates.valuesItems = updates.valuesItems.trim()
+          ? JSON.parse(updates.valuesItems)
+          : [];
+      } catch {
+        throw new AppError(
+          'valuesItems must be a valid JSON array',
+          HTTP_STATUS.BAD_REQUEST
+        );
+      }
+    }
+
+    // Parse journeyItems if sent as JSON string
+    if (typeof updates.journeyItems === 'string') {
+      try {
+        updates.journeyItems = updates.journeyItems.trim()
+          ? JSON.parse(updates.journeyItems)
+          : [];
+      } catch {
+        throw new AppError(
+          'journeyItems must be a valid JSON array',
+          HTTP_STATUS.BAD_REQUEST
+        );
+      }
+    }
+
+    // Parse pageBanners if sent as JSON string
+    if (typeof updates.pageBanners === 'string') {
+      try {
+        updates.pageBanners = updates.pageBanners.trim()
+          ? JSON.parse(updates.pageBanners)
+          : {};
+      } catch {
+        throw new AppError(
+          'pageBanners must be a valid JSON object',
           HTTP_STATUS.BAD_REQUEST
         );
       }
@@ -297,6 +456,100 @@ class SettingsService {
     return {
       settings: settingsCache,
       upload: uploaded,
+    };
+  }
+
+  /**
+   * Upload Why Choose Us section image.
+   */
+  async updateWhyChooseImage(file) {
+    if (!file) {
+      throw new AppError('No image file uploaded', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const settings = await this.ensureSettings();
+    const previous = settings.whyChooseImage;
+
+    const uploaded = await uploadImage(file, {
+      folder: 'images',
+      prefix: 'why-choose',
+      replaceFile: previous ? path.basename(previous) : undefined,
+    });
+
+    if (previous && previous !== uploaded.url) {
+      const parts = extractUploadParts(previous);
+      if (parts && parts.folder !== 'images') {
+        await deleteFile(parts.folder, parts.fileName);
+      }
+    }
+
+    await settings.update({ whyChooseImage: uploaded.url });
+    await settings.reload();
+
+    settingsCache = formatSettings(settings);
+    return {
+      settings: settingsCache,
+      upload: uploaded,
+    };
+  }
+
+  /**
+   * Upload page banner image for a specific page (e.g. about, services, products, etc.)
+   */
+  async updatePageBanner(pageKey, file) {
+    if (!file) {
+      throw new AppError('No banner file uploaded', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const validPages = [
+      'home',
+      'about',
+      'services',
+      'products',
+      'case_studies',
+      'startups',
+      'careers',
+      'contact',
+      'events',
+      'blogs',
+    ];
+
+    if (!validPages.includes(pageKey)) {
+      throw new AppError(`Invalid page key: ${pageKey}`, HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const settings = await this.ensureSettings();
+    const currentBanners = { ...(settings.pageBanners || {}) };
+    const previous = pageKey === 'home' ? (currentBanners.home || settings.homeBanner) : currentBanners[pageKey];
+
+    const uploaded = await uploadImage(file, {
+      folder: 'images',
+      prefix: `banner-${pageKey}`,
+      replaceFile: previous ? path.basename(previous) : undefined,
+    });
+
+    if (previous && previous !== uploaded.url) {
+      const parts = extractUploadParts(previous);
+      if (parts && parts.folder !== 'images') {
+        await deleteFile(parts.folder, parts.fileName);
+      }
+    }
+
+    currentBanners[pageKey] = uploaded.url;
+    const updates = { pageBanners: currentBanners };
+    if (pageKey === 'home') {
+      updates.homeBanner = uploaded.url;
+    }
+
+    await settings.update(updates);
+    await settings.reload();
+
+    settingsCache = formatSettings(settings);
+    return {
+      settings: settingsCache,
+      upload: uploaded,
+      pageKey,
+      bannerUrl: uploaded.url,
     };
   }
 

@@ -15,11 +15,8 @@ const EMPTY_FORM = {
   company: '',
   position: '',
   photo: '',
-  company_logo: '',
   rating: 5,
   review: '',
-  country: '',
-  project_name: '',
   is_featured: false,
   status: 'published',
 };
@@ -148,24 +145,6 @@ export default function TestimonialFormModal({
                 />
                 {errors.company && <p className="mt-1 text-xs text-rose-500">{errors.company}</p>}
               </div>
-              <div>
-                <FieldLabel htmlFor="t-country">Country</FieldLabel>
-                <input
-                  id="t-country"
-                  className="input-field"
-                  value={form.country || ''}
-                  onChange={(e) => setField('country', e.target.value)}
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <FieldLabel htmlFor="t-project">Project name</FieldLabel>
-                <input
-                  id="t-project"
-                  className="input-field"
-                  value={form.project_name || ''}
-                  onChange={(e) => setField('project_name', e.target.value)}
-                />
-              </div>
             </div>
           </section>
 
@@ -200,7 +179,7 @@ export default function TestimonialFormModal({
 
           <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-800/60">
             <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Media</h3>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div>
               <ImageUploadField
                 label="Client photo"
                 value={form.photo}
@@ -208,14 +187,6 @@ export default function TestimonialFormModal({
                 folder="testimonials"
                 prefix="client"
                 hint="Square photo works best · JPG, PNG, WebP · max 5MB"
-              />
-              <ImageUploadField
-                label="Company logo"
-                value={form.company_logo}
-                onChange={(v) => setField('company_logo', v)}
-                folder="testimonials"
-                prefix="logo"
-                hint="Transparent PNG or SVG preferred · max 5MB"
               />
             </div>
           </section>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,7 +8,7 @@ import {
   FaArrowRight, FaChevronDown, FaXmark, FaLocationDot,
   FaBriefcase, FaGraduationCap, FaMoneyBillWave, FaBuilding,
   FaEnvelope, FaPhone, FaWhatsapp, FaCalendarDays,
-  FaLinkedin, FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaDownload,
+  FaLinkedin, FaFacebook, FaInstagram, FaYoutube, FaTiktok, FaXTwitter, FaDownload,
   FaCheck, FaPaperPlane, FaUser, FaRocket
 } from 'react-icons/fa6';
 import { publicApi, homeApi } from '../api/services';
@@ -29,8 +29,7 @@ import CountrySelect from '../components/ui/CountrySelect';
 import TestimonialQuote from '../components/ui/TestimonialQuote';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { fadeUp, fadeLeft, fadeRight, stagger, viewport } from '../components/home/motion';
-import heroImage from '../assets/hero.png';
-import contactHeroImg from '../assets/contact-hero.jpg';
+import HumanVerification from '../components/ui/HumanVerification';
 import {
   careersHeroStats, whyJoinReasons, lifeGallery, values, benefits, hiringProcess,
   internships,
@@ -38,6 +37,12 @@ import {
 
 export function CareersPage({ hideHero = false }) {
   const { data, isLoading } = useQuery({ queryKey: ['jobs'], queryFn: () => publicApi.getJobs({ limit: 100 }) });
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+  const settings = normalizePublicSettings(settingsRes);
+  const careersBanner = resolveMediaUrl(settings?.pageBanners?.careers);
   const { data: faqsData } = useQuery({
     queryKey: ['faqs', 'careers'],
     queryFn: () => publicApi.getFaqs({ section: 'careers', limit: 20 }),
@@ -134,70 +139,118 @@ export function CareersPage({ hideHero = false }) {
   return (
     <>
       {!hideHero && (
-        <section className="relative overflow-hidden bg-gradient-to-br from-section via-white to-canvas pt-28 pb-16 sm:pt-32 sm:pb-20">
-          <div className="pointer-events-none absolute -left-16 top-10 h-72 w-72 rounded-full bg-primary-200/40 blur-3xl" />
-          <div className="pointer-events-none absolute right-0 top-20 h-80 w-80 rounded-full bg-accent-200/30 blur-3xl" />
-          <div className="container-custom grid items-center gap-12 lg:grid-cols-2">
-            <motion.div variants={stagger} initial="hidden" animate="show">
-              <motion.span variants={fadeUp} className="eyebrow">
-                Careers
-              </motion.span>
-              <motion.h1 variants={fadeUp} className="mt-6 text-4xl font-extrabold leading-tight text-primary-900 sm:text-5xl">
-                Build Your <span className="text-accent-400">Future</span>
-                <br />
-                With AppZ Makers
-              </motion.h1>
-              <motion.p variants={fadeUp} className="mt-5 max-w-xl text-lg text-muted">
-                Join a global software team building innovative digital products across web, mobile, AI,
-                cloud, and enterprise platforms.
-              </motion.p>
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-4">
-                <a href="#open-positions" className="btn-accent">View Open Positions</a>
+        <section className="relative flex w-full items-center overflow-hidden bg-[#0c2e8a] lg:min-h-[450px]">
+          {/* Decorative Chevron Pattern Background */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.04]"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='20' viewBox='0 0 40 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10L10 0l10 10 10-10 10 10M0 20l10-10 10 10 10-10 10 10' stroke='%23FFFFFF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+              backgroundSize: '40px 20px',
+            }}
+          />
+
+          {/* Glow Effect */}
+          <div className="pointer-events-none absolute top-1/2 left-[25%] h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#50d8af] opacity-[0.06] blur-[80px]" />
+
+          <div className="container-custom relative z-10 grid h-full w-full items-center py-14 lg:grid-cols-2 lg:py-12">
+            {/* Left Content */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="w-full lg:pr-10"
+            >
+              {/* Breadcrumb */}
+              <nav className="mb-5 flex items-center gap-2 text-sm font-medium">
+                <Link to="/" className="text-[#50d8af] transition-colors hover:brightness-110">
+                  Home
+                </Link>
+                <span className="text-[#D8E5F2]/50">{'>'}</span>
+                <span className="text-white">Careers</span>
+              </nav>
+
+              {/* Badge */}
+              <div className="mb-5 inline-block rounded-full border border-[#50d8af] px-4 py-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#50d8af]">
+                  CAREERS
+                </span>
+              </div>
+
+              {/* Title */}
+              <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
+                Build Your <span className="text-[#50d8af]">Future.</span> Innovate with Purpose. Grow Together.
+              </h1>
+
+              {/* Subtitle */}
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#D8E5F2] sm:text-lg">
+                We believe great technology starts with great people. We are passionate about creating
+                innovative digital solutions, empowering businesses, and shaping the future through technology.
+              </p>
+
+              {/* Actions */}
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#open-positions"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-primary-600 bg-white px-6 py-3.5 font-semibold text-primary-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-600 hover:text-white hover:shadow-lg"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#50d8af] px-6 py-3 text-sm font-bold text-[#0c2e8a] shadow-lg shadow-[#50d8af]/20 transition-all hover:-translate-y-0.5 hover:brightness-105"
                 >
-                  Apply Now
+                  View Open Positions <FaArrowRight className="text-xs" />
                 </a>
-              </motion.div>
-            </motion.div>
-
-            <motion.div variants={fadeRight} initial="hidden" animate="show" className="relative">
-              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary-200/40 to-accent-200/30 blur-2xl" />
-              <div className="overflow-hidden rounded-[28px] border border-[#E8EEF8] shadow-2xl shadow-primary-900/10">
-                <img src={heroImage} alt="AppZ Makers team" className="aspect-[16/10] w-full object-cover" />
               </div>
-              {careersHeroStats.map((s, i) => (
-                <div key={s.label} className={`glass absolute rounded-2xl border border-[#E8EEF8] px-4 py-3 shadow-xl ${i === 0 ? '-left-3 top-6' : i === 1 ? '-right-3 top-1/2 -translate-y-1/2' : '-left-2 bottom-6'}`}>
-                  <div className="text-xl font-extrabold text-primary-900">{s.value}</div>
-                  <div className="text-xs font-semibold text-muted">{s.label}</div>
-                </div>
-              ))}
             </motion.div>
+          </div>
+
+          {/* Right Side - Image and angled ribbons */}
+          <div className="pointer-events-none absolute top-0 right-0 z-0 hidden h-full w-[55%] overflow-visible lg:block">
+            <div
+              className="absolute inset-0 z-10 bg-[#50d8af]"
+              style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }}
+            />
+            <div
+              className="absolute inset-0 z-10 bg-[#0c2e8a]"
+              style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }}
+            />
+            <div
+              className="absolute inset-0 z-20 bg-[#0c2e8a]"
+              style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
+            >
+              {careersBanner ? (
+                <img
+                  src={careersBanner}
+                  alt="AppZ Makers team"
+                  className="h-full w-full object-cover"
+                />
+              ) : null}
+              <div className="absolute inset-0 bg-[#0c2e8a]/20 mix-blend-multiply" />
+              <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#0c2e8a]/50" />
+            </div>
           </div>
         </section>
       )}
 
       <section className="section-padding bg-white">
-        <div className="container-custom grid gap-10 lg:grid-cols-2">
-          <motion.div variants={fadeLeft} initial="hidden" whileInView="show" viewport={viewport}>
-            <h2 className="section-title">Why Join AppZ Makers</h2>
-            <p className="mt-4 text-lg text-muted">Grow your career with a people-first engineering culture and real product ownership.</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {whyJoinReasons.map((reason) => (
-                <div key={reason} className="rounded-2xl border border-[#E8EEF8] bg-canvas p-4 font-semibold text-primary-900">
-                  {reason}
+        <div className="container-custom">
+          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={viewport}>
+            <div className="mx-auto max-w-3xl text-center">
+              <h2 className="section-title">Why Join AppZ Makers?</h2>
+              <p className="mt-4 text-base text-muted sm:text-lg">
+                We are more than a software development company. We are a team of passionate innovators,
+                problem-solvers, and future leaders.
+              </p>
+            </div>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+              {whyJoinReasons.map((reason, idx) => (
+                <div
+                  key={reason.title}
+                  className={`rounded-2xl border border-[#E8EEF8] bg-canvas p-6 transition-all hover:border-[#50d8af]/60 hover:shadow-md ${
+                    idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3'
+                  } ${idx === whyJoinReasons.length - 1 ? 'sm:col-span-2 lg:col-span-3' : ''}`}
+                >
+                  <div className="mb-3 h-1 w-10 rounded-full bg-[#50d8af]" />
+                  <h3 className="text-base font-extrabold text-primary-900">{reason.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{reason.description}</p>
                 </div>
               ))}
             </div>
-          </motion.div>
-          <motion.div variants={fadeRight} initial="hidden" whileInView="show" viewport={viewport} className="grid grid-cols-2 gap-4">
-            {lifeGallery.map((item) => (
-              <div key={item.title} className="overflow-hidden rounded-2xl border border-[#E8EEF8]">
-                <img src={item.image} alt={item.title} className="h-40 w-full object-cover" />
-                <div className="p-3 text-sm font-bold text-primary-900">{item.title}</div>
-              </div>
-            ))}
           </motion.div>
         </div>
       </section>
@@ -215,24 +268,54 @@ export function CareersPage({ hideHero = false }) {
 
       <section className="section-padding bg-white">
         <div className="container-custom">
-          <h2 className="section-title text-center">Employee Benefits</h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((benefit) => (
-              <div key={benefit} className="rounded-2xl border border-[#E8EEF8] bg-canvas p-4 text-sm font-bold text-primary-900">{benefit}</div>
+          <h2 className="section-title text-center">Why Work With Us?</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {benefits.map((item) => (
+              <motion.div
+                key={item.title}
+                whileHover={{ y: -4 }}
+                className="rounded-2xl border border-[#E8EEF8] bg-canvas p-6 transition-all hover:border-[#50d8af]/60 hover:shadow-md"
+              >
+                <div className="mb-3 h-1 w-10 rounded-full bg-[#50d8af]" />
+                <h3 className="text-base font-extrabold text-primary-900">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
       <section className="section-padding bg-section">
-        <div className="container-custom max-w-3xl">
-          <h2 className="section-title text-center">Hiring Process</h2>
-          <div className="mt-10 space-y-3">
+        <div className="container-custom max-w-4xl">
+          <div className="text-center">
+            <h2 className="section-title">Our Hiring Process</h2>
+            <p className="mt-3 text-lg font-bold text-[#0c2e8a] dark:text-[#50d8af]">
+              Your Journey to Joining AppZ Makers Starts Here!
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+              At AppZ Makers, we believe in finding passionate, talented individuals who are eager to
+              learn, innovate, and grow. Our recruitment process is designed to be transparent,
+              friendly, and straightforward, helping us identify the right talent while giving
+              candidates an opportunity to understand our culture and expectations.
+            </p>
+            <h3 className="mt-8 text-base font-extrabold uppercase tracking-wider text-primary-900">
+              Our 6-Step Hiring Process
+            </h3>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
             {hiringProcess.map((step, i) => (
-              <div key={step} className="rounded-2xl border border-[#E8EEF8] bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 text-sm font-extrabold text-white">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="font-bold text-primary-900">{step}</span>
+              <div
+                key={step.title}
+                className="rounded-2xl border border-[#E8EEF8] bg-white p-5 shadow-sm transition-all hover:border-[#50d8af]/60 hover:shadow-md"
+              >
+                <div className="flex items-start gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0c2e8a] text-sm font-extrabold text-white shadow-sm ring-2 ring-[#50d8af]/30">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-primary-900">{step.title}</h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.description}</p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -530,6 +613,8 @@ export function ContactPage({ hideHero = false }) {
   const [form, setForm] = useState({ name: '', email: '', company: '', phone: '', subject: '', message: '' });
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileRef = useRef(null);
   const { data: contactData } = useQuery({ queryKey: ['contact-settings'], queryFn: homeApi.getContactSettings });
   const { data: branchesData } = useQuery({ queryKey: ['branches'], queryFn: publicApi.getBranches });
   const { data: faqsData } = useQuery({
@@ -544,9 +629,10 @@ export function ContactPage({ hideHero = false }) {
   const socialLinks = [
     { icon: FaLinkedin, url: settings.linkedin, label: 'LinkedIn', color: 'text-blue-700' },
     { icon: FaFacebook, url: settings.facebook, label: 'Facebook', color: 'text-blue-600' },
-    { icon: FaTwitter, url: settings.twitter, label: 'X / Twitter', color: 'text-sky-500' },
     { icon: FaInstagram, url: settings.instagram, label: 'Instagram', color: 'text-pink-600' },
     { icon: FaYoutube, url: settings.youtube, label: 'YouTube', color: 'text-red-600' },
+    { icon: FaTiktok, url: settings.tiktok, label: 'TikTok', color: 'text-slate-900' },
+    { icon: FaXTwitter, url: settings.twitter, label: 'Twitter (X)', color: 'text-slate-900' },
   ].filter((item) => item.url && String(item.url).trim() && item.url !== '#');
   
   const [openFaq, setOpenFaq] = useState(0);
@@ -564,14 +650,19 @@ export function ContactPage({ hideHero = false }) {
         company: form.company,
         subject: form.subject || 'Website enquiry',
         message: form.message,
+        turnstileToken,
       });
       setSuccess(true);
       setForm({ name: '', email: '', company: '', phone: '', subject: '', message: '' });
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
       toast.success('Message sent successfully!');
     } catch (error) {
       toast.error(
         getApiErrorMessage(error, 'Failed to send message. Please try again.')
       );
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
     } finally {
       setSubmitting(false);
     }
@@ -580,9 +671,16 @@ export function ContactPage({ hideHero = false }) {
   return (
     <div className="bg-[#f8f9fa] min-h-screen">
       {!hideHero && (
-        <section className="relative w-full bg-[#031b4e] overflow-hidden lg:h-[500px] flex items-center">
-          <div className="absolute inset-0 bg-gradient-to-r from-[#031b4e] to-[#0a327d] pointer-events-none" />
-          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 100% 50%, #1e40af 0%, transparent 50%)' }} />
+        <section className="relative w-full bg-[#0c2e8a] overflow-hidden lg:h-[500px] flex items-center">
+          {settings?.pageBanners?.contact ? (
+            <img
+              src={resolveMediaUrl(settings.pageBanners.contact)}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-25"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-[#0c2e8a]/85 pointer-events-none" />
+          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 100% 50%, #0c2e8a 0%, transparent 50%)' }} />
           
           <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-16 lg:py-0">
             <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
@@ -689,7 +787,18 @@ export function ContactPage({ hideHero = false }) {
                 <label className="block text-sm font-bold text-gray-900 mb-2">Tell us about your project <span className="text-red-500">*</span></label>
                 <textarea required className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" rows="5" placeholder="Describe your project, goals, and requirements..." value={form.message} onChange={(e) => setForm({...form, message: e.target.value})} />
               </div>
-              <button type="submit" disabled={submitting} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg flex items-center justify-center gap-2 transition-colors">
+              <HumanVerification
+                ref={turnstileRef}
+                onVerify={(token) => setTurnstileToken(token)}
+                onExpire={() => setTurnstileToken('')}
+                onError={() => setTurnstileToken('')}
+                className="my-2"
+              />
+              <button
+                type="submit"
+                disabled={submitting || !turnstileToken}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 <FaPaperPlane /> {submitting ? 'Sending...' : 'Send Message'} <FaArrowRight />
               </button>
               <div className="flex items-center justify-center gap-2 text-green-600 text-xs font-semibold mt-4">
@@ -832,23 +941,23 @@ export function ContactPage({ hideHero = false }) {
       </section>
 
       <section className="container-custom pb-20">
-        <div className="bg-[#0b6534] rounded-3xl p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
-          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 0% 100%, #10b981 0%, transparent 50%)' }} />
+        <div className="bg-[#50d8af] rounded-3xl p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 0% 100%, #ffffff 0%, transparent 55%)' }} />
           
           <div className="flex items-center gap-6 relative z-10">
-            <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
-              <FaRocket className="text-blue-600 text-2xl" />
+            <div className="logo-light-badge h-16 w-16 bg-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+              <FaRocket className="text-[#0c2e8a] text-2xl" />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">Ready to Start Your Project?</h2>
-              <p className="text-green-100">Let's discuss how we can help you achieve your business goals.</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0c2e8a] mb-2">Ready to Start Your Project?</h2>
+              <p className="text-[#0c2e8a]/85 font-medium">Let&apos;s discuss how we can help you achieve your business goals.</p>
             </div>
           </div>
           
           <Link 
             to="/quotation"
-            className="bg-white text-green-700 hover:bg-gray-50 font-bold py-3 px-8 rounded-xl shadow-lg whitespace-nowrap transition-colors relative z-10 flex items-center justify-center">
-            Let's Work Together <FaArrowRight className="inline ml-2" />
+            className="bg-[#0c2e8a] text-white hover:bg-[#09236b] font-bold py-3.5 px-8 rounded-xl shadow-lg whitespace-nowrap transition-all hover:-translate-y-0.5 relative z-10 flex items-center justify-center">
+            Let&apos;s Work Together <FaArrowRight className="inline ml-2" />
           </Link>
         </div>
       </section>
@@ -860,14 +969,36 @@ export function ProjectEnquiryPage() {
   const [form, setForm] = useState({ business_name: '', contact_name: '', email: '', phone: '', project_type: '', budget: '', timeline: '', description: '' });
   const [file, setFile] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-    if (file) fd.append('attachment', file);
-    await publicApi.submitProjectEnquiry(fd);
-    setSuccess(true);
+    if (!turnstileToken) {
+      toast.error('Please complete human verification.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      if (file) fd.append('attachment', file);
+      if (turnstileToken) fd.append('turnstileToken', turnstileToken);
+      await publicApi.submitProjectEnquiry(fd);
+      setSuccess(true);
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
+      toast.success('Enquiry submitted successfully!');
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, 'Failed to submit enquiry. Please try again.')
+      );
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -892,7 +1023,24 @@ export function ProjectEnquiryPage() {
                 <label className="label">Attachment</label>
                 <input type="file" className="input-field" onChange={(e) => setFile(e.target.files[0])} />
               </div>
-              <div className="md:col-span-2"><button type="submit" className="btn-primary w-full">Submit Enquiry</button></div>
+              <div className="md:col-span-2">
+                <HumanVerification
+                  ref={turnstileRef}
+                  onVerify={(token) => setTurnstileToken(token)}
+                  onExpire={() => setTurnstileToken('')}
+                  onError={() => setTurnstileToken('')}
+                  className="my-2"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <button
+                  type="submit"
+                  disabled={submitting || !turnstileToken}
+                  className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? 'Submitting...' : 'Submit Enquiry'}
+                </button>
+              </div>
             </div>
           )}
         </form>
@@ -918,6 +1066,8 @@ export function QuotationPage() {
   const [file, setFile] = useState(null);
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileRef = useRef(null);
 
   const selectedCountry = findCountryByCode(form.country_code);
 
@@ -1009,14 +1159,19 @@ export function QuotationPage() {
       if (budgetValue) fd.append('project_budget', budgetValue);
       if (form.timeline?.trim()) fd.append('timeline', form.timeline.trim());
       if (file) fd.append('srs_file', file);
+      if (turnstileToken) fd.append('turnstileToken', turnstileToken);
 
       await publicApi.submitQuotation(fd);
       setSuccess(true);
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
       toast.success('Quotation request submitted!');
     } catch (error) {
       toast.error(
         getApiErrorMessage(error, 'Failed to submit quotation request. Please try again.')
       );
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
     } finally {
       setSubmitting(false);
     }
@@ -1210,7 +1365,19 @@ export function QuotationPage() {
                 />
               </div>
 
-              <button type="submit" disabled={submitting} className="btn-primary w-full">
+              <HumanVerification
+                ref={turnstileRef}
+                onVerify={(token) => setTurnstileToken(token)}
+                onExpire={() => setTurnstileToken('')}
+                onError={() => setTurnstileToken('')}
+                className="my-2"
+              />
+
+              <button
+                type="submit"
+                disabled={submitting || !turnstileToken}
+                className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 {submitting ? 'Submitting...' : 'Submit Request'}
               </button>
             </div>

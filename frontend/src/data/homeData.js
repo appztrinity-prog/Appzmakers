@@ -1,10 +1,10 @@
 export const trustedBrands = ['Google', 'AWS', 'Microsoft', 'Oracle', 'HubSpot', 'Meta'];
 
 export const heroBadges = [
-  { value: '10+', label: 'Years Experience', position: 'top-left' },
-  { value: '250+', label: 'Projects Delivered', position: 'top-right' },
-  { value: '98%', label: 'Client Satisfaction', position: 'bottom-left' },
-  { value: '50+', label: 'Expert Developers', position: 'bottom-right' },
+  { value: '14+', label: 'Years Experience', position: 'top-left' },
+  { value: '80+', label: 'Projects Delivered', position: 'top-right' },
+  { value: '50+', label: 'Happy Clients', position: 'bottom-left' },
+  { value: '36+', label: 'Developers', position: 'bottom-right' },
 ];
 
 export const companyHighlights = [
@@ -17,11 +17,10 @@ export const companyHighlights = [
 ];
 
 export const heroTrustStats = [
-  { value: 12, suffix: '+', label: 'Years Experience', icon: 'FaAward', desc: 'Proven industry expertise' },
-  { value: 50, suffix: '+', label: 'Expert Employees', icon: 'FaUsers', desc: 'Skilled cross-functional teams' },
-  { value: 250, suffix: '+', label: 'Projects Delivered', icon: 'FaRocket', desc: 'Successful digital products' },
-  { value: 500, suffix: '+', label: 'Happy Clients', icon: 'FaFaceSmile', desc: 'Trusted worldwide partnerships' },
-  { value: 98, suffix: '%', label: 'Client Satisfaction', icon: 'FaStar', desc: 'Consistently high ratings' },
+  { value: 14, suffix: '+', label: 'Years Experience', icon: 'FaAward', desc: 'Proven industry expertise' },
+  { value: 80, suffix: '+', label: 'Projects Delivered', icon: 'FaRocket', desc: 'Successful digital products' },
+  { value: 36, suffix: '+', label: 'Developers', icon: 'FaUsers', desc: 'Skilled engineering team' },
+  { value: 50, suffix: '+', label: 'Clients', icon: 'FaFaceSmile', desc: 'Trusted partnerships' },
 ];
 
 export const heroCompanyDescription = {

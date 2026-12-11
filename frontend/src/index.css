@@ -8,22 +8,26 @@
   --color-primary-200: #b8ccff;
   --color-primary-300: #8aa8ff;
   --color-primary-400: #5c84ff;
-  --color-primary-500: #2f61f0;
-  --color-primary-600: #0f3dde;
-  --color-primary-700: #0c32b8;
-  --color-primary-800: #0a2894;
-  --color-primary-900: #0a1f44;
+  --color-primary-500: #0c2e8a;
+  --color-primary-600: #0c2e8a;
+  --color-primary-700: #09236b;
+  --color-primary-800: #0c2e8a;
+  --color-primary-900: #0c2e8a;
+
+  --color-blue-600: #0c2e8a;
+  --color-blue-700: #0c2e8a;
+  --color-blue-800: #0c2e8a;
 
   --color-accent-50: #e8fcf7;
   --color-accent-100: #c8f8ec;
   --color-accent-200: #93f0d8;
   --color-accent-300: #5de8c4;
-  --color-accent-400: #23d5ab;
-  --color-accent-500: #1bc49a;
+  --color-accent-400: #50d8af;
+  --color-accent-500: #50d8af;
   --color-accent-600: #149f7c;
   --color-accent-700: #0f7a60;
 
-  --color-ink: #0a1f44;
+  --color-ink: #0c2e8a;
   --color-muted: #5b6b82;
   --color-line: #e2e8f0;
   --color-canvas: #f7f9fc;
@@ -36,9 +40,10 @@
   html {
     scroll-behavior: smooth;
   }
+
   body {
     @apply font-sans antialiased overflow-x-hidden;
-    color: #0a1f44;
+    color: #0c2e8a;
     background-color: #ffffff;
   }
 }
@@ -83,7 +88,7 @@
 }
 
 .mega-menu::-webkit-scrollbar-thumb:hover {
-  background: #0f3dde;
+  background: #0c2e8a;
 }
 
 /* Mega Menu column scrollbars */
@@ -112,62 +117,63 @@
 }
 
 .mega-scroll::-webkit-scrollbar-thumb:hover {
-  background: #0f3dde;
+  background: #0c2e8a;
 }
 
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white
-           bg-gradient-to-r from-primary-600 to-primary-800 shadow-lg shadow-primary-600/25
-           transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl
-           hover:from-accent-400 hover:to-accent-500 hover:shadow-accent-400/30;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-primary-600 to-primary-800 shadow-lg shadow-primary-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:from-accent-400 hover:to-accent-500 hover:shadow-accent-400/30;
   }
+
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-primary-900
-           bg-gradient-to-r from-accent-400 to-accent-500 shadow-lg shadow-accent-400/25
-           transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:brightness-105;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-primary-900 bg-gradient-to-r from-accent-400 to-accent-500 shadow-lg shadow-accent-400/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:brightness-105;
   }
+
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold
-           border-2 border-primary-600 text-primary-700 bg-white
-           transition-all duration-300 hover:bg-primary-600 hover:text-white hover:-translate-y-0.5;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold border-2 border-primary-600 text-primary-700 bg-white transition-all duration-300 hover:bg-primary-600 hover:text-white hover:-translate-y-0.5;
   }
+
   .btn-ghost-light {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold
-           border border-white/40 text-white bg-white/10 backdrop-blur
-           transition-all duration-300 hover:bg-white hover:text-primary-900 hover:-translate-y-0.5;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold border border-white/40 text-white bg-white/10 backdrop-blur transition-all duration-300 hover:bg-white hover:text-primary-900 hover:-translate-y-0.5;
   }
+
   .card {
-    @apply bg-white rounded-2xl shadow-lg shadow-primary-900/5 border border-slate-100/80
-           transition-all duration-300 hover:shadow-xl;
+    @apply bg-white rounded-2xl shadow-lg shadow-primary-900/5 border border-slate-100/80 transition-all duration-300 hover:shadow-xl;
   }
+
   .glass {
     @apply bg-white/75 backdrop-blur-xl border border-white/50;
   }
+
   .glass-card {
     @apply bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl shadow-xl shadow-primary-900/5;
   }
+
   .section-padding {
     @apply py-16 md:py-20 lg:py-24 px-4 sm:px-6 lg:px-8;
   }
+
   .container-custom {
     @apply max-w-[1440px] mx-auto;
   }
+
   .input-field {
-    @apply w-full px-4 py-3.5 border border-slate-200 rounded-xl bg-white outline-none transition-all duration-200
-           focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500;
+    @apply w-full px-4 py-3.5 border border-slate-200 rounded-xl bg-white outline-none transition-all duration-200 focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500;
   }
+
   .label {
     @apply block text-sm font-semibold text-slate-700 mb-2;
   }
+
   .eyebrow {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.2em]
-           bg-primary-50 text-primary-700 border border-primary-100;
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.2em] bg-primary-50 text-primary-700 border border-primary-100;
   }
+
   .text-gradient {
     @apply bg-gradient-to-r from-primary-600 to-accent-400 bg-clip-text text-transparent;
   }
+
   .section-title {
     @apply text-3xl md:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-primary-900 leading-tight;
   }
@@ -180,7 +186,7 @@
   text-wrap: pretty;
 }
 
-.formatted-body > p {
+.formatted-body>p {
   margin: 0 0 1.15em;
   max-width: 65ch;
   line-height: 1.75;
@@ -190,8 +196,306 @@
   word-wrap: break-word;
 }
 
-.formatted-body > p:last-child {
+.formatted-body>p:last-child {
   margin-bottom: 0;
+}
+
+/* ── Public Website dark mode (`.dark` lives on `.public-shell`, independent of `.admin-shell`) ── */
+.public-shell.dark {
+  color-scheme: dark;
+  background-color: #071124;
+  color: #e2e8f0;
+}
+
+.public-shell.dark .bg-white:not(.logo-light-badge),
+.public-shell.dark .bg-\[\#FFFFFF\]:not(.logo-light-badge) {
+  background-color: #0e1a33;
+}
+
+.public-shell.dark .bg-white\/95:not(.logo-light-badge),
+.public-shell.dark .bg-white\/90:not(.logo-light-badge),
+.public-shell.dark .bg-white\/80:not(.logo-light-badge),
+.public-shell.dark .bg-white\/75:not(.logo-light-badge),
+.public-shell.dark .bg-white\/70:not(.logo-light-badge) {
+  background-color: rgb(14 26 51 / 0.92);
+}
+
+.public-shell.dark .bg-\[\#F8FAFC\],
+.public-shell.dark .bg-\[\#FAF9F6\],
+.public-shell.dark .bg-\[\#FAFAFA\],
+.public-shell.dark .bg-canvas,
+.public-shell.dark .bg-section,
+.public-shell.dark .bg-slate-50,
+.public-shell.dark .bg-gray-50 {
+  background-color: #091326;
+}
+
+.public-shell.dark .bg-slate-50\/80,
+.public-shell.dark .bg-slate-100,
+.public-shell.dark .bg-slate-100\/80,
+.public-shell.dark .bg-gray-100,
+.public-shell.dark .bg-\[\#F3F3F3\] {
+  background-color: #132240;
+}
+
+.public-shell.dark .hover\:bg-\[\#F3F3F3\]:hover,
+.public-shell.dark .hover\:bg-\[\#F8FAFC\]:hover,
+.public-shell.dark .hover\:bg-\[\#EFF6FF\]:hover,
+.public-shell.dark .hover\:bg-\[\#EAF2FF\]:hover,
+.public-shell.dark .hover\:bg-slate-50:hover,
+.public-shell.dark .hover\:bg-slate-100:hover,
+.public-shell.dark .hover\:bg-slate-100\/80:hover,
+.public-shell.dark .hover\:bg-white:hover,
+.public-shell.dark .hover\:bg-primary-50:hover {
+  background-color: #16284a;
+}
+
+.public-shell.dark .bg-gradient-to-br.from-section,
+.public-shell.dark .bg-gradient-to-b.from-canvas,
+.public-shell.dark .bg-gradient-to-br.from-canvas,
+.public-shell.dark .bg-gradient-to-br.from-primary-50,
+.public-shell.dark .bg-gradient-to-b.from-primary-50,
+.public-shell.dark .bg-gradient-to-br.from-blue-50,
+.public-shell.dark .bg-gradient-to-b.from-\[\#F8FAFC\],
+.public-shell.dark .bg-gradient-to-br.from-\[\#F8FAFC\],
+.public-shell.dark .bg-gradient-to-b.from-white,
+.public-shell.dark .bg-gradient-to-br.from-white,
+.public-shell.dark .bg-gradient-to-b.from-slate-50,
+.public-shell.dark .bg-gradient-to-br.from-slate-50,
+.public-shell.dark .bg-gradient-to-br.from-slate-100 {
+  background-image: linear-gradient(135deg, #071124 0%, #0c1b36 55%, #071124 100%);
+}
+
+.public-shell.dark .card {
+  background-color: #0e1a33;
+  border-color: #1e3154;
+  color: #e2e8f0;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.55);
+}
+
+.public-shell.dark .glass,
+.public-shell.dark .glass-card {
+  background-color: rgb(14 26 51 / 0.78);
+  border-color: rgb(148 163 184 / 0.16);
+  color: #e2e8f0;
+}
+
+.public-shell.dark .mega-menu-panel {
+  background: #0c1830;
+  border-color: #1e3154;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.55);
+}
+
+.public-shell.dark .mega-menu,
+.public-shell.dark .mega-scroll {
+  scrollbar-color: #334155 #0c1830;
+}
+
+.public-shell.dark .mega-menu::-webkit-scrollbar-track,
+.public-shell.dark .mega-scroll::-webkit-scrollbar-track {
+  background: #0c1830;
+}
+
+.public-shell.dark .mega-menu::-webkit-scrollbar-thumb,
+.public-shell.dark .mega-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.public-shell.dark .section-title,
+.public-shell.dark .text-primary-900:not(.bg-accent-400):not(.bg-accent-500):not(.btn-accent),
+.public-shell.dark .text-\[\#0c2e8a\],
+.public-shell.dark .text-\[\#0c2e8a\],
+.public-shell.dark .text-ink,
+.public-shell.dark .text-slate-900,
+.public-shell.dark .text-gray-900,
+.public-shell.dark .text-\[\#1E293B\] {
+  color: #f8fafc;
+}
+
+.public-shell.dark .text-slate-800,
+.public-shell.dark .text-gray-800,
+.public-shell.dark .text-slate-700,
+.public-shell.dark .text-gray-700 {
+  color: #e2e8f0;
+}
+
+.public-shell.dark .text-slate-600,
+.public-shell.dark .text-gray-600,
+.public-shell.dark .text-muted {
+  color: #cbd5e1;
+}
+
+.public-shell.dark .text-slate-500,
+.public-shell.dark .text-gray-500 {
+  color: #94a3b8;
+}
+
+.public-shell.dark .text-primary-600,
+.public-shell.dark .text-primary-700,
+.public-shell.dark .text-primary-800,
+.public-shell.dark .text-blue-600,
+.public-shell.dark .text-blue-700,
+.public-shell.dark .text-\[\#0c2e8a\] {
+  color: #60a5fa;
+}
+
+/* Preserve dark readable text on bright accent surfaces & light logo badges */
+.public-shell.dark .bg-accent-400,
+.public-shell.dark .bg-accent-500,
+.public-shell.dark .bg-\[\#50d8af\],
+.public-shell.dark .bg-\[\#50d8af\] .text-\[\#0c2e8a\],
+.public-shell.dark .bg-\[\#50d8af\] .text-\[\#0c2e8a\]\/85,
+.public-shell.dark .btn-accent,
+.public-shell.dark .from-accent-400,
+.public-shell.dark .from-accent-400 .text-primary-900,
+.public-shell.dark .from-accent-400 .text-primary-900\/80,
+.public-shell.dark .from-accent-400 .section-title {
+  color: #0c2e8a;
+}
+
+.public-shell.dark .from-accent-400 input {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.public-shell.dark .logo-light-badge {
+  background-color: #ffffff;
+}
+
+.public-shell.dark .border-slate-100,
+.public-shell.dark .border-slate-200,
+.public-shell.dark .border-slate-200\/80,
+.public-shell.dark .border-slate-200\/90,
+.public-shell.dark .border-slate-300,
+.public-shell.dark .border-gray-100,
+.public-shell.dark .border-gray-200,
+.public-shell.dark .border-\[\#E8E4DF\],
+.public-shell.dark .border-\[\#ECECEC\] {
+  border-color: #1e3154;
+}
+
+.public-shell.dark .ring-white {
+  --tw-ring-color: #0e1a33;
+}
+
+.public-shell.dark .ring-slate-200 {
+  --tw-ring-color: #1e3154;
+}
+
+.public-shell.dark .eyebrow,
+.public-shell.dark .bg-primary-50,
+.public-shell.dark .bg-blue-50,
+.public-shell.dark .bg-blue-50\/60,
+.public-shell.dark .bg-blue-50\/70,
+.public-shell.dark .bg-blue-50\/80,
+.public-shell.dark .bg-blue-50\/90,
+.public-shell.dark .bg-\[\#EFF6FF\] {
+  background-color: rgb(30 64 175 / 0.28);
+  border-color: rgb(96 165 250 / 0.35);
+  color: #93c5fd;
+}
+
+.public-shell.dark .swiper-pagination-bullet {
+  background: #64748b;
+  opacity: 0.6;
+}
+
+.public-shell.dark .swiper-pagination-bullet-active {
+  background: #50d8af !important;
+  opacity: 1;
+}
+
+.public-shell.dark .bg-emerald-50,
+.public-shell.dark .bg-emerald-50\/70 {
+  background-color: rgb(6 78 59 / 0.42);
+  border-color: rgb(52 211 153 / 0.38);
+  color: #6ee7b7;
+}
+
+.public-shell.dark .text-emerald-700,
+.public-shell.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+.public-shell.dark .hover\:bg-blue-100:hover {
+  background-color: rgb(30 64 175 / 0.48);
+}
+
+.public-shell.dark .hover\:bg-emerald-100:hover {
+  background-color: rgb(6 95 70 / 0.6);
+}
+
+.public-shell.dark .bg-amber-50 {
+  background-color: rgb(120 53 15 / 0.35);
+  border-color: rgb(251 191 36 / 0.35);
+  color: #fcd34d;
+}
+
+.public-shell.dark .input-field {
+  background-color: #0b162c;
+  border-color: #233860;
+  color: #f1f5f9;
+}
+
+.public-shell.dark .input-field::placeholder {
+  color: #64748b;
+}
+
+.public-shell.dark .input-field:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.25);
+}
+
+.public-shell.dark .input-field option {
+  background-color: #0e1a33;
+  color: #f1f5f9;
+}
+
+.public-shell.dark .label {
+  color: #cbd5e1;
+}
+
+.public-shell.dark .btn-outline {
+  background-color: transparent;
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.public-shell.dark .btn-outline:hover {
+  background-color: #0c2e8a;
+  border-color: #0c2e8a;
+  color: #ffffff;
+}
+
+.public-shell.dark .rich-html {
+  color: #cbd5e1;
+}
+
+.public-shell.dark .rich-html h1,
+.public-shell.dark .rich-html h2,
+.public-shell.dark .rich-html h3,
+.public-shell.dark .rich-html h4,
+.public-shell.dark .rich-html strong,
+.public-shell.dark .rich-html b {
+  color: #f8fafc;
+}
+
+.public-shell.dark .rich-html a {
+  color: #60a5fa;
+}
+
+.public-shell.dark .rich-html blockquote {
+  background: rgb(30 64 175 / 0.2);
+  color: #cbd5e1;
+}
+
+.public-shell.dark .rich-html code {
+  background: #132240;
+  color: #93c5fd;
+}
+
+.public-shell.dark .rich-html hr {
+  border-top-color: #1e3154;
 }
 
 /* ── Admin dark mode only (`.dark` lives on `.admin-shell`, not the public site) ── */
@@ -237,8 +541,8 @@
 }
 
 .admin-shell.dark .btn-outline:hover {
-  background-color: #2563eb;
-  border-color: #2563eb;
+  background-color: #0c2e8a;
+  border-color: #0c2e8a;
   color: #ffffff;
 }
 
@@ -330,43 +634,78 @@
   border-color: #374151;
 }
 
-.admin-shell.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+.admin-shell.dark .divide-gray-100> :not([hidden])~ :not([hidden]) {
   border-color: #374151;
 }
 
 .swiper-pagination-bullet-active {
-  background: #0f3dde !important;
+  background: #0c2e8a !important;
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-14px);
+  }
 }
+
 .animate-float {
   animation: float 5s ease-in-out infinite;
 }
 
 @keyframes float-soft {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-16px) scale(1.02); }
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-16px) scale(1.02);
+  }
 }
+
 .animate-float-soft {
   animation: float-soft 5.5s ease-in-out infinite;
 }
 
 @keyframes blob {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(24px, -32px) scale(1.06); }
-  66% { transform: translate(-18px, 18px) scale(0.96); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(24px, -32px) scale(1.06);
+  }
+
+  66% {
+    transform: translate(-18px, 18px) scale(0.96);
+  }
 }
+
 .animate-blob {
   animation: blob 14s ease-in-out infinite;
 }
 
 @keyframes glow {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
+
 .animate-glow {
   animation: glow 3s ease-in-out infinite;
 }
@@ -380,11 +719,11 @@
   overflow-wrap: break-word;
 }
 
-.rich-html > *:first-child {
+.rich-html>*:first-child {
   margin-top: 0;
 }
 
-.rich-html > *:last-child {
+.rich-html>*:last-child {
   margin-bottom: 0;
 }
 
@@ -396,7 +735,7 @@
 .rich-html h2,
 .rich-html h3,
 .rich-html h4 {
-  color: #0a1f44;
+  color: #0c2e8a;
   font-weight: 700;
   line-height: 1.3;
   margin: 1.5em 0 0.6em;
@@ -440,14 +779,14 @@
 }
 
 .rich-html a {
-  color: #0f3dde;
+  color: #0c2e8a;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .rich-html a:hover {
-  color: #0c32b8;
+  color: #0c2e8a;
 }
 
 .rich-html ul,
@@ -471,7 +810,7 @@
 }
 
 .rich-html li::marker {
-  color: #0f3dde;
+  color: #0c2e8a;
 }
 
 /* Quill 2: both bullet + numbered lists are <ol><li data-list="…"> */
@@ -528,7 +867,7 @@
 .rich-html blockquote {
   margin: 1.25em 0;
   padding: 0.75em 1em;
-  border-left: 4px solid #2f61f0;
+  border-left: 4px solid #0c2e8a;
   background: #f5f8ff;
   color: #475569;
   font-style: italic;
@@ -590,12 +929,15 @@
 .rich-html .ql-indent-1 {
   padding-left: 1.5rem;
 }
+
 .rich-html .ql-indent-2 {
   padding-left: 3rem;
 }
+
 .rich-html .ql-indent-3 {
   padding-left: 4.5rem;
 }
+
 .rich-html .ql-indent-4 {
   padding-left: 6rem;
 }
@@ -603,9 +945,11 @@
 .rich-html .ql-size-small {
   font-size: 0.875em;
 }
+
 .rich-html .ql-size-large {
   font-size: 1.25em;
 }
+
 .rich-html .ql-size-huge {
   font-size: 1.5em;
 }
@@ -618,9 +962,11 @@
 .rich-html-sm h1 {
   font-size: 1.35rem;
 }
+
 .rich-html-sm h2 {
   font-size: 1.2rem;
 }
+
 .rich-html-sm h3 {
   font-size: 1.05rem;
 }

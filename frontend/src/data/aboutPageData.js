@@ -12,61 +12,62 @@ export const aboutHero = {
     'Delivering innovative software solutions that help businesses grow through technology, automation and digital transformation.',
   image: DEFAULT_HERO,
   floatingStats: [
-    { value: '250+', label: 'Projects' },
+    { value: '80+', label: 'Projects' },
     { value: '98%', label: 'Client Satisfaction' },
-    { value: '12+', label: 'Years Experience' },
+    { value: '14+', label: 'Years Experience' },
   ],
 };
 
 export const aboutNavTabs = [
-  { id: 'overview', label: 'Overview', href: '/about/overview' },
-  { id: 'corporate-info', label: 'Corporate Info', href: '/about/company-info' },
-  { id: 'company-leadership', label: 'Leadership team', href: '/about/company-leadership' },
-  { id: 'leadership', label: 'Our mentors', href: '/about/leadership-team' },
-  { id: 'appz-family', label: 'AppZ Family', href: '/about/appz-family' },
-  { id: 'director', label: 'Founder', href: '/about/founder' },
-  { id: 'awards', label: 'Awards and Participants', href: '/about/awards' },
+  { id: 'overview', label: 'Overview', href: '/about/overview', icon: 'FaCompass' },
+  { id: 'corporate-info', label: 'Corporate Info', href: '/about/company-info', icon: 'FaBuilding' },
+  { id: 'company-leadership', label: 'Leadership team', href: '/about/company-leadership', icon: 'FaUserTie' },
+  { id: 'leadership', label: 'Our mentors', href: '/about/leadership-team', icon: 'FaGraduationCap' },
+  { id: 'appz-family', label: 'AppZ Family', href: '/about/appz-family', icon: 'FaPeopleGroup' },
+  { id: 'director', label: 'Founder', href: '/about/founder', icon: 'FaUserCheck' },
+  { id: 'awards', label: 'Awards and Participants', href: '/about/awards', icon: 'FaTrophy' },
+  { id: 'partners', label: 'Our Partners', href: '/about/partners', icon: 'FaHandshake' },
 ];
 
 export const aboutCoreValues = [
-  { 
-    title: 'Innovation', 
-    desc: 'We embrace new ideas and emerging technologies to build smarter, faster, and future-ready solutions.', 
+  {
+    title: 'Innovation',
+    desc: 'We embrace new ideas and emerging technologies to build smarter, faster, and future-ready solutions.',
     icon: 'FaLightbulb',
     color: 'text-blue-600',
     bg: 'bg-blue-50'
   },
-  { 
-    title: 'Integrity', 
-    desc: 'We operate with honesty, transparency, and ethical responsibility in everything we do.', 
+  {
+    title: 'Integrity',
+    desc: 'We operate with honesty, transparency, and ethical responsibility in everything we do.',
     icon: 'FaShieldHalved',
     color: 'text-green-600',
     bg: 'bg-green-50'
   },
-  { 
-    title: 'Excellence', 
-    desc: 'We are committed to delivering the highest quality through continuous improvement and attention to detail.', 
+  {
+    title: 'Excellence',
+    desc: 'We are committed to delivering the highest quality through continuous improvement and attention to detail.',
     icon: 'FaStar',
     color: 'text-purple-600',
     bg: 'bg-purple-50'
   },
-  { 
-    title: 'Collaboration', 
-    desc: 'We believe in the power of teamwork and partnerships to achieve greater results together.', 
+  {
+    title: 'Collaboration',
+    desc: 'We believe in the power of teamwork and partnerships to achieve greater results together.',
     icon: 'FaUserGroup',
     color: 'text-orange-500',
     bg: 'bg-orange-50'
   },
-  { 
-    title: 'Customer Success', 
-    desc: "Our clients' success is our success. We build solutions that create real impact and long-term value.", 
+  {
+    title: 'Customer Success',
+    desc: "Our clients' success is our success. We build solutions that create real impact and long-term value.",
     icon: 'FaRocket',
     color: 'text-blue-500',
     bg: 'bg-blue-50'
   },
-  { 
-    title: 'Continuous Improvement', 
-    desc: 'We learn, adapt, and evolve constantly to stay ahead and deliver lasting value to our clients.', 
+  {
+    title: 'Continuous Improvement',
+    desc: 'We learn, adapt, and evolve constantly to stay ahead and deliver lasting value to our clients.',
     icon: 'FaArrowTrendUp',
     color: 'text-green-500',
     bg: 'bg-green-50'
@@ -74,11 +75,11 @@ export const aboutCoreValues = [
 ];
 
 export const aboutStatsDefault = [
-  { value: 250, suffix: '+', label: 'Projects Delivered', icon: 'FaProjectDiagram' },
+  { value: 80, suffix: '+', label: 'Projects Delivered', icon: 'FaProjectDiagram' },
   { value: 98, suffix: '%', label: 'Client Satisfaction', icon: 'FaFaceSmile' },
-  { value: 12, suffix: '+', label: 'Years Experience', icon: 'FaClock' },
-  { value: 20, suffix: '+', label: 'Countries Served', icon: 'FaGlobe' },
-  { value: 100, suffix: '+', label: 'Enterprise Clients', icon: 'FaBuilding' },
+  { value: 14, suffix: '+', label: 'Years Experience', icon: 'FaClock' },
+  { value: 12, suffix: '+', label: 'Countries Served', icon: 'FaGlobe' },
+  { value: 50, suffix: '+', label: 'Enterprise Clients', icon: 'FaBuilding' },
 ];
 
 export const aboutJourneyDefault = [
@@ -104,7 +105,7 @@ export const aboutGlobalPresence = {
 
 export const aboutTechStack = [
   { name: 'React', color: '#61DAFB', icon: 'SiReact' },
-  { name: 'Next.js', color: '#0A1F44', icon: 'SiNextdotjs' },
+  { name: 'Next.js', color: '#0c2e8a', icon: 'SiNextdotjs' },
   { name: 'Node.js', color: '#339933', icon: 'SiNodedotjs' },
   { name: 'Express', color: '#000000', icon: 'SiExpress' },
   { name: 'Laravel', color: '#FF2D20', icon: 'SiLaravel' },

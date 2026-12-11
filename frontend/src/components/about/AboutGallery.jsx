@@ -9,8 +9,8 @@ export default function AboutGallery({ gallery = [] }) {
     <section className="section-padding bg-[#F8FAFC]">
       <div className="container-custom">
         <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">Company Culture</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">Life at AppZ Makers</h2>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0c2e8a]">Company Culture</p>
+          <h2 className="mt-2 text-3xl font-bold text-[#0c2e8a] sm:text-4xl">Life at AppZ Makers</h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -31,7 +31,7 @@ export default function AboutGallery({ gallery = [] }) {
                 loading="lazy"
                 className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44]/80 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0c2e8a]/80 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 p-4 text-white">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#34D399]">{item.category}</p>
                 <h3 className="font-bold">{item.title}</h3>

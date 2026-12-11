@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaCheck, FaXmark } from 'react-icons/fa6';
 import { publicApi } from '../../api/services';
+import HumanVerification from '../ui/HumanVerification';
 import { getApiErrorMessage, isValidEmail, EMAIL_HELP } from '../../utils/apiError';
 import {
   COUNTRY_PHONE_OPTIONS,
@@ -40,6 +41,8 @@ export default function ProductRequestFormModal({
   const [emailVerified, setEmailVerified] = useState(false);
   const [emailVerificationToken, setEmailVerificationToken] = useState('');
   const [otp, setOtp] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileRef = useRef(null);
   const [success, setSuccess] = useState(null);
 
   const [country, setCountry] = useState('');
@@ -59,6 +62,8 @@ export default function ProductRequestFormModal({
     setEmailVerified(false);
     setEmailVerificationToken('');
     setOtp('');
+    setTurnstileToken('');
+    turnstileRef.current?.reset();
     setCountry('');
     setFullName('');
     setEmail('');
@@ -131,6 +136,10 @@ export default function ProductRequestFormModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!turnstileToken) {
+      toast.error('Please complete human verification.');
+      return;
+    }
     if (!emailVerified || !emailVerificationToken) {
       toast.error('Verify your email before submitting.');
       return;
@@ -175,11 +184,16 @@ export default function ProductRequestFormModal({
         companyDetails: companyDetails.trim(),
         address: address.trim(),
         emailVerificationToken,
+        turnstileToken,
       });
       setSuccess(res?.data || res);
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
       toast.success('Request submitted successfully.');
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Could not submit request.'));
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
     } finally {
       setLoading(false);
     }
@@ -377,9 +391,17 @@ export default function ProductRequestFormModal({
                 )}
               </div>
 
+              <HumanVerification
+                ref={turnstileRef}
+                onVerify={(token) => setTurnstileToken(token)}
+                onExpire={() => setTurnstileToken('')}
+                onError={() => setTurnstileToken('')}
+                className="my-2"
+              />
+
               <button
                 type="submit"
-                disabled={loading || !emailVerified}
+                disabled={loading || !emailVerified || !turnstileToken}
                 className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? 'Submitting…' : meta.submitLabel}

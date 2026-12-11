@@ -85,14 +85,14 @@ function PersonCard({ name, position, photo, badge, delay = 0 }) {
           </div>
         )}
         {badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-[#0F4ED8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+          <span className="absolute left-3 top-3 rounded-full bg-[#0c2e8a] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">
             {badge}
           </span>
         )}
       </div>
       <div className="p-5">
-        <h3 className="font-bold text-[#0A1F44]">{name}</h3>
-        <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{position}</p>
+        <h3 className="font-bold text-[#0c2e8a]">{name}</h3>
+        <p className="mt-1 text-sm font-semibold text-[#0c2e8a]">{position}</p>
       </div>
     </motion.article>
   );
@@ -149,8 +149,8 @@ function MentorCard({ mentor, delay = 0, profileBasePath = '/about/leadership-te
               {typedRole}
             </p>
           ) : null}
-          <h3 className={`text-lg font-bold text-[#0A1F44] ${typedRole ? 'mt-1.5' : ''}`}>{name}</h3>
-          {showPosition ? <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{positionText}</p> : null}
+          <h3 className={`text-lg font-bold text-[#0c2e8a] ${typedRole ? 'mt-1.5' : ''}`}>{name}</h3>
+          {showPosition ? <p className="mt-1 text-sm font-semibold text-[#0c2e8a]">{positionText}</p> : null}
         </div>
       </Link>
     </motion.div>
@@ -190,7 +190,7 @@ export function AboutMentorProfile({
       <div className="container-custom">
         <Link
           to={listPath}
-          className="inline-flex items-center text-sm font-semibold text-[#0F4ED8] hover:underline"
+          className="inline-flex items-center text-sm font-semibold text-[#0c2e8a] hover:underline"
         >
           ← {listLabel}
         </Link>
@@ -208,18 +208,18 @@ export function AboutMentorProfile({
             </div>
             <div className="flex min-w-0 flex-col justify-center p-6 sm:p-10">
               {typedRole ? (
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0c2e8a]">
                   {typedRole}
                 </p>
               ) : showTopics ? (
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0c2e8a]">
                   {eyebrow}
                 </p>
               ) : null}
-              <h1 className={`text-3xl font-bold text-[#0A1F44] sm:text-4xl ${typedRole || showTopics ? 'mt-2' : ''}`}>
+              <h1 className={`text-3xl font-bold text-[#0c2e8a] sm:text-4xl ${typedRole || showTopics ? 'mt-2' : ''}`}>
                 {name}
               </h1>
-              {showPosition ? <p className="mt-2 text-base font-semibold text-[#0F4ED8]">{position}</p> : null}
+              {showPosition ? <p className="mt-2 text-base font-semibold text-[#0c2e8a]">{position}</p> : null}
               {showTopics && topics.length > 0 ? (
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Mentorship topics</p>
@@ -246,7 +246,7 @@ export function AboutMentorProfile({
                         target="_blank"
                         rel="noreferrer"
                         aria-label={item.label}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-[#0A1F44] transition hover:border-[#0F4ED8] hover:text-[#0F4ED8]"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-[#0c2e8a] transition hover:border-[#0c2e8a] hover:text-[#0c2e8a]"
                       >
                         <Icon />
                       </a>
@@ -260,7 +260,7 @@ export function AboutMentorProfile({
 
         {message ? (
           <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-2xl font-bold text-[#0A1F44]">About</h2>
+            <h2 className="text-2xl font-bold text-[#0c2e8a]">About</h2>
             <FormattedText
               className="mt-5 text-base leading-relaxed text-slate-600"
               text={message}
@@ -270,23 +270,23 @@ export function AboutMentorProfile({
 
         {(mentor.email || mentor.phone || mentor.location) && (
           <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-2xl font-bold text-[#0A1F44]">Contact details</h2>
+            <h2 className="text-2xl font-bold text-[#0c2e8a]">Contact details</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {mentor.email ? (
                 <a href={mailHref} className="flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]"><FaEnvelope /></span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0c2e8a]"><FaEnvelope /></span>
                   <span className="text-sm text-slate-600">{mentor.email}</span>
                 </a>
               ) : null}
               {mentor.phone ? (
                 <a href={phoneHref} className="flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]"><FaPhone /></span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0c2e8a]"><FaPhone /></span>
                   <span className="text-sm text-slate-600">{mentor.phone}</span>
                 </a>
               ) : null}
               {mentor.location ? (
                 <div className="flex items-center gap-3 rounded-xl p-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0F4ED8]"><FaLocationDot /></span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0c2e8a]"><FaLocationDot /></span>
                   <span className="text-sm text-slate-600">{mentor.location}</span>
                 </div>
               ) : null}
@@ -297,16 +297,16 @@ export function AboutMentorProfile({
         {education.length > 0 && (
           <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
             <div className="mb-6 flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0c2e8a]">
                 <FaGraduationCap />
               </span>
-              <h2 className="text-2xl font-bold text-[#0A1F44]">Education qualification</h2>
+              <h2 className="text-2xl font-bold text-[#0c2e8a]">Education qualification</h2>
             </div>
             <ol className="relative space-y-6 border-l border-slate-200 pl-6">
               {education.map((item, index) => (
                 <li key={`${item.degree}-${index}`}>
-                  <p className="font-bold text-[#0A1F44]">{item.degree}</p>
-                  <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">
+                  <p className="font-bold text-[#0c2e8a]">{item.degree}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#0c2e8a]">
                     {[item.institution, item.year].filter(Boolean).join(' · ')}
                   </p>
                   {item.description ? <p className="mt-2 text-sm text-slate-600">{item.description}</p> : null}
@@ -319,16 +319,16 @@ export function AboutMentorProfile({
         {achievements.length > 0 && (
           <section className="mx-auto mt-6 max-w-4xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
             <div className="mb-6 flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0F4ED8]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0c2e8a]">
                 <FaTrophy />
               </span>
-              <h2 className="text-2xl font-bold text-[#0A1F44]">Achievements</h2>
+              <h2 className="text-2xl font-bold text-[#0c2e8a]">Achievements</h2>
             </div>
             <ul className="space-y-4">
               {achievements.map((item, index) => (
                 <li key={`${item.title}-${index}`} className="rounded-2xl bg-[#F8FAFC] p-4">
-                  <p className="font-bold text-[#0A1F44]">{item.title}</p>
-                  {item.year ? <p className="mt-1 text-sm font-semibold text-[#0F4ED8]">{item.year}</p> : null}
+                  <p className="font-bold text-[#0c2e8a]">{item.title}</p>
+                  {item.year ? <p className="mt-1 text-sm font-semibold text-[#0c2e8a]">{item.year}</p> : null}
                   {item.description ? <p className="mt-2 text-sm text-slate-600">{item.description}</p> : null}
                 </li>
               ))}
@@ -384,7 +384,7 @@ export default function AboutLeadership({
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#34D399]">
             {badge}
           </p>
-          <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold text-[#0c2e8a] sm:text-4xl">
             {title}
           </h2>
         </div>
@@ -399,7 +399,7 @@ export default function AboutLeadership({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label="Search teams"
-                className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-[#0A1F44] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0F4ED8] focus:ring-2 focus:ring-[#0F4ED8]/15"
+                className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-[#0c2e8a] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0c2e8a] focus:ring-2 focus:ring-[#0c2e8a]/15"
               />
             </div>
           </div>
@@ -416,7 +416,7 @@ export default function AboutLeadership({
               if (!people.length) return null;
               return (
                 <div key={group.value}>
-                  <h3 className="mb-5 text-xl font-bold text-[#0A1F44]">{group.label}</h3>
+                  <h3 className="mb-5 text-xl font-bold text-[#0c2e8a]">{group.label}</h3>
                   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {people.map((person, i) => (
                       <MentorCard
@@ -456,20 +456,37 @@ export default function AboutLeadership({
                 >
                   <Link
                     to={`/about/appz-family/${t.slug || t.id}`}
-                    className="group flex h-full flex-col items-center rounded-2xl border border-slate-100 bg-white p-6 text-center shadow-lg shadow-primary-900/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                    className="group relative flex h-full flex-col items-center justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-md transition-all duration-300 hover:-translate-y-2 hover:border-blue-400/60 hover:shadow-2xl hover:shadow-blue-900/10"
                   >
-                    {logo ? (
-                      <img
-                        src={logo}
-                        alt=""
-                        className="h-24 w-24 rounded-2xl border border-slate-100 object-cover shadow-sm"
-                      />
-                    ) : (
-                      <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 text-3xl font-bold text-slate-400">
-                        {(t.name || '?').charAt(0).toUpperCase()}
+                    <div className="w-full flex flex-col items-center">
+                      {logo ? (
+                        <div className="flex h-36 w-36 sm:h-44 sm:w-44 shrink-0 items-center justify-center overflow-hidden rounded-3xl border-2 border-slate-100 bg-white p-3.5 shadow-xl shadow-slate-200/60 transition-transform duration-500 group-hover:scale-105 group-hover:border-blue-100 mb-6">
+                          <img
+                            src={logo}
+                            alt=""
+                            className="h-full w-full rounded-2xl object-contain object-center"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-36 w-36 sm:h-44 sm:w-44 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0c2e8a] via-blue-600 to-indigo-800 text-6xl sm:text-7xl font-bold text-white shadow-2xl shadow-blue-500/30 transition-transform duration-500 group-hover:scale-105 mb-6">
+                          <FaUsers />
+                        </div>
+                      )}
+                      <h3 className="text-2xl font-extrabold text-[#0c2e8a] group-hover:text-[#0c2e8a] transition-colors">{t.name}</h3>
+                      {t.description && (
+                        <p className="mt-3 text-sm leading-relaxed text-slate-500 line-clamp-3 max-w-sm">
+                          {t.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {t.lead_name && (
+                      <div className="mt-6 flex w-full justify-center border-t border-slate-100 pt-4">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/60">
+                          Lead: <span className="font-bold text-slate-900">{t.lead_name}</span>
+                        </span>
                       </div>
                     )}
-                    <h3 className="mt-4 text-lg font-bold text-[#0A1F44]">{t.name}</h3>
                   </Link>
                 </motion.div>
               );
@@ -494,7 +511,7 @@ export default function AboutLeadership({
                         />
                       ) : null}
                       <div>
-                        <h3 className="text-xl font-bold text-[#0A1F44] sm:text-2xl">{t.name}</h3>
+                        <h3 className="text-xl font-bold text-[#0c2e8a] sm:text-2xl">{t.name}</h3>
                         {t.description ? (
                           <p className="mt-1 max-w-2xl text-sm text-slate-600">{t.description}</p>
                         ) : null}
@@ -506,7 +523,7 @@ export default function AboutLeadership({
                           <Link
                             key={`svc-${s.id}`}
                             to={s.slug ? `/services/${s.slug}` : '/services'}
-                            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-[#0F4ED8] hover:text-[#0F4ED8]"
+                            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-[#0c2e8a] hover:text-[#0c2e8a]"
                           >
                             {s.title}
                           </Link>

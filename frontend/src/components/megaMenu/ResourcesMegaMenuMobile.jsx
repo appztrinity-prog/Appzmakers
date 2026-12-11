@@ -6,7 +6,7 @@ import DynamicIcon from '../ui/DynamicIcon';
 import { useResourcesMegaMenu } from '../../hooks/useResourcesMegaMenu';
 
 export function ResourcesMegaMenuAccordion({ onClose }) {
-  const { categories, quickLinks, isLoading } = useResourcesMegaMenu();
+  const { categories, isLoading } = useResourcesMegaMenu();
   const [expanded, setExpanded] = useState(categories[0]?.id);
 
   useEffect(() => {
@@ -67,20 +67,13 @@ export function ResourcesMegaMenuAccordion({ onClose }) {
           </div>
         );
       })}
-      <div className="flex flex-wrap gap-3 pt-3">
-        {quickLinks.map((l) => (
-          <Link key={l.label} to={l.path} onClick={onClose} className="text-sm font-semibold text-primary-600">
-            {l.label}
-          </Link>
-        ))}
-      </div>
     </div>
   );
 }
 
 /** Mobile side drawer — white panel only, no page dim / backdrop */
 export function ResourcesMegaMenuMobileDrawer({ open, onClose }) {
-  const { categories, quickLinks, isLoading } = useResourcesMegaMenu();
+  const { categories, isLoading } = useResourcesMegaMenu();
   const [expanded, setExpanded] = useState(categories[0]?.id);
   const panelRef = useRef(null);
 
@@ -175,21 +168,6 @@ export function ResourcesMegaMenuMobileDrawer({ open, onClose }) {
                 </div>
               );
             })}
-
-            {quickLinks.length > 0 && (
-              <div className="mt-6 grid grid-cols-2 gap-2">
-                {quickLinks.map((l) => (
-                  <Link
-                    key={l.label}
-                    to={l.path}
-                    onClick={onClose}
-                    className="rounded-xl bg-primary-50 px-3 py-2.5 text-center text-xs font-bold text-primary-700"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
-              </div>
-            )}
           </div>
         </motion.div>
       )}

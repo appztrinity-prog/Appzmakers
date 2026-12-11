@@ -38,11 +38,8 @@ function toForm(row) {
     company: row.company || row.companyName || '',
     position: row.position || row.designation || '',
     photo: row.photo || row.clientPhoto || '',
-    company_logo: row.company_logo || row.companyLogo || '',
     rating: row.rating || 5,
     review: row.review || row.testimonial || '',
-    country: row.country || '',
-    project_name: row.project_name || row.projectName || '',
     is_featured: !!(row.is_featured ?? row.isFeatured),
     status: row.status || 'published',
   };
@@ -310,9 +307,6 @@ export default function AdminTestimonials() {
               <span className={`rounded-full px-2.5 py-0.5 font-semibold ${STATUS_STYLES[viewItem.status] || STATUS_STYLES.pending}`}>
                 {formatStatus(viewItem.status)}
               </span>
-              {viewItem.project_name && (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600">{viewItem.project_name}</span>
-              )}
             </div>
             <div className="flex gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
               <button type="button" className="btn-outline flex-1" onClick={() => setViewItem(null)}>Close</button>

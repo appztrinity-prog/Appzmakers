@@ -42,7 +42,7 @@ export function resolveTechnologyItems(names = []) {
     items.push(
       match
         ? { ...match, name }
-        : { name, icon: FaCode, color: '#0A1F44' }
+        : { name, icon: FaCode, color: '#0c2e8a' }
     );
   });
 

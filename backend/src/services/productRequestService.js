@@ -161,7 +161,7 @@ class ProductRequestService {
     await notificationRepo.createNotification({
       type: NOTIFICATION_TYPE.PRODUCT_REQUEST,
       title: `${requestTypeLabel(requestType)} — ${withRelations.requestNumber}`,
-      message: `${fullName} submitted ${requestTypeLabel(requestType).toLowerCase()} for ${withRelations.product?.name || 'product'}.`,
+      message: `${fullName} submitted ${requestTypeLabel(requestType).toLowerCase()} for ${withRelations.product?.title || withRelations.product?.name || 'product'}.`,
       entityType: 'ProductRequest',
       entityId: withRelations.id,
       isRead: false,
@@ -183,7 +183,11 @@ class ProductRequestService {
       fullName: withRelations.fullName,
       email: withRelations.email,
       product: withRelations.product
-        ? { id: withRelations.product.id, name: withRelations.product.name }
+        ? {
+            id: withRelations.product.id,
+            name: withRelations.product.title || withRelations.product.name,
+            title: withRelations.product.title || withRelations.product.name,
+          }
         : null,
       createdAt: withRelations.createdAt,
     };

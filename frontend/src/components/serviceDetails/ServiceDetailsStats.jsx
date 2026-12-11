@@ -36,7 +36,7 @@ export default function ServiceDetailsStats({ stats }) {
   if (!stats?.length) return null;
 
   return (
-    <section className="bg-[#0A1F44] py-16 md:py-20">
+    <section className="bg-[#0c2e8a] py-16 md:py-20">
       <div ref={ref} className="container-custom grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
         {stats.map((stat, index) => (
           <motion.div

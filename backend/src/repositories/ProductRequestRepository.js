@@ -14,7 +14,7 @@ class ProductRequestRepository extends BaseRepository {
       {
         model: Product,
         as: 'product',
-        attributes: ['id', 'name', 'slug'],
+        attributes: ['id', 'title', 'slug', ['title', 'name']],
         required: false,
       },
     ];

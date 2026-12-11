@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
-import CountrySelect from '../../components/ui/CountrySelect';
+import CreatableSelect from './CreatableSelect';
 import LocationAutocomplete from '../../components/ui/LocationAutocomplete';
 import ShortDescriptionField from './ShortDescriptionField';
+import { adminApi, publicApi } from '../../api/services';
+import { COUNTRY_PHONE_OPTIONS } from '../../utils/countryOptions';
 import {
   SHORT_DESCRIPTION_MAX_WORDS,
   countWords,
@@ -107,6 +110,139 @@ export default function EventFormModal({
 }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
+  const queryClient = useQueryClient();
+
+  const [customCountries, setCustomCountries] = useState(() => {
+    try {
+      const stored = localStorage.getItem('appz_custom_countries');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const { data: countriesRes } = useQuery({
+    queryKey: ['admin-countries-list'],
+    queryFn: () => publicApi.getCountries({ limit: 150 }),
+    enabled: open,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const countryOptions = useMemo(() => {
+    const map = new Map();
+
+    // Standard country phone options as base
+    (COUNTRY_PHONE_OPTIONS || []).forEach((c) => {
+      if (c.name && c.name !== 'Other country') {
+        const trimmed = c.name.trim();
+        map.set(trimmed.toLowerCase(), {
+          value: trimmed,
+          label: trimmed,
+          isDeletable: false,
+        });
+      }
+    });
+
+    // Database registered countries
+    (countriesRes?.data || []).forEach((c) => {
+      if (c.countryName && typeof c.countryName === 'string') {
+        const trimmed = c.countryName.trim();
+        const lower = trimmed.toLowerCase();
+        const hasManagers = (c.managers && c.managers.length > 0) || (c.managerCount > 0);
+        map.set(lower, {
+          value: trimmed,
+          label: trimmed,
+          countryId: c.id,
+          isDeletable: !hasManagers,
+        });
+      }
+    });
+
+    // Custom added countries from local storage
+    customCountries.forEach((name) => {
+      if (name && typeof name === 'string' && name.trim()) {
+        const trimmed = name.trim();
+        const lower = trimmed.toLowerCase();
+        if (!map.has(lower)) {
+          map.set(lower, {
+            value: trimmed,
+            label: trimmed,
+            isDeletable: true,
+          });
+        }
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [countriesRes, customCountries]);
+
+  const handleSelectCountry = (val) => {
+    setField('country', val);
+    if (val && !customCountries.includes(val)) {
+      const updated = [...customCountries, val];
+      setCustomCountries(updated);
+      try {
+        localStorage.setItem('appz_custom_countries', JSON.stringify(updated));
+      } catch (e) {
+        /* ignore */
+      }
+    }
+  };
+
+  const handleEditCountry = async (opt, newName) => {
+    if (!newName || !newName.trim()) return;
+    const trimmed = newName.trim();
+    const oldVal = opt.value;
+
+    if (opt.countryId) {
+      try {
+        await adminApi.crud('countries').update(opt.countryId, { countryName: trimmed });
+        queryClient.invalidateQueries({ queryKey: ['admin-countries-list'] });
+      } catch (err) {
+        console.error('Failed to update country in database:', err);
+      }
+    }
+
+    const updated = customCountries.map((c) =>
+      c.toLowerCase() === oldVal.toLowerCase() ? trimmed : c
+    );
+    if (!updated.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      updated.push(trimmed);
+    }
+    setCustomCountries(updated);
+    try {
+      localStorage.setItem('appz_custom_countries', JSON.stringify(updated));
+    } catch (e) {
+      /* ignore */
+    }
+
+    if (form.country && form.country.toLowerCase() === oldVal.toLowerCase()) {
+      setField('country', trimmed);
+    }
+  };
+
+  const handleDeleteCountry = async (opt) => {
+    if (opt.countryId) {
+      try {
+        await adminApi.crud('countries').delete(opt.countryId);
+        queryClient.invalidateQueries({ queryKey: ['admin-countries-list'] });
+      } catch (err) {
+        console.error('Failed to delete country from database:', err);
+      }
+    }
+    const updated = customCountries.filter(
+      (item) => item.toLowerCase() !== opt.value.toLowerCase()
+    );
+    setCustomCountries(updated);
+    try {
+      localStorage.setItem('appz_custom_countries', JSON.stringify(updated));
+    } catch (e) {
+      /* ignore */
+    }
+    if (form.country && form.country.toLowerCase() === opt.value.toLowerCase()) {
+      setField('country', '');
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -337,11 +473,16 @@ export default function EventFormModal({
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="evt-country">Country</FieldLabel>
-                <CountrySelect
+                <CreatableSelect
                   id="evt-country"
+                  label="Country"
                   value={form.country || ''}
-                  onChange={(val) => setField('country', val)}
+                  onChange={handleSelectCountry}
+                  options={countryOptions}
+                  onEditOption={handleEditCountry}
+                  onDeleteOption={handleDeleteCountry}
+                  placeholder="Select or type country..."
+                  newOptionPrompt="Add new country"
                 />
               </div>
               <div>

@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
 import ConsultationRepository from '../repositories/ConsultationRepository.js';
 import CountryRepository from '../repositories/CountryRepository.js';
@@ -87,6 +88,18 @@ const formatPublicStatus = (record) => {
 
 const buildBookingNumber = (year, sequence) =>
   `CONS-${year}-${String(sequence).padStart(6, '0')}`;
+
+const formatTimeLabel = (timeStr) => {
+  if (!timeStr) return '';
+  const [hStr, mStr] = String(timeStr).split(':');
+  let h = parseInt(hStr, 10);
+  if (isNaN(h)) return timeStr;
+  const m = mStr || '00';
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  if (h === 0) h = 12;
+  else if (h > 12) h -= 12;
+  return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+};
 
 const normalizePhoneForWhatsApp = (phone) => {
   if (!phone) return null;
@@ -1132,6 +1145,217 @@ class ConsultationService {
     });
 
     return [header.join(','), ...rows].join('\n');
+  }
+
+  async getPublicConsultants(query = {}) {
+    const { Country, CountryManager } = getModels();
+    const where = { isActive: true };
+    if (query.countryId) {
+      where.countryId = parseInt(query.countryId, 10);
+    }
+    const managers = await CountryManager.findAll({
+      where,
+      include: [
+        {
+          model: Country,
+          as: 'country',
+          attributes: [
+            'id',
+            'countryName',
+            'countryCode',
+            'timezone',
+            'currency',
+            'language',
+            'isActive',
+          ],
+        },
+      ],
+      order: [
+        ['is_primary', 'DESC'],
+        ['manager_name', 'ASC'],
+      ],
+    });
+
+    return managers.map((m) => {
+      const data = typeof m.toJSON === 'function' ? m.toJSON() : m;
+      return {
+        id: data.id,
+        managerName: data.managerName,
+        designation: data.designation,
+        profileImage: data.profileImage,
+        isPrimary: data.isPrimary,
+        countryId: data.countryId,
+        country: data.country
+          ? {
+              id: data.country.id,
+              countryName: data.country.countryName,
+              countryCode: data.country.countryCode,
+              timezone: data.country.timezone,
+              currency: data.country.currency,
+              language: data.country.language,
+            }
+          : null,
+      };
+    });
+  }
+
+  async getConsultantAvailability(query = {}) {
+    const { CountryManager, Country, ConsultationBooking } = getModels();
+    const { managerId, countryId, startDate, days = 7 } = query;
+    const numDays = Math.min(14, Math.max(1, parseInt(days, 10) || 7));
+
+    let manager = null;
+    if (managerId) {
+      manager = await CountryManager.findOne({
+        where: { id: parseInt(managerId, 10), isActive: true },
+        include: [{ model: Country, as: 'country' }],
+      });
+    } else if (countryId) {
+      manager = await CountryManager.findOne({
+        where: { countryId: parseInt(countryId, 10), isActive: true },
+        order: [['is_primary', 'DESC'], ['id', 'ASC']],
+        include: [{ model: Country, as: 'country' }],
+      });
+    }
+
+    // Build 7-day date list starting from today (or startDate)
+    const start = startDate ? new Date(startDate) : new Date();
+    const dateList = [];
+    for (let i = 0; i < numDays; i++) {
+      const d = new Date(start);
+      d.setDate(d.getDate() + i);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      dateList.push(`${y}-${m}-${day}`);
+    }
+
+    // Fetch existing booked slots for this manager across the 7 days
+    const bookedMap = new Set();
+    if (manager) {
+      const bookings = await ConsultationBooking.findAll({
+        where: {
+          managerId: manager.id,
+          preferredDate: { [Op.in]: dateList },
+          status: {
+            [Op.notIn]: [
+              CONSULTATION_STATUS.CANCELLED,
+              CONSULTATION_STATUS.NO_SHOW,
+            ],
+          },
+        },
+        attributes: ['preferredDate', 'preferredTime'],
+      });
+      bookings.forEach((b) => {
+        const timeKey = String(b.preferredTime || '').trim();
+        bookedMap.add(`${b.preferredDate}_${timeKey}`);
+      });
+    }
+
+    let scheduleConfig = null;
+    if (manager?.availableSchedule) {
+      try {
+        scheduleConfig =
+          typeof manager.availableSchedule === 'string'
+            ? JSON.parse(manager.availableSchedule)
+            : manager.availableSchedule;
+      } catch {
+        scheduleConfig = null;
+      }
+    }
+
+    const todayDate = new Date();
+    const todayStr = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
+    const nowHour = todayDate.getHours();
+
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const resultDays = dateList.map((dateStr) => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const dayOfWeek = dateObj.getDay();
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
+      const isToday = dateStr === todayStr;
+      const dayName = dayNames[dayOfWeek];
+      const dayKey = dayName.toLowerCase();
+      const dayConfig = scheduleConfig ? scheduleConfig[dayKey] : null;
+
+      // If a consultant has an availableSchedule configured, only enable if explicitly enabled
+      const isDayEnabled = dayConfig ? Boolean(dayConfig.enabled) : false;
+
+      // ONLY use slots explicitly added by the admin. No default times!
+      let candidateSlots = [];
+      if (isDayEnabled && dayConfig && Array.isArray(dayConfig.slots) && dayConfig.slots.length > 0) {
+        candidateSlots = dayConfig.slots.map((s) => {
+          if (typeof s === 'string') {
+            return { time: s, label: formatTimeLabel(s) };
+          }
+          return { time: s.time, label: s.label || formatTimeLabel(s.time) };
+        });
+      }
+
+      const slots = candidateSlots.map((slot) => {
+        const slotHour = parseInt(slot.time.split(':')[0], 10);
+        const isBooked = bookedMap.has(`${dateStr}_${slot.time}`);
+        const isPast = isToday && slotHour <= nowHour;
+        const available = isDayEnabled && !isBooked && !isPast;
+
+        let reason = null;
+        if (!isDayEnabled) {
+          reason = 'off';
+        } else if (isBooked) {
+          reason = 'booked';
+        } else if (isPast) {
+          reason = 'past';
+        }
+
+        return {
+          time: slot.time,
+          label: slot.label,
+          available,
+          reason,
+        };
+      });
+
+      return {
+        date: dateStr,
+        dayName,
+        dayShort: dayName.slice(0, 3),
+        dayNumber: String(d),
+        month: monthNames[m - 1],
+        isWeekend,
+        isOff: !isDayEnabled || slots.length === 0,
+        isToday,
+        availableCount: slots.filter((s) => s.available).length,
+        slots,
+      };
+    });
+
+    return {
+      manager: manager
+        ? {
+            id: manager.id,
+            managerName: manager.managerName,
+            designation: manager.designation,
+            profileImage: manager.profileImage,
+            availableSchedule: scheduleConfig,
+            isPrimary: manager.isPrimary,
+            profileImage: manager.profileImage,
+            isPrimary: manager.isPrimary,
+            country: manager.country
+              ? {
+                  id: manager.country.id,
+                  countryName: manager.country.countryName,
+                  countryCode: manager.country.countryCode,
+                  timezone: manager.country.timezone,
+                  currency: manager.country.currency,
+                }
+              : null,
+          }
+        : null,
+      days: resultDays,
+    };
   }
 }
 

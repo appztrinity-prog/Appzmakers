@@ -6,6 +6,7 @@ import {
 } from '../controllers/productRequestController.js';
 import { validate } from '../middlewares/validationMiddleware.js';
 import { formRateLimiter, authRateLimiter } from '../middlewares/rateLimiter.js';
+import { requireTurnstile } from '../middlewares/turnstileMiddleware.js';
 import {
   sendProductRequestOtpValidator,
   verifyProductRequestOtpValidator,
@@ -33,6 +34,7 @@ router.post(
 router.post(
   '/',
   formRateLimiter,
+  requireTurnstile,
   submitProductRequestValidator,
   validate,
   submitProductRequest

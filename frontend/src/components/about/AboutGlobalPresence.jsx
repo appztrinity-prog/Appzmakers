@@ -21,8 +21,8 @@ export default function AboutGlobalPresence() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0F4ED8]">Global Presence</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#0A1F44] sm:text-4xl">Delivering across continents</h2>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0c2e8a]">Global Presence</p>
+          <h2 className="mt-2 text-3xl font-bold text-[#0c2e8a] sm:text-4xl">Delivering across continents</h2>
           <p className="mt-4 text-slate-600">
             AppZ Makers partners with enterprises worldwide through distributed teams, regional support,
             and consistent engineering standards.
@@ -34,7 +34,7 @@ export default function AboutGlobalPresence() {
               return (
                 <div key={m.key} className="rounded-2xl border border-slate-100 bg-[#F8FAFC] p-4">
                   <Icon className="text-[#34D399]" />
-                  <p className="mt-2 text-2xl font-bold text-[#0A1F44]">{data[m.key]}+</p>
+                  <p className="mt-2 text-2xl font-bold text-[#0c2e8a]">{data[m.key]}+</p>
                   <p className="text-sm text-slate-500">{m.label}</p>
                 </div>
               );
@@ -57,7 +57,7 @@ export default function AboutGlobalPresence() {
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {data.highlights.map((h) => (
               <div key={h.label} className="rounded-xl bg-white/80 p-3 text-center backdrop-blur">
-                <p className="text-sm font-bold text-[#0F4ED8]">{h.label}</p>
+                <p className="text-sm font-bold text-[#0c2e8a]">{h.label}</p>
                 <p className="mt-1 text-xs text-slate-500">{h.desc}</p>
               </div>
             ))}

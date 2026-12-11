@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { publicApi } from '../api/services';
 
 /** Max main categories shown in the Services mega menu */
-export const MEGA_MENU_SERVICE_LIMIT = 12;
-const SERVICE_LINK_LIMIT = 8;
+export const MEGA_MENU_SERVICE_LIMIT = 6;
+const SERVICE_LINK_LIMIT = 4;
 
 const CATEGORY_ICON_MAP = {
   globe: 'FaGlobe',

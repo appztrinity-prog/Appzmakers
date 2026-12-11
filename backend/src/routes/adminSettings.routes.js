@@ -5,6 +5,8 @@ import {
   updateLogo,
   updateFavicon,
   updateHomeBanner,
+  updateWhyChooseImage,
+  updatePageBanner,
   updateCompanyProfile,
 } from '../controllers/settingsController.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
@@ -67,6 +69,28 @@ router.patch(
   uploadSingle('image'),
   requireFile,
   updateHomeBanner
+);
+
+/**
+ * PATCH /api/admin/settings/why-choose-image
+ */
+router.patch(
+  '/why-choose-image',
+  ...adminOnly,
+  uploadSingle('image'),
+  requireFile,
+  updateWhyChooseImage
+);
+
+/**
+ * PATCH /api/admin/settings/page-banner/:pageKey
+ */
+router.patch(
+  '/page-banner/:pageKey',
+  ...adminOnly,
+  uploadSingle('image'),
+  requireFile,
+  updatePageBanner
 );
 
 /**

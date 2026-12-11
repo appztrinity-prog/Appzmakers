@@ -2,13 +2,15 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
-import { FaSearch, FaArrowRight, FaClock, FaBuilding } from 'react-icons/fa';
+import { FaSearch, FaArrowRight, FaClock, FaBuilding, FaPlay } from 'react-icons/fa';
 import { publicApi } from '../api/services';
 import { PageLoader } from '../components/ui/Skeleton';
 import { DEFAULT_HERO } from '../utils/defaultImages';
 import { motion } from 'framer-motion';
-import caseStudiesHeroImg from '../assets/case-studies-hero.jpg';
 import FormattedText from '../components/ui/FormattedText';
+import { homeApi } from '../api/services';
+import { normalizePublicSettings } from '../api/mappers';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 export function CaseStudiesPage() {
   const [search, setSearch] = useState('');
@@ -33,6 +35,13 @@ export function CaseStudiesPage() {
   });
 
   const caseStudies = listData?.data || [];
+
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+  const settings = normalizePublicSettings(settingsRes);
+  const heroBannerSrc = resolveMediaUrl(settings?.pageBanners?.case_studies);
 
   const filterOptions = useMemo(() => {
     const industries = new Set();
@@ -60,7 +69,7 @@ export function CaseStudiesPage() {
         />
       </Helmet>
 
-      <section className="relative w-full bg-[#071426] overflow-hidden lg:h-[450px] flex items-center">
+      <section className="relative w-full bg-[#0c2e8a] overflow-hidden lg:h-[450px] flex items-center">
         {/* Decorative Chevron Pattern Background */}
         <div 
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
@@ -71,7 +80,7 @@ export function CaseStudiesPage() {
         />
         
         {/* Glow Effects */}
-        <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#45D0B5] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
+        <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#50d8af] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
         
         <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-16 lg:py-0">
           <motion.div 
@@ -82,20 +91,20 @@ export function CaseStudiesPage() {
           >
             {/* Breadcrumb */}
             <nav className="flex items-center gap-2 text-sm font-medium mb-6">
-              <Link to="/" className="text-[#45D0B5] hover:brightness-110 transition-colors">Home</Link>
+              <Link to="/" className="text-[#50d8af] hover:brightness-110 transition-colors">Home</Link>
               <span className="text-[#D8E5F2]/50">{'>'}</span>
               <span className="text-[#FFFFFF]">Case Studies</span>
             </nav>
 
             {/* Label */}
-            <div className="inline-block rounded-full border border-[#45D0B5] px-4 py-1.5 mb-6">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#45D0B5]">
+            <div className="inline-block rounded-full border border-[#50d8af] px-4 py-1.5 mb-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#50d8af]">
                 CASE STUDIES
               </span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#FFFFFF] leading-[1.1] tracking-tight">
-              Projects that <span className="text-[#45D0B5]">deliver measurable outcomes</span>
+              Projects that <span className="text-[#50d8af]">deliver measurable outcomes</span>
             </h1>
             <p className="mt-6 text-lg text-[#D8E5F2] leading-relaxed max-w-lg">
               Explore real client projects across industries and technologies — challenges we solved, approaches we took, and results that matter.
@@ -105,7 +114,7 @@ export function CaseStudiesPage() {
               <button
                 type="button"
                 onClick={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#45D0B5] px-6 py-3.5 text-sm font-bold text-[#071426] shadow-lg shadow-[#45D0B5]/20 transition-all hover:-translate-y-0.5 hover:brightness-110"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#50d8af] px-6 py-3.5 text-sm font-bold text-[#0c2e8a] shadow-lg shadow-[#50d8af]/20 transition-all hover:-translate-y-0.5 hover:brightness-110"
               >
                 Explore All <FaArrowRight className="text-xs" />
               </button>
@@ -116,22 +125,24 @@ export function CaseStudiesPage() {
         {/* Right Side - Image and angled shapes */}
         <div className="hidden lg:block absolute top-0 right-0 w-[55%] h-full z-0 overflow-visible">
           {/* Angled background elements to create the teal/cyan ribbon effect */}
-          <div className="absolute inset-0 bg-[#45D0B5] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
-          <div className="absolute inset-0 bg-[#0D1B2A] z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
+          <div className="absolute inset-0 bg-[#50d8af] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
+          <div className="absolute inset-0 bg-[#0c2e8a] z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
           
           {/* Main Image Container */}
           <div 
-            className="absolute inset-0 z-20 bg-[#071426]"
+            className="absolute inset-0 z-20 bg-[#0c2e8a]"
             style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
           >
-            <img 
-              src={caseStudiesHeroImg} 
-              alt="Technology Business Solutions" 
-              className="w-full h-full object-cover"
-            />
+            {heroBannerSrc ? (
+              <img 
+                src={heroBannerSrc} 
+                alt="Technology Business Solutions" 
+                className="w-full h-full object-cover"
+              />
+            ) : null}
             {/* Subtle overlay on image to make it blend naturally with the navy design */}
-            <div className="absolute inset-0 bg-[#071426]/20 mix-blend-multiply" />
-            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#071426]/50" />
+            <div className="absolute inset-0 bg-[#0c2e8a]/20 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#0c2e8a]/50" />
           </div>
         </div>
       </section>
@@ -185,12 +196,17 @@ export function CaseStudiesPage() {
                     to={`/case-studies/${cs.slug}`}
                     className="group overflow-hidden rounded-2xl border border-[#E8EEF8] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                   >
-                    <div className="aspect-[16/10] overflow-hidden bg-slate-100">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                       <img
                         src={cs.thumbnail || cs.hero_image || DEFAULT_HERO}
                         alt={cs.title}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
+                      {(cs.video_url || cs.videoUrl) && (
+                        <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-rose-600/90 px-2.5 py-1 text-[11px] font-bold text-white shadow backdrop-blur-sm">
+                          <FaPlay className="text-[9px]" /> Video
+                        </div>
+                      )}
                     </div>
                     <div className="p-5">
                       <div className="mb-2 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wide text-primary-600">

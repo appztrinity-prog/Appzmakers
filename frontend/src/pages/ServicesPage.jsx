@@ -13,7 +13,8 @@ import { mapServiceToExplorer } from '../utils/serviceMappers';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { DEFAULT_HERO } from '../utils/defaultImages';
 import FormattedText from '../components/ui/FormattedText';
-import servicesHeroImg from '../assets/case-studies-hero.jpg';
+import { homeApi } from '../api/services';
+import { normalizePublicSettings } from '../api/mappers';
 
 function ServiceCard({ service }) {
   const image = resolveMediaUrl(service.image) || service.image || DEFAULT_HERO;
@@ -29,7 +30,7 @@ function ServiceCard({ service }) {
           alt={service.title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44]/70 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0c2e8a]/70 via-transparent to-transparent" />
         <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 text-primary-700 shadow">
           <DynamicIcon name={service.icon} className="text-sm" />
         </span>
@@ -129,6 +130,13 @@ export default function ServicesPage() {
     queryFn: () => publicApi.getServiceCategories(),
   });
 
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+  const settings = normalizePublicSettings(settingsRes);
+  const heroBannerSrc = resolveMediaUrl(settings?.pageBanners?.services);
+
   const { data: faqsData } = useQuery({
     queryKey: ['faqs', 'services'],
     queryFn: () => publicApi.getFaqs({ section: 'services', limit: 20 }),
@@ -226,7 +234,7 @@ export default function ServicesPage() {
         />
       </Helmet>
 
-      <section className="relative flex w-full items-center overflow-hidden bg-[#071426] lg:h-[450px]">
+      <section className="relative flex w-full items-center overflow-hidden bg-[#0c2e8a] lg:h-[450px]">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.04]"
           style={{
@@ -234,7 +242,7 @@ export default function ServicesPage() {
             backgroundSize: '40px 20px',
           }}
         />
-        <div className="pointer-events-none absolute top-1/2 left-[25%] h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#45D0B5] opacity-[0.05] blur-[80px]" />
+        <div className="pointer-events-none absolute top-1/2 left-[25%] h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#50d8af] opacity-[0.05] blur-[80px]" />
 
         <div className="container-custom relative z-10 grid h-full w-full items-center py-16 lg:grid-cols-2 lg:py-0">
           <motion.div
@@ -244,22 +252,22 @@ export default function ServicesPage() {
             className="w-full lg:pr-10"
           >
             <nav className="mb-6 flex items-center gap-2 text-sm font-medium">
-              <Link to="/" className="text-[#45D0B5] transition-colors hover:brightness-110">
+              <Link to="/" className="text-[#50d8af] transition-colors hover:brightness-110">
                 Home
               </Link>
               <span className="text-[#D8E5F2]/50">{'>'}</span>
               <span className="text-[#FFFFFF]">Services</span>
             </nav>
 
-            <div className="mb-6 inline-block rounded-full border border-[#45D0B5] px-4 py-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#45D0B5]">
+            <div className="mb-6 inline-block rounded-full border border-[#50d8af] px-4 py-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#50d8af]">
                 Our Services
               </span>
             </div>
 
             <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-[#FFFFFF] sm:text-5xl lg:text-6xl">
               Services built for every stage of your{' '}
-              <span className="text-[#45D0B5]">digital journey</span>
+              <span className="text-[#50d8af]">digital journey</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#D8E5F2]">
               Browse by category, then open any service for capabilities, technologies, process, and
@@ -270,24 +278,26 @@ export default function ServicesPage() {
 
         <div className="absolute top-0 right-0 z-0 hidden h-full w-[55%] overflow-visible lg:block">
           <div
-            className="absolute inset-0 z-10 bg-[#45D0B5]"
+            className="absolute inset-0 z-10 bg-[#50d8af]"
             style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }}
           />
           <div
-            className="absolute inset-0 z-10 bg-[#0D1B2A]"
+            className="absolute inset-0 z-10 bg-[#0c2e8a]"
             style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }}
           />
           <div
-            className="absolute inset-0 z-20 bg-[#071426]"
+            className="absolute inset-0 z-20 bg-[#0c2e8a]"
             style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
           >
-            <img
-              src={servicesHeroImg}
-              alt="AppZ Makers Services"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-[#071426]/20 mix-blend-multiply" />
-            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#071426]/50" />
+            {heroBannerSrc ? (
+              <img
+                src={heroBannerSrc}
+                alt="AppZ Makers Services"
+                className="h-full w-full object-cover"
+              />
+            ) : null}
+            <div className="absolute inset-0 bg-[#0c2e8a]/20 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#0c2e8a]/50" />
           </div>
         </div>
       </section>

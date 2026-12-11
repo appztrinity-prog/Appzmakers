@@ -10,6 +10,9 @@ import {
   AboutAwards,
   AboutAwardProfile,
   findAwardByParam,
+  AboutPartners,
+  AboutPartnerProfile,
+  findPartnerByParam,
   AboutTestimonials,
 } from '../components/about';
 
@@ -63,7 +66,7 @@ export function AboutExecutiveDetailPage() {
       <section className="section-padding bg-[#F8FAFC]">
         <div className="container-custom text-center">
           <p className="text-slate-500">This leadership profile is not available.</p>
-          <Link to="/about/company-leadership" className="mt-4 inline-block font-semibold text-[#0F4ED8]">
+          <Link to="/about/company-leadership" className="mt-4 inline-block font-semibold text-[#0c2e8a]">
             Back to Leadership team
           </Link>
         </div>
@@ -107,7 +110,7 @@ export function AboutMentorDetailPage() {
       <section className="section-padding bg-[#F8FAFC]">
         <div className="container-custom text-center">
           <p className="text-slate-500">This mentor profile is not available.</p>
-          <Link to="/about/leadership-team" className="mt-4 inline-block font-semibold text-[#0F4ED8]">
+          <Link to="/about/leadership-team" className="mt-4 inline-block font-semibold text-[#0c2e8a]">
             Back to Our mentors
           </Link>
         </div>
@@ -139,7 +142,7 @@ export function AboutAwardDetailPage() {
       <section className="section-padding bg-[#F8FAFC]">
         <div className="container-custom text-center">
           <p className="text-slate-500">This award or participant profile is not available.</p>
-          <Link to="/about/awards" className="mt-4 inline-block font-semibold text-[#0F4ED8]">
+          <Link to="/about/awards" className="mt-4 inline-block font-semibold text-[#0c2e8a]">
             Back to Awards and Participants
           </Link>
         </div>
@@ -148,4 +151,30 @@ export function AboutAwardDetailPage() {
   }
 
   return <AboutAwardProfile award={award} />;
+}
+
+export function AboutPartnersPage() {
+  const { partners } = useOutletContext();
+  return <AboutPartners partners={partners} />;
+}
+
+export function AboutPartnerDetailPage() {
+  const { slug } = useParams();
+  const { partners } = useOutletContext();
+  const partner = findPartnerByParam(partners, slug);
+
+  if (!partner) {
+    return (
+      <section className="section-padding bg-[#F8FAFC]">
+        <div className="container-custom text-center">
+          <p className="text-slate-500">This partner profile is not available.</p>
+          <Link to="/about/partners" className="mt-4 inline-block font-semibold text-[#0c2e8a]">
+            Back to Our Partners
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return <AboutPartnerProfile partner={partner} />;
 }

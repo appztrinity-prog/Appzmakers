@@ -1,13 +1,16 @@
 import { useState, useEffect, useMemo } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { canAccessWebsiteSettings } from '../utils/adminRoles';
 import {
   FaTachometerAlt, FaCogs, FaBox, FaFileAlt, FaUsers, FaCalendar, FaBlog, FaQuoteRight,
   FaUserTie, FaEnvelope, FaClipboardList, FaFileInvoice, FaNewspaper, FaQuestionCircle,
-  FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaUserShield, FaLightbulb,
+  FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaUserShield,
+  FaLightbulb, FaHandshake, FaHandHoldingHeart, FaInfoCircle, FaChevronDown, FaBuilding,
+  FaBriefcase, FaChalkboardTeacher, FaCompass,
 } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
+import ScrollToTopButton from '../components/ui/ScrollToTopButton';
 
 const LG_BREAKPOINT = 1024;
 
@@ -27,18 +30,31 @@ const menuSections = [
   {
     title: 'Content',
     items: [
+      {
+        label: 'About Us',
+        key: 'about-us',
+        icon: FaInfoCircle,
+        children: [
+          { label: 'Overview', path: '/admin/about/overview', icon: FaCompass, settingsOnly: true },
+          { label: 'Corporate Info', path: '/admin/about/corporate-info', icon: FaBuilding, settingsOnly: true },
+          { label: 'Leadership team', path: '/admin/about/leadership-team', icon: FaBriefcase },
+          { label: 'Our mentors', path: '/admin/about/mentors', icon: FaChalkboardTeacher },
+          { label: 'AppZ Family', path: '/admin/about/appz-family', icon: FaUsers },
+          { label: 'Founder', path: '/admin/about/founder', icon: FaUserTie },
+          { label: 'Awards and Participants', path: '/admin/about/awards', icon: FaTrophy },
+          { label: 'Our Partners', path: '/admin/about/partners', icon: FaHandshake },
+        ],
+      },
       { label: 'Services', path: '/admin/services', icon: FaCogs },
       { label: 'Products', path: '/admin/products', icon: FaBox },
       { label: 'Case Studies', path: '/admin/case-studies', icon: FaFileAlt },
       { label: 'Start Up', path: '/admin/startups', icon: FaLightbulb },
-      { label: 'Teams', path: '/admin/team', icon: FaUsers },
       { label: 'Events', path: '/admin/events', icon: FaCalendar },
       { label: 'Blogs', path: '/admin/blogs', icon: FaBlog },
+      { label: 'ASR (Social Responsibility)', path: '/admin/asr', icon: FaHandHoldingHeart },
       { label: 'Testimonials', path: '/admin/testimonials', icon: FaQuoteRight },
       { label: 'Employee Testimonials', path: '/admin/employee-testimonials', icon: FaQuoteRight },
       { label: 'FAQs', path: '/admin/faqs', icon: FaQuestionCircle },
-      { label: 'Founder', path: '/admin/directors', icon: FaUserTie },
-      { label: 'Awards and Participants', path: '/admin/awards', icon: FaTrophy },
     ],
   },
   {
@@ -60,10 +76,20 @@ export default function AdminLayout() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState(() => ({
+    'about-us': location.pathname.startsWith('/admin/about'),
+  }));
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < LG_BREAKPOINT,
   );
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin/about')) {
+      setOpenGroups((prev) => ({ ...prev, 'about-us': true }));
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const onResize = () => {
@@ -79,6 +105,10 @@ export default function AdminLayout() {
     if (isMobile) setSidebarOpen(false);
   };
 
+  const toggleGroup = (key) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/admin/login');
@@ -92,9 +122,17 @@ export default function AdminLayout() {
       menuSections
         .map((section) => ({
           ...section,
-          items: section.items.filter(
-            (item) => !item.settingsOnly || showWebsiteSettings
-          ),
+          items: section.items
+            .map((item) => {
+              if (item.children) {
+                const visibleChildren = item.children.filter(
+                  (child) => !child.settingsOnly || showWebsiteSettings
+                );
+                return visibleChildren.length > 0 ? { ...item, children: visibleChildren } : null;
+              }
+              return !item.settingsOnly || showWebsiteSettings ? item : null;
+            })
+            .filter(Boolean),
         }))
         .filter((section) => section.items.length > 0),
     [showWebsiteSettings]
@@ -141,22 +179,73 @@ export default function AdminLayout() {
               <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                 {section.title}
               </p>
-              {section.items.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === '/admin'}
-                  onClick={closeSidebar}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm mb-0.5 transition-colors ${
-                      isActive ? 'bg-primary-700 text-white' : 'hover:bg-gray-800 text-gray-300'
-                    }`
-                  }
-                >
-                  <item.icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </NavLink>
-              ))}
+              {section.items.map((item) => {
+                if (item.children) {
+                  const isOpen = !!openGroups[item.key];
+                  const hasActiveChild = item.children.some((c) => location.pathname === c.path);
+                  return (
+                    <div key={item.key} className="mb-0.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(item.key)}
+                        className={`flex w-full items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
+                          hasActiveChild
+                            ? 'bg-gray-800/90 text-white font-semibold'
+                            : 'hover:bg-gray-800 text-gray-300'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          <item.icon className="w-4 h-4 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        <FaChevronDown
+                          className={`w-3 h-3 shrink-0 text-gray-400 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="mt-0.5 ml-3 pl-2.5 border-l border-gray-800 space-y-0.5">
+                          {item.children.map((child) => (
+                            <NavLink
+                              key={child.path}
+                              to={child.path}
+                              onClick={closeSidebar}
+                              className={({ isActive }) =>
+                                `flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                  isActive
+                                    ? 'bg-primary-700 text-white'
+                                    : 'hover:bg-gray-800 text-gray-400 hover:text-gray-200'
+                                }`
+                              }
+                            >
+                              <child.icon className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{child.label}</span>
+                            </NavLink>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/admin'}
+                    onClick={closeSidebar}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm mb-0.5 transition-colors ${
+                        isActive ? 'bg-primary-700 text-white' : 'hover:bg-gray-800 text-gray-300'
+                      }`
+                    }
+                  >
+                    <item.icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </NavLink>
+                );
+              })}
             </div>
           ))}
         </nav>
@@ -218,6 +307,7 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+      <ScrollToTopButton />
     </div>
   );
 }

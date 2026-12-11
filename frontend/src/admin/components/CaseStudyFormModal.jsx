@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FaCheck } from 'react-icons/fa';
 import Modal from './Modal';
 import ImageUploadField from './ImageUploadField';
 import GalleryUploadField from './GalleryUploadField';
 import TagInput from './TagInput';
 import ShortDescriptionField from './ShortDescriptionField';
+import CreatableSelect from './CreatableSelect';
+import { adminApi, publicApi } from '../../api/services';
 import {
   SHORT_DESCRIPTION_MAX_WORDS,
   countWords,
@@ -54,6 +57,7 @@ const EMPTY_FORM = {
   client_review: '',
   project_url: '',
   github_url: '',
+  video_url: '',
   technology: '',
   is_featured: false,
   status: 'published',
@@ -103,6 +107,266 @@ export default function CaseStudyFormModal({
   const [form, setForm] = useState(EMPTY_FORM);
   const [metrics, setMetrics] = useState(EMPTY_METRICS);
   const [errors, setErrors] = useState({});
+
+  // Custom locally added industries and countries that can be discarded if unused
+  const [customIndustries, setCustomIndustries] = useState(() => {
+    try {
+      const stored = localStorage.getItem('appz_custom_industries');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [customCountries, setCustomCountries] = useState(() => {
+    try {
+      const stored = localStorage.getItem('appz_custom_countries');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const queryClient = useQueryClient();
+
+  // Query existing case studies to extract all existing industries and countries
+  const { data: caseStudiesRes } = useQuery({
+    queryKey: ['case-studies-distinct-options'],
+    queryFn: () => adminApi.crud('case-studies').getAll({ page: 1, limit: 100 }),
+    enabled: open,
+    staleTime: 60 * 1000,
+  });
+
+  // Also query registered countries from countries API
+  const { data: countriesRes } = useQuery({
+    queryKey: ['admin-countries-list'],
+    queryFn: () => publicApi.getCountries({ limit: 150 }),
+    enabled: open,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Set of industries actually used in existing case studies
+  const usedIndustries = useMemo(() => {
+    const set = new Set();
+    (caseStudiesRes?.data || []).forEach((cs) => {
+      const ind = cs.industry || cs.client_industry;
+      if (ind && typeof ind === 'string') set.add(ind.trim().toLowerCase());
+    });
+    return set;
+  }, [caseStudiesRes]);
+
+  // Set of countries actually used in existing case studies
+  const usedCountriesInCaseStudies = useMemo(() => {
+    const set = new Set();
+    (caseStudiesRes?.data || []).forEach((cs) => {
+      if (cs.country && typeof cs.country === 'string') set.add(cs.country.trim().toLowerCase());
+    });
+    return set;
+  }, [caseStudiesRes]);
+
+  // Extract distinct list of already added industries with isDeletable indicator
+  const industryOptions = useMemo(() => {
+    const list = caseStudiesRes?.data || [];
+    const map = new Map();
+
+    // Default system industries (not deletable)
+    ['Technology', 'Healthcare', 'Finance', 'E-commerce', 'Education', 'Real Estate', 'Logistics'].forEach((name) => {
+      map.set(name.toLowerCase(), { value: name, label: name, isDeletable: false });
+    });
+
+    // Industries from existing case studies
+    list.forEach((cs) => {
+      const ind = cs.industry || cs.client_industry;
+      if (ind && typeof ind === 'string' && ind.trim()) {
+        const trimmed = ind.trim();
+        // If used in case studies, cannot be deleted
+        map.set(trimmed.toLowerCase(), { value: trimmed, label: trimmed, isDeletable: false });
+      }
+    });
+
+    // Custom added industries - if NOT used in any case study, they CAN be deleted!
+    customIndustries.forEach((name) => {
+      if (name && typeof name === 'string' && name.trim()) {
+        const trimmed = name.trim();
+        const lower = trimmed.toLowerCase();
+        const isUsed = usedIndustries.has(lower);
+        map.set(lower, {
+          value: trimmed,
+          label: trimmed,
+          isDeletable: !isUsed,
+        });
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [caseStudiesRes, customIndustries, usedIndustries]);
+
+  // Extract distinct list of already added countries with isDeletable indicator
+  const countryOptions = useMemo(() => {
+    const map = new Map();
+
+    // Registered countries from database (cannot delete system ones here, or mark deletable if 0 managers and not in case studies)
+    (countriesRes?.data || []).forEach((c) => {
+      if (c.countryName && typeof c.countryName === 'string') {
+        const trimmed = c.countryName.trim();
+        const lower = trimmed.toLowerCase();
+        const hasManagers = (c.managers && c.managers.length > 0) || (c.managerCount > 0);
+        const inCaseStudies = usedCountriesInCaseStudies.has(lower);
+        // Only deletable if not used anywhere (neither in case studies nor has consultants/managers)
+        const isDeletable = !inCaseStudies && !hasManagers;
+        map.set(lower, {
+          value: trimmed,
+          label: trimmed,
+          countryId: c.id,
+          isDeletable,
+        });
+      }
+    });
+
+    // Countries from existing case studies (not deletable because used)
+    (caseStudiesRes?.data || []).forEach((cs) => {
+      if (cs.country && typeof cs.country === 'string' && cs.country.trim()) {
+        const trimmed = cs.country.trim();
+        map.set(trimmed.toLowerCase(), {
+          value: trimmed,
+          label: trimmed,
+          isDeletable: false,
+        });
+      }
+    });
+
+    // Custom added countries
+    customCountries.forEach((name) => {
+      if (name && typeof name === 'string' && name.trim()) {
+        const trimmed = name.trim();
+        const lower = trimmed.toLowerCase();
+        const isUsed = usedCountriesInCaseStudies.has(lower);
+        if (!map.has(lower)) {
+          map.set(lower, {
+            value: trimmed,
+            label: trimmed,
+            isDeletable: !isUsed,
+          });
+        }
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [countriesRes, caseStudiesRes, customCountries, usedCountriesInCaseStudies]);
+
+  const handleAddIndustry = (newInd) => {
+    setField('industry', newInd);
+    if (newInd && !customIndustries.includes(newInd)) {
+      const updated = [...customIndustries, newInd];
+      setCustomIndustries(updated);
+      try {
+        localStorage.setItem('appz_custom_industries', JSON.stringify(updated));
+      } catch (e) {
+        /* ignore */
+      }
+    }
+  };
+
+  const handleDeleteIndustry = (opt) => {
+    const updated = customIndustries.filter(
+      (item) => item.toLowerCase() !== opt.value.toLowerCase()
+    );
+    setCustomIndustries(updated);
+    try {
+      localStorage.setItem('appz_custom_industries', JSON.stringify(updated));
+    } catch (e) {
+      /* ignore */
+    }
+  };
+
+  const handleEditIndustry = (opt, newName) => {
+    if (!newName || !newName.trim()) return;
+    const trimmed = newName.trim();
+    const oldVal = opt.value;
+
+    const updated = customIndustries.map((ind) =>
+      ind.toLowerCase() === oldVal.toLowerCase() ? trimmed : ind
+    );
+    if (!updated.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      updated.push(trimmed);
+    }
+    setCustomIndustries(updated);
+    try {
+      localStorage.setItem('appz_custom_industries', JSON.stringify(updated));
+    } catch (e) {
+      /* ignore */
+    }
+
+    if (form.industry && form.industry.toLowerCase() === oldVal.toLowerCase()) {
+      setField('industry', trimmed);
+    }
+  };
+
+  const handleAddCountry = (newCountry) => {
+    setField('country', newCountry);
+    if (newCountry && !customCountries.includes(newCountry)) {
+      const updated = [...customCountries, newCountry];
+      setCustomCountries(updated);
+      try {
+        localStorage.setItem('appz_custom_countries', JSON.stringify(updated));
+      } catch (e) {
+        /* ignore */
+      }
+    }
+  };
+
+  const handleDeleteCountry = async (opt) => {
+    // If it's a registered DB country with an id, delete via adminApi
+    if (opt.countryId) {
+      try {
+        await adminApi.crud('countries').delete(opt.countryId);
+        queryClient.invalidateQueries({ queryKey: ['admin-countries-list'] });
+      } catch (err) {
+        console.error('Failed to delete country from database:', err);
+      }
+    }
+    const updated = customCountries.filter(
+      (item) => item.toLowerCase() !== opt.value.toLowerCase()
+    );
+    setCustomCountries(updated);
+    try {
+      localStorage.setItem('appz_custom_countries', JSON.stringify(updated));
+    } catch (e) {
+      /* ignore */
+    }
+  };
+
+  const handleEditCountry = async (opt, newName) => {
+    if (!newName || !newName.trim()) return;
+    const trimmed = newName.trim();
+    const oldVal = opt.value;
+
+    if (opt.countryId) {
+      try {
+        await adminApi.crud('countries').update(opt.countryId, { countryName: trimmed });
+        queryClient.invalidateQueries({ queryKey: ['admin-countries-list'] });
+      } catch (err) {
+        console.error('Failed to update country in database:', err);
+      }
+    }
+
+    const updated = customCountries.map((c) =>
+      c.toLowerCase() === oldVal.toLowerCase() ? trimmed : c
+    );
+    if (!updated.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      updated.push(trimmed);
+    }
+    setCustomCountries(updated);
+    try {
+      localStorage.setItem('appz_custom_countries', JSON.stringify(updated));
+    } catch (e) {
+      /* ignore */
+    }
+
+    if (form.country && form.country.toLowerCase() === oldVal.toLowerCase()) {
+      setField('country', trimmed);
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -220,15 +484,19 @@ export default function CaseStudyFormModal({
               </div>
 
               <div>
-                <FieldLabel required htmlFor="cs-industry">Industry</FieldLabel>
-                <input
+                <CreatableSelect
                   id="cs-industry"
-                  className={`input-field ${errors.industry ? '!border-rose-400' : ''}`}
+                  label="Industry"
+                  required
                   value={form.industry}
-                  onChange={(e) => setField('industry', e.target.value)}
-                  placeholder="e.g. Finance, Healthcare"
+                  onChange={handleAddIndustry}
+                  options={industryOptions}
+                  onDeleteOption={handleDeleteIndustry}
+                  onEditOption={handleEditIndustry}
+                  placeholder="Select or type new industry..."
+                  newOptionPrompt="Add new industry"
+                  error={errors.industry}
                 />
-                {errors.industry && <p className="mt-1 text-xs text-rose-500">{errors.industry}</p>}
               </div>
 
               <div>
@@ -243,13 +511,17 @@ export default function CaseStudyFormModal({
               </div>
 
               <div>
-                <FieldLabel htmlFor="cs-country">Country</FieldLabel>
-                <input
+                <CreatableSelect
                   id="cs-country"
-                  className="input-field"
+                  label="Country"
                   value={form.country}
-                  onChange={(e) => setField('country', e.target.value)}
-                  placeholder="e.g. United States"
+                  onChange={handleAddCountry}
+                  options={countryOptions}
+                  onDeleteOption={handleDeleteCountry}
+                  onEditOption={handleEditCountry}
+                  placeholder="Select or type new country..."
+                  newOptionPrompt="Add new country"
+                  error={errors.country}
                 />
               </div>
 
@@ -420,6 +692,20 @@ export default function CaseStudyFormModal({
                 prefix="gallery"
                 max={12}
               />
+            </div>
+            <div className="mt-4">
+              <FieldLabel htmlFor="cs-video">YouTube Video URL (optional)</FieldLabel>
+              <input
+                id="cs-video"
+                type="url"
+                className="input-field"
+                value={form.video_url}
+                onChange={(e) => setField('video_url', e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Provide a YouTube link to display an interactive video walkthrough on the public case study page.
+              </p>
             </div>
             <div className="mt-4">
               <TagInput

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { publicApi } from '../api/services';
 import { resourcesCategories, resourcesQuickLinks } from '../data/resourcesMenuData';
 
-const ITEM_LIMIT = 8;
+const ITEM_LIMIT = 3;
 
 function excerpt(text, max = 90) {
   const value = String(text || '').replace(/<[^>]+>/g, '').trim();
@@ -46,10 +46,21 @@ function mapEventItem(event) {
   };
 }
 
+function mapAsrItem(item) {
+  const slug = item.slug || String(item.id);
+  return {
+    title: item.title || 'ASR Initiative',
+    desc:
+      excerpt(item.shortDescription || item.short_description || item.description, 85) ||
+      'Explore our AppZ Social Responsibility initiative.',
+    path: `/asr/${slug}`,
+  };
+}
+
 function withStaticPaths(category) {
   return {
     ...category,
-    items: (category.items || []).map((item, index) => ({
+    items: (category.items || []).slice(0, ITEM_LIMIT).map((item, index) => ({
       ...item,
       path: item.path || `${category.ctaPath || '/blog'}#${category.id}-${index}`,
     })),
@@ -83,9 +94,19 @@ export function useResourcesMegaMenu() {
     retry: 1,
   });
 
+  const asrQuery = useQuery({
+    queryKey: ['resources-menu-asr'],
+    queryFn: () => publicApi.getAsrList({ limit: ITEM_LIMIT }),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
   return useMemo(() => {
-    const blogs = (blogsQuery.data?.data || []).map(mapBlogItem);
-    const events = (upcoming.length ? upcoming : pastQuery.data?.data || []).map(mapEventItem);
+    const blogs = (blogsQuery.data?.data || []).slice(0, ITEM_LIMIT).map(mapBlogItem);
+    const events = (upcoming.length ? upcoming : pastQuery.data?.data || [])
+      .slice(0, ITEM_LIMIT)
+      .map(mapEventItem);
+    const asrItems = (asrQuery.data?.data || []).slice(0, ITEM_LIMIT).map(mapAsrItem);
 
     const liveCategories = [];
     if (blogs.length) {
@@ -115,14 +136,28 @@ export function useResourcesMegaMenu() {
       });
     }
 
-    const isLoading = blogsQuery.isLoading || upcomingQuery.isLoading || pastQuery.isLoading;
-    // Always keep Resources available. Prefer live CMS data; fall back to static menu
-    // when the API is empty/unreachable (common on first Vercel deploy).
-    const categories = liveCategories.length ? liveCategories : STATIC_CATEGORIES;
-    const quickLinks = liveCategories.length
+    // Always include AppZ Social Responsibility tab in Resources
+    liveCategories.push({
+      id: 'asr',
+      label: 'AppZ Social Responsibility',
+      icon: 'FaHandHoldingHeart',
+      heading: 'AppZ Social Responsibility',
+      description:
+        'Community empowerment, digital literacy, sustainability, and social impact initiatives by AppZ Makers.',
+      items: asrItems,
+      ctaLabel: 'View All Initiatives',
+      ctaPath: '/asr',
+    });
+
+    const isLoading =
+      blogsQuery.isLoading || upcomingQuery.isLoading || pastQuery.isLoading || asrQuery.isLoading;
+    const hasAnyLiveContent = blogs.length > 0 || events.length > 0 || asrItems.length > 0;
+    const categories = hasAnyLiveContent ? liveCategories : STATIC_CATEGORIES;
+    const quickLinks = hasAnyLiveContent
       ? [
           ...(blogs.length ? [{ label: 'Blogs', path: '/blog' }] : []),
           ...(events.length ? [{ label: 'Events', path: '/events' }] : []),
+          { label: 'AppZ Social Responsibility', path: '/asr' },
         ]
       : STATIC_QUICK_LINKS;
 
@@ -130,7 +165,7 @@ export function useResourcesMegaMenu() {
       categories,
       quickLinks,
       hasResources: true,
-      defaultPath: blogs.length ? '/blog' : events.length ? '/events' : '/blog',
+      defaultPath: blogs.length ? '/blog' : events.length ? '/events' : '/asr',
       isLoading,
     };
   }, [
@@ -141,5 +176,7 @@ export function useResourcesMegaMenu() {
     upcoming.length,
     pastQuery.data,
     pastQuery.isLoading,
+    asrQuery.data,
+    asrQuery.isLoading,
   ]);
 }

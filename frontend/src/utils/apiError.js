@@ -49,6 +49,11 @@ function friendlyValidationMessage(raw, field) {
       : 'Please check the highlighted fields and try again.';
   }
 
+  // Check specific validation error patterns before generic email matches
+  if (/email verification/i.test(lower)) {
+    return text;
+  }
+
   if (/email/i.test(lower) && /(valid|invalid|format|must be)/i.test(lower)) {
     return label
       ? `Please enter a valid ${label.toLowerCase()} (e.g. name@example.com).`

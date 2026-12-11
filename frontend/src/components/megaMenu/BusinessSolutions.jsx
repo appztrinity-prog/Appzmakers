@@ -32,7 +32,7 @@ export default function BusinessSolutions({ category }) {
           </p>
           <Link
             to={catalogHref}
-            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#1D4ED8] transition-colors hover:text-[#0F3DDE]"
+            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#0c2e8a] transition-colors hover:text-[#0c2e8a]"
           >
             View Category
             <FaArrowRight className="text-[9px]" />

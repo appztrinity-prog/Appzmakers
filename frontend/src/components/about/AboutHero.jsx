@@ -1,10 +1,22 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { aboutHero } from '../../data/aboutPageData';
+import { useQuery } from '@tanstack/react-query';
+import { homeApi } from '../../api/services';
+import { normalizePublicSettings } from '../../api/mappers';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 export default function AboutHero() {
+  const { data: settingsRes } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: homeApi.getSettings,
+  });
+
+  const settings = normalizePublicSettings(settingsRes);
+  const customBanner = settings?.pageBanners?.about;
+  const bannerSrc = resolveMediaUrl(customBanner);
+
   return (
-    <section className="relative w-full bg-[#071426] overflow-hidden lg:h-[450px] flex items-center">
+    <section className="relative w-full bg-[#0c2e8a] overflow-hidden lg:h-[450px] flex items-center">
       {/* Decorative Chevron Pattern Background */}
       <div 
         className="absolute inset-0 opacity-[0.04] pointer-events-none"
@@ -15,7 +27,7 @@ export default function AboutHero() {
       />
       
       {/* Glow Effects */}
-      <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#45D0B5] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#50d8af] opacity-[0.05] blur-[80px] rounded-full pointer-events-none" />
       
       <div className="container-custom w-full relative z-10 grid lg:grid-cols-2 h-full items-center py-16 lg:py-0">
         
@@ -28,14 +40,14 @@ export default function AboutHero() {
         >
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm font-medium mb-6">
-            <Link to="/" className="text-[#45D0B5] hover:brightness-110 transition-colors">Home</Link>
+            <Link to="/" className="text-[#50d8af] hover:brightness-110 transition-colors">Home</Link>
             <span className="text-[#D8E5F2]/50">{'>'}</span>
             <span className="text-[#FFFFFF]">About Us</span>
           </nav>
 
           {/* Badge */}
-          <div className="inline-block rounded-full border border-[#45D0B5] px-4 py-1.5 mb-6">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#45D0B5]">
+          <div className="inline-block rounded-full border border-[#50d8af] px-4 py-1.5 mb-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#50d8af]">
               ABOUT APPZ MAKERS
             </span>
           </div>
@@ -43,7 +55,7 @@ export default function AboutHero() {
           {/* Title */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#FFFFFF] leading-[1.1] tracking-tight">
             Building Solutions.<br />
-            <span className="text-[#45D0B5]">Empowering Growth.</span>
+            <span className="text-[#50d8af]">Empowering Growth.</span>
           </h1>
 
           {/* Subtitle */}
@@ -56,22 +68,24 @@ export default function AboutHero() {
       {/* Right Side - Image and angled shapes */}
       <div className="hidden lg:block absolute top-0 right-0 w-[55%] h-full z-0 overflow-visible">
         {/* Angled background elements to create the teal/cyan ribbon effect */}
-        <div className="absolute inset-0 bg-[#45D0B5] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
-        <div className="absolute inset-0 bg-[#0D1B2A] z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
+        <div className="absolute inset-0 bg-[#50d8af] z-10" style={{ clipPath: 'polygon(15% 0, 100% 0, 100% 100%, 0 100%)' }} />
+        <div className="absolute inset-0 bg-[#0c2e8a] z-10" style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 5% 100%)' }} />
         
         {/* Main Image Container */}
         <div 
-          className="absolute inset-0 z-20 bg-[#071426]"
+          className="absolute inset-0 z-20 bg-[#0c2e8a]"
           style={{ clipPath: 'polygon(25% 0, 100% 0, 100% 100%, 10% 100%)' }}
         >
-          <img 
-            src={aboutHero.image} 
-            alt="AppZ Makers Building" 
-            className="w-full h-full object-cover"
-          />
+          {bannerSrc ? (
+            <img 
+              src={bannerSrc} 
+              alt="AppZ Makers Building" 
+              className="w-full h-full object-cover"
+            />
+          ) : null}
           {/* Subtle overlay on image to make it look premium and blend naturally */}
-          <div className="absolute inset-0 bg-[#071426]/20 mix-blend-multiply" />
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#071426]/40" />
+          <div className="absolute inset-0 bg-[#0c2e8a]/20 mix-blend-multiply" />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#0c2e8a]/40" />
         </div>
 
       </div>

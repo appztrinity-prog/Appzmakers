@@ -86,6 +86,8 @@ export const createProductValidator = [
   optionalUrl('githubUrl'),
   optionalUrl('documentationUrl'),
   optionalUrl('videoUrl'),
+  optionalUrl('video_url'),
+  optionalUrl('youtube_url'),
 
   optionalJsonArray('galleryImages'),
   optionalJsonArray('technologies'),
@@ -145,6 +147,8 @@ export const updateProductValidator = [
   optionalUrl('githubUrl'),
   optionalUrl('documentationUrl'),
   optionalUrl('videoUrl'),
+  optionalUrl('video_url'),
+  optionalUrl('youtube_url'),
 
   optionalJsonArray('galleryImages'),
   optionalJsonArray('technologies'),

@@ -1,5 +1,6 @@
 import * as Fa from 'react-icons/fa';
 import * as Fa6 from 'react-icons/fa6';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const iconMap = {
   FaCode: Fa.FaCode,
@@ -29,6 +30,16 @@ const iconMap = {
   FaCheck: Fa.FaCheck,
   FaArrowRight: Fa.FaArrowRight,
   FaHeartbeat: Fa.FaHeartbeat,
+  FaHeart: Fa6.FaHeart,
+  FaHandHoldingHeart: Fa6.FaHandHoldingHeart,
+  FaHandshake: Fa6.FaHandshake,
+  FaHandsHelping: Fa.FaHandsHelping,
+  FaLeaf: Fa6.FaLeaf,
+  FaSeedling: Fa6.FaSeedling,
+  FaTree: Fa6.FaTree,
+  FaEarthAmericas: Fa6.FaEarthAmericas,
+  FaLightbulb: Fa6.FaLightbulb,
+  FaPeopleGroup: Fa6.FaPeopleGroup,
   FaLandmark: Fa.FaLandmark,
   FaStore: Fa.FaStore,
   FaGraduationCap: Fa.FaGraduationCap,
@@ -40,6 +51,15 @@ const iconMap = {
 };
 
 export default function DynamicIcon({ name, className = 'w-6 h-6' }) {
+  if (typeof name === 'string' && /^(https?:\/\/|\/|uploads\/)/i.test(name.trim())) {
+    return (
+      <img
+        src={resolveMediaUrl(name.trim())}
+        alt=""
+        className={`${className} object-contain`}
+      />
+    );
+  }
   const Icon = iconMap[name] || Fa.FaCube;
   return <Icon className={className} />;
 }

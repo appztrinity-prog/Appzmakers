@@ -4,7 +4,6 @@ import PremiumHero from '../components/home/PremiumHero';
 import FeaturedServices from '../components/home/FeaturedServices';
 import WhyChoose from '../components/home/WhyChoose';
 import FeaturedProjects from '../components/home/FeaturedProjects';
-import SuccessMetrics from '../components/home/SuccessMetrics';
 import CaseStudiesEvents from '../components/home/CaseStudiesEvents';
 import BlogPreview from '../components/home/BlogPreview';
 import TestimonialSlider from '../components/home/TestimonialSlider';
@@ -29,7 +28,6 @@ export default function HomePage() {
       <FeaturedServices />
       <WhyChoose />
       <FeaturedProjects />
-      <SuccessMetrics />
       <CaseStudiesEvents />
       <BlogPreview />
       <TestimonialSlider />

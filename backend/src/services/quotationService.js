@@ -4,10 +4,12 @@ import uploadService from './uploadService.js';
 import { logActivity } from './activityLogService.js';
 import {
   sendQuotationConfirmationEmail,
+  sendQuotationAdminNotificationEmail,
   sendQuotationAdminEmail,
 } from './emailService.js';
 import { buildPaginationMeta } from '../utils/pagination.js';
 import { AppError } from '../helpers/AppError.js';
+import { env } from '../config/env.js';
 import { getModels } from '../database/models/index.js';
 import {
   HTTP_STATUS,
@@ -19,6 +21,19 @@ import {
 import logger from '../utils/logger.js';
 
 const quotationRepo = new QuotationRepository();
+
+const getNotifyAdminEmail = async () => {
+  try {
+    const { WebsiteSetting } = getModels();
+    const settings = await WebsiteSetting.findOne();
+    if (settings?.contactEmail) return settings.contactEmail;
+  } catch {
+    /* ignore */
+  }
+  const from = env.smtp.from || '';
+  const match = from.match(/<([^>]+)>/);
+  return match?.[1] || env.smtp.user || null;
+};
 
 const stripHtml = (value = '') =>
   String(value)
@@ -204,6 +219,14 @@ class QuotationService {
     sendQuotationConfirmationEmail(formatted).catch((err) =>
       logger.error('Quotation confirmation email failed:', err.message)
     );
+
+    getNotifyAdminEmail()
+      .then((adminEmail) =>
+        sendQuotationAdminNotificationEmail(formatted, adminEmail)
+      )
+      .catch((err) =>
+        logger.error('Quotation admin notification email failed:', err.message)
+      );
 
     return formatted;
   }
