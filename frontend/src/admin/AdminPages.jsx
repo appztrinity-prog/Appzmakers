@@ -146,8 +146,7 @@ export function AdminServices() {
       key_benefits: '',
       features: '',
       technologies: '',
-      ideal_for: '',
-      starting_price: '',
+      industries: [],
       main_category_mode: 'existing',
       category_id: '',
       new_main_category_name: '',
@@ -172,8 +171,7 @@ export function AdminServices() {
       key_benefits: item.key_benefits || '',
       features: item.features || '',
       technologies: item.technologies || '',
-      ideal_for: item.ideal_for || '',
-      starting_price: item.starting_price ?? item.startingPrice ?? '',
+      industries: Array.isArray(item.industries) ? item.industries : [],
       main_category_mode: 'existing',
       category_id: String(item.category_id ?? item.categoryId ?? item.category?.id ?? ''),
       new_main_category_name: '',
@@ -3369,7 +3367,10 @@ const LOCKED_SETTINGS_META = {
 
 export function AdminSettings({ lockedTab = '' } = {}) {
   const queryClient = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ['admin-settings'], queryFn: adminApi.getSettings });
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['admin-settings'],
+    queryFn: adminApi.getSettings,
+  });
   const [form, setForm] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [settingsTab, setSettingsTab] = useState(lockedTab || 'general'); // 'general' | 'overview' | 'journey' | 'banners'
@@ -3588,6 +3589,26 @@ export function AdminSettings({ lockedTab = '' } = {}) {
     } = form;
     mutation.mutate(payload);
   };
+
+  if (isError) {
+    return (
+      <div className="card p-8 text-center">
+        <p className="text-sm font-semibold text-red-600 dark:text-red-400">
+          {getApiErrorMessage(error, 'Failed to load website settings from the server.')}
+        </p>
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          Make sure database migrations (`npm run db:migrate`) are up to date on the server and your admin session is active.
+        </p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="btn-primary mt-4 text-sm !py-2 !px-4"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading || !form) {
     return <div className="card p-8 text-center text-gray-400">Loading settings…</div>;

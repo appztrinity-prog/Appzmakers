@@ -36,10 +36,6 @@ export default function ServiceDetailsOverview({ overview }) {
           </h2>
 
           <div className="mt-8 space-y-6">
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Mission</h3>
-              <FormattedText className="mt-2 text-base text-slate-600" text={overview.mission} />
-            </div>
             {overview.businessValue ? (
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">

@@ -370,6 +370,19 @@ export const normalizeAdminRow = (endpoint, row) => {
       technologies: toListString(base.technologies),
       key_benefits: toListString(base.keyBenefits || base.key_benefits),
       ideal_for: toListString(base.idealFor || base.ideal_for),
+      industries: Array.isArray(base.industries)
+        ? base.industries
+            .map((item) =>
+              typeof item === 'string'
+                ? { title: item.trim(), description: '' }
+                : {
+                    title: String(item?.title || item?.name || '').trim(),
+                    description: String(item?.description || item?.desc || '').trim(),
+                    icon: item?.icon || '',
+                  }
+            )
+            .filter((item) => item.title)
+        : [],
       starting_price: base.startingPrice ?? base.starting_price ?? '',
       is_featured: base.isFeatured ?? base.is_featured,
       display_order: base.displayOrder ?? base.display_order,
@@ -872,6 +885,19 @@ export const mapAdminPayload = (endpoint, data) => {
       technologies: toList(raw.technologies),
       keyBenefits: toList(raw.keyBenefits || raw.key_benefits),
       idealFor: toList(raw.idealFor || raw.ideal_for),
+      industries: Array.isArray(raw.industries)
+        ? raw.industries
+            .map((item) =>
+              typeof item === 'string'
+                ? { title: item.trim(), description: '' }
+                : {
+                    title: String(item?.title || item?.name || '').trim(),
+                    description: String(item?.description || item?.desc || '').trim(),
+                    ...(item?.icon ? { icon: item.icon } : {}),
+                  }
+            )
+            .filter((item) => item.title)
+        : [],
       isFeatured: !!(raw.isFeatured ?? raw.is_featured),
       displayOrder: Number(raw.displayOrder ?? raw.display_order) || 0,
       status: raw.status || 'active',

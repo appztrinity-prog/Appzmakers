@@ -622,6 +622,7 @@ export function ContactPage({ hideHero = false }) {
     queryFn: () => publicApi.getFaqs({ section: 'contact', limit: 20 }),
   });
   const settings = normalizePublicSettings(contactData);
+  const formattedAddress = formatSettingsAddress(settings);
   const branches = branchesData?.data || [];
   const companyProfileUrl = resolveMediaUrl(settings.companyProfile);
   const faqItems = faqsData?.data || [];
@@ -897,7 +898,7 @@ export function ContactPage({ hideHero = false }) {
             <p className="text-sm text-gray-500 mb-6">Reach out to us on our social platforms.</p>
             
             {socialLinks.length > 0 ? (
-              <div className="flex flex-wrap gap-4 mb-10">
+              <div className="flex flex-wrap gap-4 mb-6">
                 {socialLinks.map(({ icon: Icon, url, label, color }) => (
                   <a
                     key={label}
@@ -913,10 +914,69 @@ export function ContactPage({ hideHero = false }) {
                 ))}
               </div>
             ) : (
-              <p className="mb-10 text-sm text-gray-400">
+              <p className="mb-6 text-sm text-gray-400">
                 Social links will appear here once they are added in Website Settings.
               </p>
             )}
+
+            {(() => {
+              const rawMap = String(settings.mapEmbed || '').trim();
+              if (!rawMap) return null;
+
+              let embedSrc = rawMap;
+              if (rawMap.includes('<iframe')) {
+                const match = rawMap.match(/src=["']([^"']+)["']/i);
+                if (match?.[1]) embedSrc = match[1];
+              } else if (
+                !/\/maps\/embed/i.test(rawMap) &&
+                !/[?&]output=embed/i.test(rawMap) &&
+                /google\.[^/]+\/maps/i.test(rawMap)
+              ) {
+                const coordMatch = rawMap.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+                const qMatch = rawMap.match(/[?&]q=([^&]+)/);
+                if (coordMatch) {
+                  embedSrc = `https://maps.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}&z=15&output=embed`;
+                } else if (qMatch) {
+                  embedSrc = `https://maps.google.com/maps?q=${qMatch[1]}&output=embed`;
+                } else if (formattedAddress) {
+                  embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(formattedAddress)}&output=embed`;
+                }
+              }
+
+              if (!/^https?:\/\//i.test(embedSrc)) return null;
+
+              return (
+                <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 dark:border-slate-700/80 dark:bg-[#091326]">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 bg-white/80 px-4 py-2.5 dark:border-slate-700/80 dark:bg-[#0e1a33]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0c2e8a] dark:text-[#50d8af]">
+                      <FaLocationDot /> Our Location
+                    </span>
+                    <a
+                      href={
+                        rawMap.includes('<iframe') || /\/maps\/embed/i.test(rawMap)
+                          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formattedAddress || settings.companyName || 'AppZ Makers')}`
+                          : rawMap
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0c2e8a] hover:underline dark:text-[#50d8af]"
+                    >
+                      Open in Maps <FaArrowRight className="text-[9px]" />
+                    </a>
+                  </div>
+                  <div className="h-[240px] w-full sm:h-[270px]">
+                    <iframe
+                      title="Office Location Map"
+                      src={embedSrc}
+                      className="h-full w-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      allowFullScreen
+                    />
+                  </div>
+                </div>
+              );
+            })()}
             
             <div className="mt-auto border-t border-gray-100 pt-6 relative">
               <div className="absolute top-0 left-0 w-10 h-1 bg-green-500 rounded-b" />

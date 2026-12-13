@@ -10,9 +10,7 @@ import { PageLoader } from '../components/ui/Skeleton';
 import {
   ServiceDetailsHero,
   ServiceDetailsOverview,
-  ServiceDetailsCoreServices,
   ServiceDetailsTechnologies,
-  ServiceDetailsProcess,
   ServiceDetailsIndustries,
   ServiceDetailsCaseStudies,
   ServiceDetailsTestimonials,
@@ -160,13 +158,7 @@ export default function ServiceDetailsPage() {
         compactTop={Boolean(service.category?.name)}
       />
       <ServiceDetailsOverview overview={service.overview} />
-      <ServiceDetailsCoreServices
-        items={service.coreServices}
-        currentSlug={service.slug}
-        services={(allServicesData?.data || []).map((s) => mapServiceToExplorer(s))}
-      />
       <ServiceDetailsTechnologies items={technologyItems} />
-      <ServiceDetailsProcess process={service.process} />
       <ServiceDetailsIndustries industries={service.industries} />
       <ServiceDetailsCaseStudies caseStudies={caseStudies} />
       <ServiceDetailsTestimonials testimonials={liveTestimonials} />

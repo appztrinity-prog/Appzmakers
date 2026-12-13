@@ -24,11 +24,10 @@ export default function ServiceContent({ activeService, relatedItems }) {
           <img src={activeService.image} alt={activeService.title} className="aspect-[16/8] w-full object-cover" />
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <ServiceBenefits title="Key Benefits" items={activeService.keyBenefits} />
           <ServiceBenefits title="Features" items={activeService.features} />
           <ServiceBenefits title="Technologies Used" items={activeService.technologies} />
-          <ServiceBenefits title="Ideal For" items={activeService.idealFor} />
         </div>
 
         <motion.div variants={fadeUp} initial="hidden" animate="show" className="mt-6 rounded-2xl border border-[#E8EEF8] bg-white p-5 shadow-sm">

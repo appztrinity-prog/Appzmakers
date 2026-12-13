@@ -92,6 +92,11 @@ class Service extends BaseModel {
           defaultValue: [],
           field: 'ideal_for',
         },
+        industries: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+        },
         startingPrice: {
           type: DataTypes.DECIMAL(12, 2),
           allowNull: true,

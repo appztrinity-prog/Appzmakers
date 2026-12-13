@@ -58,8 +58,7 @@ const EMPTY_FORM = {
   key_benefits: '',
   features: '',
   technologies: '',
-  ideal_for: '',
-  starting_price: '',
+  industries: [],
   is_featured: false,
   status: 'active',
   display_order: 0,
@@ -432,53 +431,87 @@ export default function ServiceFormModal({
                 </div>
               </SectionCard>
 
-              <div className="grid gap-4 lg:grid-cols-2">
-                <SectionCard title="Offerings" description="Shown as featured items in the mega menu.">
-                  <TagInput
-                    label="Features"
-                    value={form.features}
-                    onChange={(v) => setField('features', v)}
-                    placeholder="Add a feature and press Enter"
-                    hint="Examples: React Development, API Design, Performance Audits"
-                  />
-                  <TagInput
-                    label="Technologies"
-                    value={form.technologies}
-                    onChange={(v) => setField('technologies', v)}
-                    placeholder="Add a technology"
-                    hint="Examples: Next.js, Node.js, AWS"
-                  />
-                  <TagInput
-                    label="Key benefits"
-                    value={form.key_benefits}
-                    onChange={(v) => setField('key_benefits', v)}
-                    placeholder="Add a benefit"
-                  />
-                </SectionCard>
+              <SectionCard title="Offerings" description="Shown as featured items in the mega menu and service page.">
+                <TagInput
+                  label="Features"
+                  value={form.features}
+                  onChange={(v) => setField('features', v)}
+                  placeholder="Add a feature and press Enter"
+                  hint="Examples: React Development, API Design, Performance Audits"
+                />
+                <TagInput
+                  label="Technologies"
+                  value={form.technologies}
+                  onChange={(v) => setField('technologies', v)}
+                  placeholder="Add a technology"
+                  hint="Examples: Next.js, Node.js, AWS"
+                />
+                <TagInput
+                  label="Key benefits"
+                  value={form.key_benefits}
+                  onChange={(v) => setField('key_benefits', v)}
+                  placeholder="Add a benefit"
+                />
+              </SectionCard>
 
-                <SectionCard title="Business fit" description="Helps visitors self-qualify quickly.">
-                  <TagInput
-                    label="Ideal for"
-                    value={form.ideal_for}
-                    onChange={(v) => setField('ideal_for', v)}
-                    placeholder="Add an audience segment"
-                    hint="Examples: Startups, Enterprises, Healthcare"
-                  />
-                  <div>
-                    <FieldLabel htmlFor="svc-price">Starting price (optional)</FieldLabel>
-                    <input
-                      id="svc-price"
-                      type="number"
-                      min="0"
-                      step="1"
-                      className="input-field"
-                      value={form.starting_price}
-                      onChange={(e) => setField('starting_price', e.target.value)}
-                      placeholder="0"
-                    />
-                  </div>
-                </SectionCard>
-              </div>
+              <SectionCard
+                title="Industries We Serve"
+                description="Add industries displayed in the 'Industries We Serve' section on this service's detail page."
+              >
+                <div className="space-y-3">
+                  {(Array.isArray(form.industries) ? form.industries : []).map((ind, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 sm:flex-row sm:items-start dark:border-gray-700 dark:bg-gray-900/40"
+                    >
+                      <input
+                        type="text"
+                        className="input-field sm:w-1/3"
+                        placeholder="Industry name (e.g. Healthcare)"
+                        value={ind.title || ''}
+                        onChange={(e) => {
+                          const next = [...(form.industries || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setField('industries', next);
+                        }}
+                      />
+                      <input
+                        type="text"
+                        className="input-field flex-1"
+                        placeholder="Short description (optional)"
+                        value={ind.description || ''}
+                        onChange={(e) => {
+                          const next = [...(form.industries || [])];
+                          next[idx] = { ...next[idx], description: e.target.value };
+                          setField('industries', next);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (form.industries || []).filter((_, i) => i !== idx);
+                          setField('industries', next);
+                        }}
+                        className="self-end rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 sm:self-center dark:hover:bg-rose-950/30"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setField('industries', [
+                      ...(Array.isArray(form.industries) ? form.industries : []),
+                      { title: '', description: '' },
+                    ])
+                  }
+                  className="rounded-lg border border-dashed border-gray-300 px-3.5 py-2 text-xs font-semibold text-primary-700 hover:border-primary-500 hover:bg-primary-50/50 dark:border-gray-600 dark:text-blue-300 dark:hover:bg-gray-800"
+                >
+                  + Add Industry
+                </button>
+              </SectionCard>
             </div>
           )}
 

@@ -137,7 +137,20 @@ export function mapServiceToDetails(apiService) {
     },
     stats: sharedStats,
     process: sharedProcess,
-    industries: sharedIndustries,
+    industries: Array.isArray(apiService.industries)
+      ? apiService.industries
+          .map((ind) => {
+            if (typeof ind === 'string') {
+              return { icon: 'FaBuilding', title: ind.trim(), description: '' };
+            }
+            return {
+              icon: ind?.icon || 'FaBuilding',
+              title: String(ind?.title || ind?.name || '').trim(),
+              description: String(ind?.description || ind?.desc || '').trim(),
+            };
+          })
+          .filter((ind) => ind.title)
+      : [],
     coreServices: toList(apiService.features).map((feat) => {
       if (typeof feat === 'object' && feat !== null) {
         return {

@@ -19,10 +19,10 @@ export default function ServiceDetailsIndustries({ industries }) {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
           {industries.map((item, index) => (
             <motion.article
-              key={item.title}
+              key={`${item.title}-${index}`}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -31,10 +31,12 @@ export default function ServiceDetailsIndustries({ industries }) {
               className="rounded-2xl border border-[#E8EEF8] bg-slate-50/80 p-5 transition-shadow hover:bg-white hover:shadow-[0_14px_36px_rgba(15,61,222,0.08)]"
             >
               <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
-                <DynamicIcon name={item.icon} className="text-base" />
+                <DynamicIcon name={item.icon || 'FaBuilding'} className="text-base" />
               </span>
               <h3 className="font-bold text-[#0c2e8a]">{item.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{item.description}</p>
+              {item.description ? (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{item.description}</p>
+              ) : null}
             </motion.article>
           ))}
         </div>

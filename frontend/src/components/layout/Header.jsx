@@ -255,13 +255,12 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          isGlass
-            ? 'bg-transparent'
-            : isDark
-              ? 'bg-[#08142b]'
-              : 'bg-[#FAF9F6]'
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${isGlass
+          ? 'bg-transparent'
+          : isDark
+            ? 'bg-[#08142b]'
+            : 'bg-[#FAF9F6]'
+          }`}
         onMouseLeave={() => {
           setIsNavHovered(false);
           scheduleCloseMega();
@@ -273,22 +272,20 @@ export default function Header() {
       >
         {/* Navbar */}
         <div
-          className={`relative z-20 border-b transition-all duration-300 ${
-            isGlass
-              ? isDark
-                ? 'border-[#50d8af]/20 bg-[#08142b]/60 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.55)] backdrop-blur-xl backdrop-saturate-150'
-                : 'border-white/50 bg-white/60 shadow-[0_10px_35px_-12px_rgba(12,46,138,0.16)] backdrop-blur-xl backdrop-saturate-150'
-              : isDark
-                ? 'border-slate-800/90 bg-[#08142b]/95 backdrop-blur-md'
-                : 'border-[#E8E4DF] bg-[#FAF9F6]'
-          }`}
+          className={`relative z-20 border-b transition-all duration-300 ${isGlass
+            ? isDark
+              ? 'border-[#50d8af]/20 bg-[#08142b]/60 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.55)] backdrop-blur-xl backdrop-saturate-150'
+              : 'border-white/50 bg-white/60 shadow-[0_10px_35px_-12px_rgba(12,46,138,0.16)] backdrop-blur-xl backdrop-saturate-150'
+            : isDark
+              ? 'border-slate-800/90 bg-[#08142b]/95 backdrop-blur-md'
+              : 'border-[#E8E4DF] bg-[#FAF9F6]'
+            }`}
         >
           {/* Subtle modern brand gradient hairline when scrolled */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#50d8af]/70 to-transparent transition-opacity duration-300 ${
-              isGlass ? 'opacity-100' : 'opacity-0'
-            }`}
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#50d8af]/70 to-transparent transition-opacity duration-300 ${isGlass ? 'opacity-100' : 'opacity-0'
+              }`}
           />
 
           <div className="mx-auto grid h-[92px] w-full max-w-[1360px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:gap-4 xl:px-6">
@@ -320,29 +317,27 @@ export default function Header() {
                       <button
                         type="button"
                         onClick={() => handleMegaToggle(link.megaMenu)}
-                        className={`group relative flex h-full select-none items-center gap-1 text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${
-                          active
-                            ? isDark
-                              ? 'font-bold text-white'
-                              : 'font-bold text-slate-900'
-                            : isDark
-                              ? 'font-medium text-slate-300 hover:text-white'
-                              : 'font-medium text-slate-600 hover:text-slate-900'
-                        }`}
+                        className={`group relative flex h-full select-none items-center gap-1 text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${active
+                          ? isDark
+                            ? 'font-bold text-white'
+                            : 'font-bold text-slate-900'
+                          : isDark
+                            ? 'font-medium text-slate-300 hover:text-white'
+                            : 'font-medium text-slate-600 hover:text-slate-900'
+                          }`}
                         aria-expanded={isOpen}
                         aria-haspopup="true"
                       >
                         <span>{link.label}</span>
                         <FaChevronDown
-                          className={`text-[9px] transition-transform duration-200 ${
-                            isOpen
-                              ? isDark
-                                ? 'rotate-180 text-white'
-                                : 'rotate-180 text-slate-900'
-                              : isDark
-                                ? 'text-slate-400 group-hover:text-white'
-                                : 'text-slate-400 group-hover:text-slate-900'
-                          }`}
+                          className={`text-[9px] transition-transform duration-200 ${isOpen
+                            ? isDark
+                              ? 'rotate-180 text-white'
+                              : 'rotate-180 text-slate-900'
+                            : isDark
+                              ? 'text-slate-400 group-hover:text-white'
+                              : 'text-slate-400 group-hover:text-slate-900'
+                            }`}
                         />
                       </button>
                     </div>
@@ -354,15 +349,14 @@ export default function Header() {
                     key={link.path}
                     to={link.path}
                     onMouseEnter={scheduleCloseMega}
-                    className={`group relative flex h-full items-center text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${
-                      active
-                        ? isDark
-                          ? 'font-bold text-white'
-                          : 'font-bold text-slate-900'
-                        : isDark
-                          ? 'font-medium text-slate-300 hover:text-white'
-                          : 'font-medium text-slate-600 hover:text-slate-900'
-                    }`}
+                    className={`group relative flex h-full items-center text-[14px] whitespace-nowrap transition-colors duration-200 xl:text-[15px] 2xl:text-[16px] ${active
+                      ? isDark
+                        ? 'font-bold text-white'
+                        : 'font-bold text-slate-900'
+                      : isDark
+                        ? 'font-medium text-slate-300 hover:text-white'
+                        : 'font-medium text-slate-600 hover:text-slate-900'
+                      }`}
                   >
                     {link.label}
                   </Link>
@@ -373,28 +367,40 @@ export default function Header() {
             {/* Actions — separated from nav with a divider */}
             <div className="flex shrink-0 items-center justify-end gap-2">
               <div
-                className={`hidden h-11 items-center gap-2.5 border-l pl-3.5 lg:flex xl:h-12 xl:gap-3 xl:pl-4 ${
-                  isDark ? 'border-slate-700/80' : 'border-slate-200/90'
-                }`}
+                className={`hidden h-11 items-center gap-2.5 border-l pl-3.5 lg:flex xl:h-12 xl:gap-3 xl:pl-4 ${isDark ? 'border-slate-700/80' : 'border-slate-200/90'
+                  }`}
               >
                 <Link
                   to="/contact"
                   onMouseEnter={scheduleCloseMega}
-                  className={`inline-flex h-11 min-w-[116px] items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-primary-900 shadow-[0_4px_14px_rgba(35,213,171,0.22)] transition-all duration-200 xl:h-12 xl:min-w-[126px] xl:px-5 xl:text-[15px] ${
+                  className={`group relative inline-flex h-10 w-[164px] items-center justify-center overflow-hidden rounded-full px-4 text-[13.5px] font-bold tracking-wide whitespace-nowrap ring-1 ring-[#50d8af]/60 shadow-[0_6px_18px_-4px_rgba(80,216,175,0.42)] transition-all duration-300 hover:-translate-y-0.5 hover:ring-[#0c2e8a] hover:shadow-[0_12px_26px_-4px_rgba(12,46,138,0.48)] active:scale-[0.97] xl:h-11 xl:w-[178px] xl:text-[14px] dark:hover:ring-[#50d8af] ${
                     isActive(location.pathname, '/contact')
-                      ? 'bg-accent-500'
-                      : 'bg-accent-400 hover:bg-accent-500'
+                      ? 'bg-[#3ec89e]'
+                      : 'bg-[#50d8af]'
                   }`}
                 >
-                  Contact Us
+                  {/* Modern left-to-right navy curtain fill on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-[#0c2e8a] to-[#1542b8] transition-transform duration-300 ease-out group-hover:scale-x-100"
+                  />
+                  <span className="relative z-10 !text-[#0c2e8a] transition-colors duration-300 group-hover:!text-white">
+                    Contact Us
+                  </span>
                 </Link>
                 <Link
                   to="/quotation"
                   onMouseEnter={scheduleCloseMega}
-                  className="inline-flex h-11 min-w-[162px] items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-4 text-sm font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(29,78,216,0.18)] transition-all duration-200 hover:bg-primary-700 hover:shadow-[0_6px_18px_rgba(29,78,216,0.24)] xl:h-12 xl:min-w-[180px] xl:px-5 xl:text-[15px]"
+                  className="group relative inline-flex h-10 w-[164px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-[#0c2e8a] to-[#1542b8] px-4 text-[13.5px] font-bold tracking-wide whitespace-nowrap ring-1 ring-[#0c2e8a]/30 shadow-[0_6px_18px_-4px_rgba(12,46,138,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:ring-[#50d8af] hover:shadow-[0_12px_26px_-4px_rgba(80,216,175,0.5)] active:scale-[0.97] xl:h-11 xl:w-[178px] xl:text-[14px] dark:ring-[#50d8af]/35"
                 >
-                  Let&apos;s Work Together
-                  <span aria-hidden className="text-base leading-none">→</span>
+                  {/* Modern left-to-right mint curtain fill on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-[#50d8af] transition-transform duration-300 ease-out group-hover:scale-x-100"
+                  />
+                  <span className="relative z-10 !text-white transition-colors duration-300 group-hover:!text-[#0c2e8a]">
+                    Let&apos;s Work Together
+                  </span>
                 </Link>
                 <button
                   type="button"
@@ -402,11 +408,10 @@ export default function Header() {
                   onMouseEnter={scheduleCloseMega}
                   aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                   title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:-translate-y-0.5 xl:h-12 xl:w-12 ${
-                    isDark
-                      ? 'border-[#50d8af]/50 bg-[#0c2e8a] text-[#50d8af] shadow-[0_4px_14px_rgba(80,216,175,0.2)] hover:border-[#50d8af] hover:bg-[#50d8af] hover:text-[#0c2e8a]'
-                      : 'border-[#0c2e8a]/25 bg-[#0c2e8a]/10 text-[#0c2e8a] shadow-sm hover:border-[#0c2e8a] hover:bg-[#0c2e8a] hover:text-[#50d8af]'
-                  }`}
+                  className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-0.5 xl:h-11 xl:w-11 ${isDark
+                    ? 'border-[#50d8af]/50 bg-[#0c2e8a] text-[#50d8af] shadow-[0_4px_14px_rgba(80,216,175,0.2)] hover:border-[#50d8af] hover:bg-[#50d8af] hover:text-[#0c2e8a]'
+                    : 'border-[#0c2e8a]/25 bg-[#0c2e8a]/10 text-[#0c2e8a] shadow-sm hover:border-[#0c2e8a] hover:bg-[#0c2e8a] hover:text-[#50d8af]'
+                    }`}
                 >
                   {isDark ? <FaSun className="text-base" /> : <FaMoon className="text-base" />}
                 </button>
@@ -418,11 +423,10 @@ export default function Header() {
                 onClick={toggleSiteTheme}
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                 title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all lg:hidden ${
-                  isDark
-                    ? 'border-[#50d8af]/50 bg-[#0c2e8a] text-[#50d8af] hover:bg-[#50d8af] hover:text-[#0c2e8a]'
-                    : 'border-[#0c2e8a]/25 bg-[#0c2e8a]/10 text-[#0c2e8a] hover:bg-[#0c2e8a] hover:text-[#50d8af]'
-                }`}
+                className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all lg:hidden ${isDark
+                  ? 'border-[#50d8af]/50 bg-[#0c2e8a] text-[#50d8af] hover:bg-[#50d8af] hover:text-[#0c2e8a]'
+                  : 'border-[#0c2e8a]/25 bg-[#0c2e8a]/10 text-[#0c2e8a] hover:bg-[#0c2e8a] hover:text-[#50d8af]'
+                  }`}
               >
                 {isDark ? <FaSun className="text-base" /> : <FaMoon className="text-base" />}
               </button>
@@ -430,11 +434,10 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className={`rounded-lg p-2.5 lg:hidden ${
-                  isDark
-                    ? 'text-slate-100 hover:bg-slate-800'
-                    : 'text-[#1E293B] hover:bg-slate-100'
-                }`}
+                className={`rounded-lg p-2.5 lg:hidden ${isDark
+                  ? 'text-slate-100 hover:bg-slate-800'
+                  : 'text-[#1E293B] hover:bg-slate-100'
+                  }`}
                 aria-label="Toggle menu"
                 aria-expanded={open}
               >
@@ -494,9 +497,8 @@ export default function Header() {
                               setServicesAccordion((prev) => !prev);
                               setResourcesAccordion(false);
                             }}
-                            className={`flex w-full items-center justify-between px-4 py-3 text-base font-medium ${
-                              servicesAccordion ? 'text-primary-600' : 'text-[#1E293B]'
-                            }`}
+                            className={`flex w-full items-center justify-between px-4 py-3 text-base font-medium ${servicesAccordion ? 'text-primary-600' : 'text-[#1E293B]'
+                              }`}
                           >
                             {link.label}
                             <FaChevronDown className={`text-xs transition-transform ${servicesAccordion ? 'rotate-180 text-primary-600' : ''}`} />
@@ -529,9 +531,8 @@ export default function Header() {
                               setResourcesAccordion((prev) => !prev);
                               setServicesAccordion(false);
                             }}
-                            className={`flex w-full items-center justify-between px-4 py-3 text-base font-medium ${
-                              resourcesAccordion ? 'text-primary-600' : 'text-[#1E293B]'
-                            }`}
+                            className={`flex w-full items-center justify-between px-4 py-3 text-base font-medium ${resourcesAccordion ? 'text-primary-600' : 'text-[#1E293B]'
+                              }`}
                           >
                             {link.label}
                             <FaChevronDown className={`text-xs transition-transform ${resourcesAccordion ? 'rotate-180 text-primary-600' : ''}`} />
@@ -551,9 +552,8 @@ export default function Header() {
                       key={link.path}
                       to={link.path}
                       onClick={closeMobile}
-                      className={`block px-4 py-3 text-base font-medium transition-colors ${
-                        active ? 'text-primary-600' : 'text-[#1E293B] hover:text-primary-600'
-                      }`}
+                      className={`block px-4 py-3 text-base font-medium transition-colors ${active ? 'text-primary-600' : 'text-[#1E293B] hover:text-primary-600'
+                        }`}
                     >
                       {link.label}
                     </Link>
@@ -567,10 +567,10 @@ export default function Header() {
                     <Link
                       to="/contact"
                       onClick={closeMobile}
-                      className={`flex w-full items-center justify-center rounded-xl px-5 py-3.5 text-[15px] font-semibold text-primary-900 shadow-[0_4px_14px_rgba(35,213,171,0.22)] transition-colors ${
+                      className={`flex h-12 w-full items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-wide !text-[#0c2e8a] ring-1 ring-[#50d8af]/60 shadow-[0_6px_18px_-4px_rgba(80,216,175,0.42)] transition-all ${
                         isActive(location.pathname, '/contact')
-                          ? 'bg-accent-500'
-                          : 'bg-accent-400 hover:bg-accent-500'
+                          ? 'bg-[#3ec89e]'
+                          : 'bg-[#50d8af] hover:brightness-105'
                       }`}
                     >
                       Contact Us
@@ -578,10 +578,9 @@ export default function Header() {
                     <Link
                       to="/quotation"
                       onClick={closeMobile}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(29,78,216,0.2)]"
+                      className="flex h-12 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#0c2e8a] to-[#1542b8] px-5 text-[15px] font-bold tracking-wide text-white shadow-[0_6px_18px_-4px_rgba(12,46,138,0.4)] transition-all hover:brightness-110"
                     >
                       Let&apos;s Work Together
-                      <span aria-hidden>→</span>
                     </Link>
                   </div>
                 </div>
