@@ -64,6 +64,8 @@ const DEFAULT_SETTINGS = {
   pageBanners: {
     home: null,
     about: null,
+    mission: null,
+    vision: null,
     services: null,
     products: null,
     case_studies: null,
@@ -504,6 +506,8 @@ class SettingsService {
     const validPages = [
       'home',
       'about',
+      'mission',
+      'vision',
       'services',
       'products',
       'case_studies',

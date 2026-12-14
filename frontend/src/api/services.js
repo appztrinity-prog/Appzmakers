@@ -1191,10 +1191,46 @@ export const authApi = {
     USE_MOCK
       ? Promise.resolve({ success: true, data })
       : api.put('/auth/profile', data).then(unwrap).catch(() => ({ success: true, data })),
+  requestChangePasswordOtp: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true })
+      : api.post('/auth/change-password/request-otp', data).then(unwrap),
+  verifyChangePasswordOtp: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true, data: { verificationToken: 'mock-token' } })
+      : api.post('/auth/change-password/verify-otp', data).then(unwrap),
   changePassword: (data) =>
     USE_MOCK
       ? Promise.resolve({ success: true })
       : api.put('/auth/change-password', data).then(unwrap),
+  requestChangeEmailCurrentOtp: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true })
+      : api.post('/auth/change-email/request-current-otp', data).then(unwrap),
+  verifyChangeEmailCurrentOtp: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true, data: { currentEmailToken: 'mock-token' } })
+      : api.post('/auth/change-email/verify-current-otp', data).then(unwrap),
+  requestChangeEmailNewOtp: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true })
+      : api.post('/auth/change-email/request-new-otp', data).then(unwrap),
+  changeEmail: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true, data })
+      : api.put('/auth/change-email', data).then(unwrap),
+  forgotPassword: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true })
+      : api.post('/auth/forgot-password', data).then(unwrap),
+  verifyForgotPasswordOtp: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true, data: { resetToken: 'mock-token' } })
+      : api.post('/auth/forgot-password/verify-otp', data).then(unwrap),
+  resetPassword: (data) =>
+    USE_MOCK
+      ? Promise.resolve({ success: true })
+      : api.post('/auth/reset-password', data).then(unwrap),
 };
 
 export const adminApi = {

@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { homeApi } from '../../api/services';
 import { normalizePublicSettings } from '../../api/mappers';
 import { aboutCoreValues } from '../../data/aboutPageData';
-import { DEFAULT_HERO } from '../../utils/defaultImages';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const valueIcons = { 
   FaLightbulb, FaShieldHalved, FaStar, FaUserGroup, FaRocket, FaArrowTrendUp, FaBolt, FaUsers, FaChartSimple, FaGlobe 
@@ -87,6 +87,8 @@ export default function AboutOverview({ sections }) {
   const missionPoints = parsePoints(settings.missionPoints, defaultMissionPoints);
   const visionPoints = parsePoints(settings.visionPoints, defaultVisionPoints);
   const values = parseValues(settings.valuesItems);
+  const missionImage = resolveMediaUrl(settings?.pageBanners?.mission);
+  const visionImage = resolveMediaUrl(settings?.pageBanners?.vision);
   
   return (
     <section id="overview" className="scroll-mt-44 section-padding bg-slate-50">
@@ -101,8 +103,10 @@ export default function AboutOverview({ sections }) {
             className="bg-white rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 flex flex-col md:flex-row border border-slate-100"
           >
             {/* Image side */}
-            <div className="md:w-5/12 h-64 md:h-auto relative">
-              <img src={DEFAULT_HERO} alt="Mission" className="w-full h-full object-cover" />
+            <div className="md:w-5/12 h-64 md:h-auto relative bg-gradient-to-br from-[#0c2e8a] via-[#133b9e] to-[#0B1E61]">
+              {missionImage ? (
+                <img src={missionImage} alt="Mission" className="w-full h-full object-cover" />
+              ) : null}
               <div className="absolute inset-0 bg-[#0c2e8a]/30 mix-blend-multiply" />
               <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[#0c2e8a] to-transparent opacity-90" />
               {/* Blue angle decoration */}
@@ -147,8 +151,10 @@ export default function AboutOverview({ sections }) {
             className="bg-white rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 flex flex-col md:flex-row-reverse border border-slate-100"
           >
              {/* Image side */}
-             <div className="md:w-5/12 h-64 md:h-auto relative">
-              <img src={DEFAULT_HERO} alt="Vision" className="w-full h-full object-cover" />
+             <div className="md:w-5/12 h-64 md:h-auto relative bg-gradient-to-br from-[#0c2e8a] via-[#1b5f7a] to-[#50d8af]">
+              {visionImage ? (
+                <img src={visionImage} alt="Vision" className="w-full h-full object-cover" />
+              ) : null}
               <div className="absolute inset-0 bg-[#50d8af]/30 mix-blend-multiply" />
               <div className="absolute bottom-0 right-0 w-full h-1/2 bg-gradient-to-t from-[#50d8af] to-transparent opacity-90" />
                {/* Green angle decoration */}

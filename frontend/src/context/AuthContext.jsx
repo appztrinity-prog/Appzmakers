@@ -59,6 +59,21 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
+  const updateSession = ({ token, admin }) => {
+    if (token) {
+      localStorage.setItem('token', token);
+    }
+    if (admin) {
+      const normalized = {
+        ...admin,
+        name: admin.fullName || admin.name,
+        role: admin.role || admin.userRole,
+      };
+      localStorage.setItem('user', JSON.stringify(normalized));
+      setUser(normalized);
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -66,7 +81,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateSession, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

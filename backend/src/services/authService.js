@@ -1,15 +1,18 @@
 import AdminRepository from '../repositories/AdminRepository.js';
-import { sendPasswordResetEmail } from './emailService.js';
+import emailOtpService from './emailOtpService.js';
 import { signToken } from '../utils/jwt.js';
 import {
   hashPassword,
   comparePassword,
-  generateResetToken,
-  hashResetToken,
 } from '../utils/password.js';
 import { AppError } from '../helpers/AppError.js';
-import { HTTP_STATUS, AUTH_MESSAGES, MESSAGES, ADMIN_ROLES } from '../constants/index.js';
-import { env } from '../config/env.js';
+import {
+  HTTP_STATUS,
+  AUTH_MESSAGES,
+  MESSAGES,
+  ADMIN_ROLES,
+  EMAIL_OTP_PURPOSE,
+} from '../constants/index.js';
 
 const adminRepo = new AdminRepository();
 
@@ -110,20 +113,63 @@ class AuthService {
     return formatAdminProfile(admin);
   }
 
-  async changePassword(adminId, { currentPassword, newPassword }) {
+  async requestChangePasswordOtp(adminId, { currentEmail }) {
+    const admin = await adminRepo.findById(adminId);
+    if (!admin || !admin.isActive) {
+      throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    }
+
+    const normalized = String(currentEmail || '').trim().toLowerCase();
+    if (!normalized || normalized !== admin.email.toLowerCase()) {
+      throw new AppError(
+        'Entered email does not match your current admin email',
+        HTTP_STATUS.BAD_REQUEST
+      );
+    }
+
+    return emailOtpService.sendOtp({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_PASSWORD,
+    });
+  }
+
+  async verifyChangePasswordOtp(adminId, { otp }) {
+    const admin = await adminRepo.findById(adminId);
+    if (!admin || !admin.isActive) {
+      throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    }
+
+    const result = await emailOtpService.verifyOtp({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_PASSWORD,
+      otp,
+    });
+
+    return {
+      verificationToken: result.emailVerificationToken,
+      expiresInSeconds: result.expiresInSeconds,
+    };
+  }
+
+  async changePassword(adminId, { newPassword, otp, verificationToken }) {
     const admin = await adminRepo.findById(adminId);
 
     if (!admin) {
       throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
     }
 
-    const isMatch = await comparePassword(currentPassword, admin.password);
-
-    if (!isMatch) {
-      throw new AppError(
-        AUTH_MESSAGES.CURRENT_PASSWORD_WRONG,
-        HTTP_STATUS.BAD_REQUEST
-      );
+    if (verificationToken) {
+      await emailOtpService.assertVerifiedEmail({
+        email: admin.email,
+        purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_PASSWORD,
+        emailVerificationToken: verificationToken,
+      });
+    } else {
+      await emailOtpService.verifyAndConsumeOtp({
+        email: admin.email,
+        purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_PASSWORD,
+        otp,
+      });
     }
 
     const hashed = await hashPassword(newPassword);
@@ -132,52 +178,201 @@ class AuthService {
     return true;
   }
 
+  async requestChangeEmailCurrentOtp(adminId, { currentEmail }) {
+    const admin = await adminRepo.findById(adminId);
+    if (!admin || !admin.isActive) {
+      throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    }
+
+    const normalized = String(currentEmail || '').trim().toLowerCase();
+    if (!normalized || normalized !== admin.email.toLowerCase()) {
+      throw new AppError(
+        'Entered email does not match your current admin email',
+        HTTP_STATUS.BAD_REQUEST
+      );
+    }
+
+    return emailOtpService.sendOtp({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_EMAIL,
+    });
+  }
+
+  async verifyChangeEmailCurrentOtp(adminId, { otp }) {
+    const admin = await adminRepo.findById(adminId);
+    if (!admin || !admin.isActive) {
+      throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    }
+
+    const result = await emailOtpService.verifyOtp({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_EMAIL,
+      otp,
+    });
+
+    return {
+      currentEmailToken: result.emailVerificationToken,
+      expiresInSeconds: result.expiresInSeconds,
+    };
+  }
+
+  async requestChangeEmailNewOtp(adminId, { currentEmailToken, newEmail }) {
+    const admin = await adminRepo.findById(adminId);
+    if (!admin || !admin.isActive) {
+      throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    }
+
+    await emailOtpService.checkVerifiedEmail({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_EMAIL,
+      emailVerificationToken: currentEmailToken,
+    });
+
+    const normalizedNewEmail = String(newEmail || '').trim().toLowerCase();
+    if (!normalizedNewEmail) {
+      throw new AppError('New email is required', HTTP_STATUS.BAD_REQUEST);
+    }
+    if (normalizedNewEmail === admin.email.toLowerCase()) {
+      throw new AppError(
+        'New email must be different from your current email',
+        HTTP_STATUS.BAD_REQUEST
+      );
+    }
+
+    const existing = await adminRepo.findByEmail(normalizedNewEmail);
+    if (existing && existing.id !== admin.id) {
+      throw new AppError(
+        'An account with this email already exists',
+        HTTP_STATUS.CONFLICT
+      );
+    }
+
+    return emailOtpService.sendOtp({
+      email: normalizedNewEmail,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_EMAIL,
+    });
+  }
+
+  async changeEmail(adminId, { currentEmailToken, newEmail, otp }) {
+    const admin = await adminRepo.findById(adminId);
+    if (!admin || !admin.isActive) {
+      throw new AppError(MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    }
+
+    const normalizedNewEmail = String(newEmail || '').trim().toLowerCase();
+    if (!normalizedNewEmail) {
+      throw new AppError('New email is required', HTTP_STATUS.BAD_REQUEST);
+    }
+    if (normalizedNewEmail === admin.email.toLowerCase()) {
+      throw new AppError(
+        'New email must be different from your current email',
+        HTTP_STATUS.BAD_REQUEST
+      );
+    }
+
+    const existing = await adminRepo.findByEmail(normalizedNewEmail);
+    if (existing && existing.id !== admin.id) {
+      throw new AppError(
+        'An account with this email already exists',
+        HTTP_STATUS.CONFLICT
+      );
+    }
+
+    // 1. Verify & consume current email verification token
+    await emailOtpService.assertVerifiedEmail({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_EMAIL,
+      emailVerificationToken: currentEmailToken,
+    });
+
+    // 2. Verify & consume 6-digit OTP sent to the new email (prevents fake emails)
+    await emailOtpService.verifyAndConsumeOtp({
+      email: normalizedNewEmail,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_CHANGE_EMAIL,
+      otp,
+    });
+
+    await adminRepo.update(admin.id, { email: normalizedNewEmail });
+    await admin.reload();
+
+    const token = signToken({
+      id: admin.id,
+      email: admin.email,
+      role: admin.role,
+    });
+
+    return {
+      token,
+      admin: formatAdminProfile(admin),
+    };
+  }
+
   async forgotPassword(email) {
-    const admin = await adminRepo.findByEmail(email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const admin = await adminRepo.findByEmail(normalizedEmail);
 
     // Always return success message to prevent email enumeration
     if (!admin || !admin.isActive) {
       return { message: AUTH_MESSAGES.FORGOT_PASSWORD_SENT };
     }
 
-    const resetToken = generateResetToken();
-    const hashedToken = hashResetToken(resetToken);
-    const expiresAt = new Date(Date.now() + parseResetExpiry());
-
-    await adminRepo.setPasswordReset(admin.id, hashedToken, expiresAt);
-
-    const emailResult = await sendPasswordResetEmail({
+    const otpResult = await emailOtpService.sendOtp({
       email: admin.email,
-      fullName: admin.fullName,
-      resetToken,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_FORGOT_PASSWORD,
     });
 
     return {
       message: AUTH_MESSAGES.FORGOT_PASSWORD_SENT,
-      ...(emailResult.resetUrl && { resetUrl: emailResult.resetUrl }),
+      expiresInSeconds: otpResult.expiresInSeconds,
     };
   }
 
-  async resetPassword({ token, newPassword }) {
-    const hashedToken = hashResetToken(token);
-    const admin = await adminRepo.findByResetToken(hashedToken);
+  async verifyForgotPasswordOtp({ email, otp }) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const admin = await adminRepo.findByEmail(normalizedEmail);
 
-    if (!admin) {
+    if (!admin || !admin.isActive) {
       throw new AppError(
-        AUTH_MESSAGES.RESET_TOKEN_INVALID,
+        'Invalid or expired verification code',
         HTTP_STATUS.BAD_REQUEST
       );
     }
 
-    if (
-      !admin.passwordResetExpires ||
-      admin.passwordResetExpires < new Date()
-    ) {
-      await adminRepo.clearPasswordReset(admin.id);
+    const result = await emailOtpService.verifyOtp({
+      email: admin.email,
+      purpose: EMAIL_OTP_PURPOSE.ADMIN_FORGOT_PASSWORD,
+      otp,
+    });
+
+    return {
+      resetToken: result.emailVerificationToken,
+      expiresInSeconds: result.expiresInSeconds,
+    };
+  }
+
+  async resetPassword({ email, otp, resetToken, newPassword }) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const admin = await adminRepo.findByEmail(normalizedEmail);
+
+    if (!admin || !admin.isActive) {
       throw new AppError(
-        AUTH_MESSAGES.RESET_TOKEN_INVALID,
+        'Invalid or expired verification code',
         HTTP_STATUS.BAD_REQUEST
       );
+    }
+
+    if (resetToken) {
+      await emailOtpService.assertVerifiedEmail({
+        email: admin.email,
+        purpose: EMAIL_OTP_PURPOSE.ADMIN_FORGOT_PASSWORD,
+        emailVerificationToken: resetToken,
+      });
+    } else {
+      await emailOtpService.verifyAndConsumeOtp({
+        email: admin.email,
+        purpose: EMAIL_OTP_PURPOSE.ADMIN_FORGOT_PASSWORD,
+        otp,
+      });
     }
 
     const hashed = await hashPassword(newPassword);

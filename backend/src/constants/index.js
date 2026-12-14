@@ -63,10 +63,11 @@ export const AUTH_MESSAGES = {
   ACCOUNT_INACTIVE: 'Your account has been deactivated. Contact support.',
   PROFILE_FETCHED: 'Profile retrieved successfully',
   PASSWORD_CHANGED: 'Password changed successfully',
+  EMAIL_CHANGED: 'Email updated successfully',
   CURRENT_PASSWORD_WRONG: 'Current password is incorrect',
   PASSWORD_MISMATCH: 'New password and confirm password do not match',
   FORGOT_PASSWORD_SENT:
-    'If an account with that email exists, a password reset link has been sent',
+    'If an account with that email exists, a 6-digit verification code has been sent',
   RESET_PASSWORD_SUCCESS: 'Password has been reset successfully',
   RESET_TOKEN_INVALID: 'Password reset token is invalid or has expired',
   TOKEN_REQUIRED: 'Authentication token is required',
@@ -334,6 +335,9 @@ export const PRODUCT_REQUEST_STATUS = {
 export const EMAIL_OTP_PURPOSE = {
   PRODUCT_BOOK_DEMO: 'product_book_demo',
   PRODUCT_ORDER: 'product_order',
+  ADMIN_CHANGE_EMAIL: 'admin_change_email',
+  ADMIN_CHANGE_PASSWORD: 'admin_change_password',
+  ADMIN_FORGOT_PASSWORD: 'admin_forgot_password',
 };
 
 export const QUOTATION_PRIORITY = {

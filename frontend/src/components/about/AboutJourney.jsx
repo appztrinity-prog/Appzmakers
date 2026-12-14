@@ -8,7 +8,6 @@ import {
   FaFlag,
   FaArrowTrendUp,
   FaLightbulb,
-  FaCircleCheck,
   FaChevronRight,
   FaChevronLeft,
   FaCompass,
@@ -35,7 +34,6 @@ export default function AboutJourney({ timeline }) {
 
   const settings = normalizePublicSettings(settingsRes);
 
-  // Parse custom journey items from admin settings if provided
   const parseJourneyItems = (raw) => {
     if (!raw) return null;
     let list = raw;
@@ -59,249 +57,237 @@ export default function AboutJourney({ timeline }) {
     (timeline?.length ? timeline : null) ||
     aboutJourneyDefault;
 
-  const title =
-    settings?.journeyTitle ||
-    'Milestones That Shaped AppZ Makers';
+  const title = settings?.journeyTitle || 'Milestones That Shaped AppZ Makers';
   const subtitle =
     settings?.journeySubtitle ||
     'A decade and a half of engineering breakthroughs, innovation, and trusted partnerships across the globe.';
 
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const currentItem = items[activeIndex] || items[0];
-  const IconComponent = milestoneIcons[activeIndex % milestoneIcons.length];
+  const safeIndex = Math.min(activeIndex, Math.max(0, items.length - 1));
+  const currentItem = items[safeIndex] || items[0];
+  const IconComponent = milestoneIcons[safeIndex % milestoneIcons.length];
+  const progressPercent = items.length > 1 ? (safeIndex / (items.length - 1)) * 100 : 100;
+
+  const goPrev = () => setActiveIndex((prev) => (prev > 0 ? prev - 1 : items.length - 1));
+  const goNext = () => setActiveIndex((prev) => (prev < items.length - 1 ? prev + 1 : 0));
 
   return (
-    <section id="journey" className="relative scroll-mt-44 overflow-hidden bg-gradient-to-b from-slate-900 via-[#071630] to-[#0c2e8a] py-24 sm:py-32 text-white">
-      {/* Background radial glow effects */}
-      <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[500px] w-[900px] rounded-full bg-gradient-to-b from-primary-600/15 via-[#34D399]/10 to-transparent blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-[#34D399]/10 blur-[100px]" />
-      <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-blue-600/15 blur-[100px]" />
+    <section
+      id="journey"
+      className="relative scroll-mt-44 overflow-hidden bg-gradient-to-br from-[#061335] via-[#0c2e8a] to-[#071a4d] py-20 text-white sm:py-28"
+    >
+      {/* Architectural mint dot-grid background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.09]"
+        style={{
+          backgroundImage: 'radial-gradient(#50d8af 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* Animated SVG circuit trace pathways */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
+        viewBox="0 0 1440 760"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <path d="M-40 130 H240 L290 180 H560" stroke="#50d8af" strokeOpacity="0.22" strokeWidth="1.5" />
+        <path d="M1480 610 H1160 L1100 550 H860" stroke="#50d8af" strokeOpacity="0.22" strokeWidth="1.5" />
+        <motion.path
+          d="M-40 130 H240 L290 180 H560"
+          stroke="#50d8af"
+          strokeWidth="2"
+          strokeLinecap="round"
+          initial={{ pathLength: 0.2, pathOffset: 0 }}
+          animate={{ pathOffset: [0, 1] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
+        />
+        <motion.path
+          d="M1480 610 H1160 L1100 550 H860"
+          stroke="#50d8af"
+          strokeWidth="2"
+          strokeLinecap="round"
+          initial={{ pathLength: 0.22, pathOffset: 0 }}
+          animate={{ pathOffset: [0, 1] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'linear', delay: 1.4 }}
+        />
+        <circle cx="560" cy="180" r="4" fill="#50d8af" />
+        <circle cx="860" cy="550" r="4" fill="#50d8af" />
+      </svg>
+
+      {/* Ambient glow orbs */}
+      <div className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-[#50d8af]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-12 h-96 w-96 rounded-full bg-[#50d8af]/15 blur-3xl" />
 
       <div className="container-custom relative z-10">
-        {/* Header */}
+        {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 rounded-full border border-[#34D399]/30 bg-[#34D399]/10 px-4 py-1.5 backdrop-blur-md"
-          >
-            <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-widest text-[#34D399]">
-              Our Journey & Heritage
-            </span>
-          </motion.div>
-
           <motion.h2
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-white"
+            transition={{ delay: 0.08 }}
+            className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl"
           >
             {title}
           </motion.h2>
 
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="mt-4 text-base sm:text-lg text-slate-300/90 leading-relaxed max-w-2xl mx-auto"
+            transition={{ delay: 0.14 }}
+            className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-200/85 sm:text-lg"
           >
             {subtitle}
           </motion.p>
         </div>
 
-        {/* Interactive Timeline Stepper / Track */}
-        <div className="mt-16 sm:mt-20">
-          {/* Timeline Nav Bar */}
-          <div className="relative mx-auto max-w-5xl px-4">
-            {/* Horizontal Track Line */}
-            <div className="absolute top-1/2 left-8 right-8 -translate-y-1/2 h-1 bg-white/10 rounded-full hidden md:block">
-              <motion.div
-                className="h-full bg-gradient-to-r from-primary-500 via-[#34D399] to-primary-400 rounded-full"
-                animate={{
-                  width: `${(activeIndex / Math.max(items.length - 1, 1)) * 100}%`,
-                }}
-                transition={{ duration: 0.4, ease: 'easeInOut' }}
-              />
-            </div>
+        {/* Interactive Animated Year Rail */}
+        <div className="mx-auto mt-14 max-w-5xl">
+          <div className="relative px-2 sm:px-6">
+            {/* Base track line */}
+            <div className="absolute left-6 right-6 top-1/2 hidden h-[2px] -translate-y-1/2 rounded-full bg-white/15 sm:block" />
+            {/* Animated progress fill */}
+            <motion.div
+              className="absolute left-6 top-1/2 hidden h-[2px] -translate-y-1/2 rounded-full bg-gradient-to-r from-[#50d8af] to-white shadow-[0_0_12px_rgba(80,216,175,0.8)] sm:block"
+              style={{ maxWidth: 'calc(100% - 3rem)' }}
+              animate={{ width: `calc(${progressPercent}% - 0px)` }}
+              transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+            />
 
-            {/* Stepper Buttons (horizontal scrolling on mobile) */}
-            <div className="flex items-center justify-between gap-3 overflow-x-auto pb-4 md:pb-0 scrollbar-none">
-              {items.map((item, index) => {
-                const isActive = index === activeIndex;
-                const isPast = index < activeIndex;
-
+            <div className="relative flex flex-wrap items-center justify-center gap-2.5 sm:flex-nowrap sm:justify-between">
+              {items.map((item, idx) => {
+                const isActive = idx === safeIndex;
+                const isPassed = idx < safeIndex;
                 return (
                   <button
-                    key={item.year || index}
+                    key={`${item.year}-${idx}`}
                     type="button"
-                    onClick={() => setActiveIndex(index)}
-                    className="group relative z-10 flex flex-col items-center shrink-0 cursor-pointer focus:outline-none transition-transform hover:scale-105"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`group relative flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold tracking-wide transition-all duration-300 cursor-pointer sm:px-5 sm:py-2.5 sm:text-sm ${
+                      isActive
+                        ? 'scale-105 border-[#50d8af] bg-[#50d8af] !text-[#0c2e8a] shadow-[0_0_24px_rgba(80,216,175,0.55)]'
+                        : isPassed
+                          ? 'border-[#50d8af]/50 bg-[#0c2e8a]/90 text-white hover:border-[#50d8af]'
+                          : 'border-white/20 bg-white/[0.08] text-slate-200 backdrop-blur-md hover:border-[#50d8af]/60 hover:bg-white/15'
+                    }`}
                   >
-                    {/* Node circle */}
-                    <div
-                      className={`flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl border-2 transition-all duration-300 shadow-lg ${
-                        isActive
-                          ? 'border-[#34D399] bg-gradient-to-br from-[#34D399] to-emerald-600 text-slate-950 font-black shadow-[#34D399]/30 scale-110'
-                          : isPast
-                            ? 'border-primary-500 bg-primary-950/80 text-primary-300 shadow-primary-900/40'
-                            : 'border-white/15 bg-slate-900/80 text-slate-400 hover:border-white/40 hover:text-white'
-                      }`}
-                    >
-                      {isPast ? (
-                        <FaCircleCheck className="text-base text-[#34D399]" />
-                      ) : (
-                        <span className="text-xs sm:text-sm font-bold tracking-tight">
-                          {item.year ? item.year.slice(-2) : `'${index + 1}`}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Year Label */}
                     <span
-                      className={`mt-2.5 text-xs sm:text-sm font-bold transition-colors ${
+                      className={`h-2 w-2 rounded-full ${
                         isActive
-                          ? 'text-[#34D399]'
-                          : isPast
-                            ? 'text-primary-300'
-                            : 'text-slate-400 group-hover:text-slate-200'
+                          ? 'bg-[#0c2e8a]'
+                          : isPassed
+                            ? 'bg-[#50d8af]'
+                            : 'bg-white/40 group-hover:bg-[#50d8af]'
                       }`}
-                    >
-                      {item.year || `Phase ${index + 1}`}
-                    </span>
+                    />
+                    <span>{item.year || `Step ${idx + 1}`}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Active Milestone Spotlight Card */}
-          <div className="mt-10 sm:mt-12 mx-auto max-w-4xl">
+          {/* Active Milestone Split Showcase Card */}
+          <div className="relative mt-10 overflow-hidden rounded-[2rem] border border-white/15 bg-white/[0.07] shadow-[0_28px_70px_-20px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+            {/* Luminous top gradient hairline */}
+            <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#50d8af] to-transparent" />
+
+            {/* Rotating orbital wireframe artifact behind stage */}
+            <motion.svg
+              aria-hidden="true"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 55, repeat: Infinity, ease: 'linear' }}
+              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 opacity-20"
+              viewBox="0 0 260 260"
+              fill="none"
+            >
+              <circle cx="130" cy="130" r="112" stroke="#50d8af" strokeWidth="1" strokeDasharray="6 8" />
+              <circle cx="130" cy="130" r="76" stroke="#ffffff" strokeWidth="0.75" strokeOpacity="0.5" />
+              <circle cx="130" cy="18" r="4" fill="#50d8af" />
+            </motion.svg>
+
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeIndex}
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.98 }}
-                transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-white/[0.08] via-white/[0.04] to-transparent p-6 sm:p-10 backdrop-blur-xl shadow-2xl shadow-black/40"
+                key={`${currentItem?.year}-${safeIndex}`}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="relative grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:p-12"
               >
-                {/* Background decorative watermark */}
-                <div className="pointer-events-none absolute -right-6 -bottom-8 select-none text-8xl sm:text-9xl font-black text-white/[0.03]">
-                  {currentItem.year}
-                </div>
-
-                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#34D399] to-primary-600 text-slate-950 font-bold shadow-md shadow-[#34D399]/20">
-                        <IconComponent className="text-lg" />
-                      </span>
-                      <div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#34D399]">
-                          Milestone Year
-                        </span>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-white">
-                          {currentItem.year}
-                        </div>
-                      </div>
-                    </div>
-
-                    <h3 className="mt-5 text-xl sm:text-2xl font-bold text-white tracking-tight">
-                      {currentItem.title}
-                    </h3>
-
-                    <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                      {currentItem.description || currentItem.desc}
-                    </p>
+                {/* Left Year Monument + HUD Frame */}
+                <div className="relative flex flex-col items-start justify-center lg:col-span-4 lg:border-r lg:border-white/15 lg:pr-8">
+                  <div className="relative inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#50d8af]/45 bg-[#0c2e8a] text-2xl text-[#50d8af] shadow-[0_0_30px_rgba(80,216,175,0.28)]">
+                    <span className="pointer-events-none absolute -left-1.5 -top-1.5 h-3.5 w-3.5 rounded-tl-md border-l-2 border-t-2 border-[#50d8af]" />
+                    <span className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 rounded-br-md border-b-2 border-r-2 border-[#50d8af]" />
+                    <IconComponent />
                   </div>
 
-                  {/* Navigation controls */}
-                  <div className="flex items-center gap-3 self-end md:self-center border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-8">
-                    <button
-                      type="button"
-                      disabled={activeIndex === 0}
-                      onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition hover:bg-white/15 hover:border-white/30 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                      aria-label="Previous milestone"
-                    >
-                      <FaChevronLeft className="text-sm" />
-                    </button>
-                    <span className="text-xs font-semibold text-slate-400">
-                      {activeIndex + 1} / {items.length}
+                  <div className="mt-5 text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-[#50d8af] to-white sm:text-6xl">
+                    {currentItem?.year}
+                  </div>
+                  <div className="mt-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#50d8af]">
+                    <span>
+                      Milestone {String(safeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                     </span>
-                    <button
-                      type="button"
-                      disabled={activeIndex === items.length - 1}
-                      onClick={() => setActiveIndex((prev) => Math.min(items.length - 1, prev + 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition hover:bg-white/15 hover:border-white/30 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                      aria-label="Next milestone"
-                    >
-                      <FaChevronRight className="text-sm" />
-                    </button>
+                  </div>
+                </div>
+
+                {/* Right Milestone Story */}
+                <div className="lg:col-span-8">
+                  <h3 className="text-2xl font-extrabold text-white sm:text-3xl">
+                    {currentItem?.title}
+                  </h3>
+                  <p className="mt-4 text-base leading-relaxed text-slate-200/90 sm:text-lg">
+                    {currentItem?.description || currentItem?.desc}
+                  </p>
+
+                  {/* Controls */}
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
+                    <div className="flex items-center gap-2">
+                      {items.map((_, dotIdx) => (
+                        <button
+                          key={dotIdx}
+                          type="button"
+                          onClick={() => setActiveIndex(dotIdx)}
+                          aria-label={`View milestone ${dotIdx + 1}`}
+                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                            dotIdx === safeIndex
+                              ? 'w-8 bg-[#50d8af]'
+                              : 'w-2 bg-white/25 hover:bg-white/50'
+                          }`}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={goPrev}
+                        aria-label="Previous milestone"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:border-[#50d8af] hover:bg-[#50d8af] hover:!text-[#0c2e8a] cursor-pointer"
+                      >
+                        <FaChevronLeft className="text-xs" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={goNext}
+                        aria-label="Next milestone"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#50d8af]/60 bg-[#50d8af] !text-[#0c2e8a] shadow-md shadow-[#50d8af]/25 transition hover:brightness-110 cursor-pointer"
+                      >
+                        <FaChevronRight className="text-xs" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
-
-          {/* Grid Overview of All Milestones for Quick Browsing */}
-          <div className="mt-14 sm:mt-16 mx-auto max-w-6xl">
-            <div className="flex items-center justify-between mb-6">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400">
-                All Milestones at a Glance
-              </h4>
-              <span className="text-xs text-slate-500">
-                Click any milestone to inspect
-              </span>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item, idx) => {
-                const isSelected = idx === activeIndex;
-                const Icon = milestoneIcons[idx % milestoneIcons.length];
-
-                return (
-                  <motion.div
-                    key={item.year || idx}
-                    whileHover={{ y: -4 }}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`cursor-pointer rounded-2xl border p-5 transition-all duration-200 ${
-                      isSelected
-                        ? 'border-[#34D399] bg-gradient-to-br from-white/[0.12] to-white/[0.04] shadow-lg shadow-[#34D399]/10'
-                        : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`text-sm font-extrabold px-2.5 py-1 rounded-lg ${
-                          isSelected
-                            ? 'bg-[#34D399] text-slate-950 font-black'
-                            : 'bg-white/10 text-primary-300'
-                        }`}
-                      >
-                        {item.year}
-                      </span>
-                      <Icon
-                        className={`text-sm ${
-                          isSelected ? 'text-[#34D399]' : 'text-slate-500'
-                        }`}
-                      />
-                    </div>
-                    <h5 className="mt-3 text-base font-bold text-white line-clamp-1">
-                      {item.title}
-                    </h5>
-                    <p className="mt-1.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                      {item.description || item.desc}
-                    </p>
-                  </motion.div>
-                );
-              })}
-            </div>
           </div>
         </div>
       </div>

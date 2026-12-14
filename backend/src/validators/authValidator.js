@@ -15,10 +15,32 @@ export const loginValidator = [
     .withMessage('Password is required'),
 ];
 
+export const requestChangePasswordOtpValidator = [
+  emailField('currentEmail'),
+];
+
+export const verifyChangePasswordOtpValidator = [
+  body('otp')
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('A valid 6-digit verification code is required'),
+];
+
 export const changePasswordValidator = [
-  body('currentPassword')
-    .notEmpty()
-    .withMessage('Current password is required'),
+  body('verificationToken')
+    .optional({ values: 'falsy' })
+    .isString(),
+  body('otp')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('A valid 6-digit verification code is required'),
+  body().custom((_, { req }) => {
+    if (!req.body.verificationToken && !req.body.otp) {
+      throw new Error('OTP verification is required');
+    }
+    return true;
+  }),
   passwordField('newPassword'),
   body('confirmPassword')
     .notEmpty()
@@ -31,14 +53,61 @@ export const changePasswordValidator = [
     }),
 ];
 
+export const requestChangeEmailCurrentOtpValidator = [
+  emailField('currentEmail'),
+];
+
+export const verifyChangeEmailCurrentOtpValidator = [
+  body('otp')
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('A valid 6-digit verification code is required'),
+];
+
+export const requestChangeEmailNewOtpValidator = [
+  body('currentEmailToken')
+    .notEmpty()
+    .withMessage('Current email verification is required'),
+  emailField('newEmail'),
+];
+
+export const changeEmailValidator = [
+  body('currentEmailToken')
+    .notEmpty()
+    .withMessage('Current email verification is required'),
+  emailField('newEmail'),
+  body('otp')
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('A valid 6-digit verification code is required'),
+];
+
 export const forgotPasswordValidator = [emailField('email')];
 
+export const verifyForgotPasswordOtpValidator = [
+  emailField('email'),
+  body('otp')
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('A valid 6-digit verification code is required'),
+];
+
 export const resetPasswordValidator = [
-  body('token')
-    .notEmpty()
-    .withMessage('Reset token is required')
-    .isLength({ min: 32 })
-    .withMessage('Invalid reset token'),
+  emailField('email'),
+  body('resetToken')
+    .optional({ values: 'falsy' })
+    .isString(),
+  body('otp')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('A valid 6-digit verification code is required'),
+  body().custom((_, { req }) => {
+    if (!req.body.resetToken && !req.body.otp) {
+      throw new Error('OTP verification is required');
+    }
+    return true;
+  }),
   passwordField('newPassword'),
   body('confirmPassword')
     .notEmpty()
@@ -53,7 +122,14 @@ export const resetPasswordValidator = [
 
 export default {
   loginValidator,
+  requestChangePasswordOtpValidator,
+  verifyChangePasswordOtpValidator,
   changePasswordValidator,
+  requestChangeEmailCurrentOtpValidator,
+  verifyChangeEmailCurrentOtpValidator,
+  requestChangeEmailNewOtpValidator,
+  changeEmailValidator,
   forgotPasswordValidator,
+  verifyForgotPasswordOtpValidator,
   resetPasswordValidator,
 };

@@ -7,7 +7,7 @@ import {
   FaUserTie, FaEnvelope, FaClipboardList, FaFileInvoice, FaNewspaper, FaQuestionCircle,
   FaCog, FaSignOutAlt, FaBars, FaTimes, FaMoon, FaSun, FaUserCheck, FaTrophy, FaUserShield,
   FaLightbulb, FaHandshake, FaHandHoldingHeart, FaInfoCircle, FaChevronDown, FaBuilding,
-  FaBriefcase, FaChalkboardTeacher, FaCompass,
+  FaBriefcase, FaChalkboardTeacher, FaCompass, FaKey,
 } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
 import ScrollToTopButton from '../components/ui/ScrollToTopButton';
@@ -24,6 +24,7 @@ const menuSections = [
     items: [
       { label: 'Website Settings', path: '/admin/settings', icon: FaCog, settingsOnly: true },
       { label: 'Managers', path: '/admin/managers', icon: FaUserShield, settingsOnly: true },
+      { label: 'Account & Security', path: '/admin/account', icon: FaKey },
       { label: 'Legal Pages', path: '/admin/legal-pages', icon: FaFileAlt },
     ],
   },

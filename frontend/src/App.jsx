@@ -57,6 +57,7 @@ import AdminAsr from './admin/AdminAsr';
 import AdminStartups from './admin/AdminStartups';
 import AdminLegalPages from './admin/AdminLegalPages';
 import AdminManagers from './admin/AdminManagers';
+import AdminAccountSecurity from './admin/AdminAccountSecurity';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -138,6 +139,7 @@ export default function App() {
                 <Route index element={<Dashboard />} />
                 <Route path="settings" element={<SettingsRoute><AdminSettings /></SettingsRoute>} />
                 <Route path="managers" element={<SettingsRoute><AdminManagers /></SettingsRoute>} />
+                <Route path="account" element={<AdminAccountSecurity />} />
                 <Route path="services" element={<AdminServices />} />
                 <Route path="service-categories" element={<Navigate to="/admin/services" replace />} />
                 <Route path="products" element={<AdminProducts />} />

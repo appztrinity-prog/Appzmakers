@@ -3,7 +3,6 @@ import {
   AboutOverview,
   AboutStatistics,
   AboutJourney,
-  AboutMissionVision,
   AboutLeadership,
   AboutMentorProfile,
   AboutBoardOfDirectors,
@@ -28,13 +27,8 @@ export function AboutOverviewPage() {
 }
 
 export function AboutCompanyInfoPage() {
-  const { sections, timeline } = useOutletContext();
-  return (
-    <>
-      <AboutJourney timeline={timeline} />
-      <AboutMissionVision sections={sections} />
-    </>
-  );
+  const { timeline } = useOutletContext();
+  return <AboutJourney timeline={timeline} />;
 }
 
 export function AboutCompanyLeadershipPage() {

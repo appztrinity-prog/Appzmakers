@@ -160,7 +160,7 @@ class EmailOtpService {
     };
   }
 
-  async assertVerifiedEmail({ email, purpose: purposeInput, emailVerificationToken }) {
+  async checkVerifiedEmail({ email, purpose: purposeInput, emailVerificationToken }) {
     const normalizedEmail = normalizeEmail(email);
     const purpose = this.resolvePurpose(purposeInput);
     const token = String(emailVerificationToken || '').trim();
@@ -191,10 +191,67 @@ class EmailOtpService {
       );
     }
 
+    return challenge;
+  }
+
+  async assertVerifiedEmail({ email, purpose: purposeInput, emailVerificationToken }) {
+    const challenge = await this.checkVerifiedEmail({
+      email,
+      purpose: purposeInput,
+      emailVerificationToken,
+    });
+
     await challenge.update({
       verifiedTokenHash: null,
       verifiedExpiresAt: null,
     });
+  }
+
+  /**
+   * Verify a 6-digit OTP and immediately consume (invalidate) it so it cannot be reused.
+   */
+  async verifyAndConsumeOtp({ email, purpose: purposeInput, otp }) {
+    const normalizedEmail = normalizeEmail(email);
+    const purpose = this.resolvePurpose(purposeInput);
+    const code = String(otp || '').trim();
+
+    if (!/^\d{6}$/.test(code)) {
+      throw new AppError('Enter the 6-digit verification code', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    const challenge = await otpRepo.findLatestForEmailPurpose(
+      normalizedEmail,
+      purpose
+    );
+    if (!challenge) {
+      throw new AppError('No verification code found. Request a new one.', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    if (toEpochMs(challenge.expiresAt) < Date.now()) {
+      throw new AppError('Verification code expired. Request a new one.', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    if (challenge.attempts >= MAX_VERIFY_ATTEMPTS) {
+      throw new AppError(
+        'Too many failed attempts. Request a new verification code.',
+        HTTP_STATUS.BAD_REQUEST
+      );
+    }
+
+    const otpOk = hashOtp(code) === challenge.otpHash;
+    if (!otpOk) {
+      await challenge.update({ attempts: challenge.attempts + 1 });
+      throw new AppError('Invalid verification code', HTTP_STATUS.BAD_REQUEST);
+    }
+
+    // Consume immediately so the same OTP cannot be replayed
+    await challenge.update({
+      expiresAt: new Date(0),
+      verifiedTokenHash: null,
+      verifiedExpiresAt: null,
+    });
+
+    return true;
   }
 }
 

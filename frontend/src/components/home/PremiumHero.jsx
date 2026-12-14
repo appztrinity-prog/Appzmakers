@@ -220,9 +220,8 @@ export default function PremiumHero() {
                     />
                   ) : (
                     <div
-                      className={`h-full w-full bg-gradient-to-br from-[#0c2e8a] via-[#163ea8] to-[#50d8af]/40 ${
-                        settingsLoading ? 'animate-pulse' : ''
-                      }`}
+                      className={`h-full w-full bg-gradient-to-br from-[#0c2e8a] via-[#163ea8] to-[#50d8af]/40 ${settingsLoading ? 'animate-pulse' : ''
+                        }`}
                     />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-tr from-[#0c2e8a]/20 via-transparent to-[#50d8af]/10" />
@@ -307,52 +306,83 @@ export default function PremiumHero() {
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.25 }}
-              className="relative mt-12 overflow-hidden rounded-[1.75rem] border border-primary-100/70 sm:mt-16 dark:border-slate-700/80 dark:shadow-[0_18px_50px_-15px_rgba(0,0,0,0.65)]"
+              className="relative mt-12 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_24px_65px_-24px_rgba(12,46,138,0.18)] sm:mt-16 dark:border-slate-700/80 dark:bg-[#0e1a33] dark:shadow-[0_24px_55px_-18px_rgba(0,0,0,0.65)]"
             >
-              {/* Soft abstract gradient atmosphere */}
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-accent-50/70 dark:from-[#0e1c38] dark:via-[#0b162d] dark:to-[#0c233a]"
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute -left-20 top-0 h-64 w-64 rounded-full bg-primary-400/15 blur-3xl dark:bg-primary-500/20"
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl dark:bg-accent-400/15"
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-50"
-                style={{
-                  backgroundImage:
-                    'radial-gradient(circle at 18% 20%, rgba(15,61,222,0.08) 0%, transparent 42%), radial-gradient(circle at 82% 78%, rgba(35,213,171,0.12) 0%, transparent 46%)',
-                }}
-                aria-hidden
-              />
+              <div className="grid lg:grid-cols-12">
+                {/* Left Color Split Panel — Deep Brand Navy + Mint Edge */}
+                <div className="relative overflow-hidden bg-gradient-to-br from-[#0c2e8a] via-[#09236b] to-[#061642] px-7 py-10 text-white sm:px-10 sm:py-12 lg:col-span-5 lg:flex lg:flex-col lg:justify-center lg:px-11 lg:py-14">
+                  {/* Subtle mint dot-matrix artifact */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.1]"
+                    style={{
+                      backgroundImage: 'radial-gradient(#50d8af 1px, transparent 1px)',
+                      backgroundSize: '24px 24px',
+                    }}
+                  />
+                  {/* Soft ambient mint glow */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-[#50d8af]/25 blur-3xl"
+                  />
+                  {/* Diagonal mint split seam on right edge (desktop) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 hidden w-4 bg-gradient-to-b from-[#50d8af] via-[#3bc99e] to-[#50d8af]/80 lg:block"
+                    style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%, 60% 0)' }}
+                  />
 
-              <div className="relative mx-auto max-w-3xl px-6 py-10 sm:px-10 sm:py-14">
-                <motion.h2
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-2xl font-extrabold tracking-tight text-primary-900 sm:text-3xl dark:text-white"
-                >
-                  About {companyName}
-                </motion.h2>
-                <motion.div
-                  initial={{ scaleX: 0, opacity: 0 }}
-                  whileInView={{ scaleX: 1, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-3.5 h-1 w-12 origin-left rounded-full bg-primary-600 dark:bg-accent-400"
-                  aria-hidden
-                />
-                <FormattedText
-                  text={longDescription}
-                  className="mt-6 text-[1.05rem] text-slate-600 sm:text-lg dark:text-slate-200 [&>p]:mb-5 [&>p]:max-w-none [&>p]:leading-[1.8] sm:[&>p]:mb-6 sm:[&>p]:leading-[1.85]"
-                />
+                  <div className="relative z-10">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#50d8af]/40 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#50d8af] backdrop-blur-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#50d8af]" />
+                      Who We Are
+                    </span>
+
+                    <motion.h2
+                      initial={{ opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                      className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl"
+                    >
+                      About{' '}
+                      <span className="text-[#50d8af]">{companyName}</span>
+                    </motion.h2>
+
+                    <motion.div
+                      initial={{ scaleX: 0, opacity: 0 }}
+                      whileInView={{ scaleX: 1, opacity: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                      className="mt-4 h-1 w-14 origin-left rounded-full bg-[#50d8af]"
+                      aria-hidden="true"
+                    />
+
+                    <div className="mt-7 flex flex-wrap items-center gap-2">
+                      {['Innovate', 'Build', 'Lead'].map((word) => (
+                        <span
+                          key={word}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-xs font-bold tracking-wide text-white"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#50d8af]" />
+                          {word}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Clean Light Split Panel — High-Contrast Narrative */}
+                <div className="relative flex flex-col justify-center bg-gradient-to-br from-white via-[#f9fbff] to-[#f2f7ff] px-7 py-10 sm:px-10 sm:py-12 lg:col-span-7 lg:px-12 lg:py-14 dark:from-[#0e1a33] dark:via-[#0d1830] dark:to-[#0b152a]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#50d8af]/12 blur-3xl"
+                  />
+                  <FormattedText
+                    text={longDescription}
+                    className="relative text-base sm:text-[1.08rem] [&>p]:mb-5 [&>p]:max-w-none [&>p]:leading-[1.85] [&>p]:!text-slate-700 dark:[&>p]:!text-slate-200 [&>p:last-child]:mb-0 [&>p:last-child]:pt-2 [&>p:last-child]:text-lg [&>p:last-child]:font-extrabold [&>p:last-child]:tracking-wide [&>p:last-child]:!text-[#0c2e8a] dark:[&>p:last-child]:!text-[#50d8af]"
+                  />
+                </div>
               </div>
             </motion.section>
           )}

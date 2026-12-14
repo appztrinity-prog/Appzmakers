@@ -749,7 +749,10 @@ export const sendNewsletterCampaignEmail = async ({
 const productOtpPurposeLabel = (purpose) => {
   if (purpose === 'product_book_demo') return 'Book Demo';
   if (purpose === 'product_order') return 'Order Product';
-  return 'Product request';
+  if (purpose === 'admin_change_email') return 'Admin Email Change';
+  if (purpose === 'admin_change_password') return 'Admin Password Change';
+  if (purpose === 'admin_forgot_password') return 'Admin Password Reset';
+  return 'Account verification';
 };
 
 export const sendProductRequestOtpEmail = async ({ email, otp, purpose }) => {

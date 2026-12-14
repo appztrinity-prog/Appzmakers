@@ -3305,6 +3305,18 @@ const PAGE_BANNER_CONFIG = [
     hint: 'Right angled graphic banner on About Us & Company Info headers.',
   },
   {
+    key: 'mission',
+    label: 'About Us — Mission Image',
+    path: '/about/overview',
+    hint: 'Image displayed on the Our Mission card in About Us → Overview.',
+  },
+  {
+    key: 'vision',
+    label: 'About Us — Vision Image',
+    path: '/about/overview',
+    hint: 'Image displayed on the Our Vision card in About Us → Overview.',
+  },
+  {
     key: 'services',
     label: 'Services Page Banner',
     path: '/services',
