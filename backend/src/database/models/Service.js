@@ -97,6 +97,18 @@ class Service extends BaseModel {
           allowNull: true,
           defaultValue: [],
         },
+        developmentProcess: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'development_process',
+        },
+        whyChooseUs: {
+          type: DataTypes.JSON,
+          allowNull: true,
+          defaultValue: [],
+          field: 'why_choose_us',
+        },
         startingPrice: {
           type: DataTypes.DECIMAL(12, 2),
           allowNull: true,

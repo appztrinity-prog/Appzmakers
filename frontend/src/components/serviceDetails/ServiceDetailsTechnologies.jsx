@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaArrowRight } from 'react-icons/fa6';
 import { resolveTechnologyItems } from '../../utils/technologyResolver';
 
 function TechCard({ item, index }) {
@@ -61,16 +59,6 @@ export default function ServiceDetailsTechnologies({ items }) {
           {technologies.map((item, index) => (
             <TechCard key={`${item.name}-${index}`} item={item} index={index} />
           ))}
-        </div>
-
-        <div className="mt-12 flex justify-center">
-          <Link
-            to="/technologies"
-            className="inline-flex items-center gap-2 text-[15px] font-semibold text-primary-600 transition-colors hover:text-primary-800"
-          >
-            View All Technologies
-            <FaArrowRight className="text-[11px]" />
-          </Link>
         </div>
       </div>
     </section>

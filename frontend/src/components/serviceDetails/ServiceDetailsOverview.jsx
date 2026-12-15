@@ -31,11 +31,14 @@ export default function ServiceDetailsOverview({ overview }) {
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-primary-600">
             Overview
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#0c2e8a] md:text-4xl">
-            {overview.title}
-          </h2>
 
-          <div className="mt-8 space-y-6">
+          <div className="mt-4 space-y-6">
+            {overview.description ? (
+              <FormattedText
+                className="text-base leading-relaxed text-slate-600 dark:text-slate-300"
+                text={overview.description}
+              />
+            ) : null}
             {overview.businessValue ? (
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
@@ -47,21 +50,23 @@ export default function ServiceDetailsOverview({ overview }) {
                 />
               </div>
             ) : null}
-            <div>
-              <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-400">
-                Key Benefits
-              </h3>
-              <ul className="space-y-2.5">
-                {(overview.benefits || []).map((benefit) => (
-                  <li key={benefit} className="flex items-start gap-3 text-slate-700">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#50d8af]/15 text-[#0c2e8a]">
-                      <FaCheck className="text-[10px]" />
-                    </span>
-                    <span className="text-[15px] leading-snug">{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {overview.benefits?.length > 0 ? (
+              <div>
+                <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-400">
+                  Key Benefits
+                </h3>
+                <ul className="space-y-2.5">
+                  {overview.benefits.map((benefit) => (
+                    <li key={benefit} className="flex items-start gap-3 text-slate-700 dark:text-slate-200">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#50d8af]/15 text-[#0c2e8a] dark:text-[#50d8af]">
+                        <FaCheck className="text-[10px]" />
+                      </span>
+                      <span className="text-[15px] leading-snug">{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </motion.div>
       </div>

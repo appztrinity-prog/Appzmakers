@@ -131,12 +131,24 @@ export function mapServiceToDetails(apiService) {
     },
     overview: {
       title: explorer.heading || name,
-      mission: explorer.fullDescription || explorer.description,
+      description: explorer.fullDescription || '',
       benefits: explorer.keyBenefits,
       image: explorer.image,
     },
     stats: sharedStats,
-    process: sharedProcess,
+    process: Array.isArray(apiService.developmentProcess || apiService.development_process)
+      ? (apiService.developmentProcess || apiService.development_process)
+          .map((item, idx) =>
+            typeof item === 'string'
+              ? { step: idx + 1, title: item.trim(), description: '' }
+              : {
+                  step: idx + 1,
+                  title: String(item?.title || item?.name || '').trim(),
+                  description: String(item?.description || item?.desc || '').trim(),
+                }
+          )
+          .filter((item) => item.title)
+      : [],
     industries: Array.isArray(apiService.industries)
       ? apiService.industries
           .map((ind) => {
@@ -151,6 +163,19 @@ export function mapServiceToDetails(apiService) {
           })
           .filter((ind) => ind.title)
       : [],
+    whyChooseUs: Array.isArray(apiService.whyChooseUs || apiService.why_choose_us)
+      ? (apiService.whyChooseUs || apiService.why_choose_us)
+          .map((item) =>
+            typeof item === 'string'
+              ? { title: item.trim(), description: '' }
+              : {
+                  title: String(item?.title || item?.name || '').trim(),
+                  description: String(item?.description || item?.desc || '').trim(),
+                }
+          )
+          .filter((item) => item.title)
+      : [],
+    features: explorer.features,
     coreServices: toList(apiService.features).map((feat) => {
       if (typeof feat === 'object' && feat !== null) {
         return {

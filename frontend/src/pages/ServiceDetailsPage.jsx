@@ -4,15 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { publicApi } from '../api/services';
 import { mapServiceToDetails, mapServiceToExplorer } from '../utils/serviceMappers';
-import { mapCaseStudyToPublic } from '../utils/caseStudyMappers';
 import { collectServiceTechnologies } from '../utils/technologyResolver';
 import { PageLoader } from '../components/ui/Skeleton';
 import {
   ServiceDetailsHero,
   ServiceDetailsOverview,
+  ServiceDetailsFeatures,
   ServiceDetailsTechnologies,
+  ServiceDetailsProcess,
   ServiceDetailsIndustries,
-  ServiceDetailsCaseStudies,
+  ServiceDetailsWhyChooseUs,
   ServiceDetailsTestimonials,
   ServiceDetailsCTA,
 } from '../components/serviceDetails';
@@ -26,19 +27,9 @@ export default function ServiceDetailsPage() {
     enabled: !!slug,
   });
 
-  const { data: allServicesData } = useQuery({
-    queryKey: ['services-explorer'],
-    queryFn: () => publicApi.getServices({ limit: 50, status: 'active' }),
-  });
-
   const { data: testimonialsData } = useQuery({
     queryKey: ['public-testimonials'],
     queryFn: () => publicApi.getTestimonials({ limit: 20 }),
-  });
-
-  const { data: caseStudiesData } = useQuery({
-    queryKey: ['case-studies', 'service-details', slug],
-    queryFn: () => publicApi.getCaseStudies({ limit: 12, status: 'published' }),
   });
 
   const service = useMemo(() => mapServiceToDetails(data?.data), [data]);
@@ -58,46 +49,10 @@ export default function ServiceDetailsPage() {
     return matched.length ? matched : live;
   }, [testimonialsData, data, slug]);
 
-  const caseStudies = useMemo(() => {
-    const list = (caseStudiesData?.data || []).map(mapCaseStudyToPublic).filter(Boolean);
-    const sid = data?.data?.id;
-    const title = data?.data?.title;
-    const matched = list.filter((cs) => {
-      const serviceField = cs.service;
-      return (
-        (sid && (cs.serviceId === sid || cs.service?.id === sid)) ||
-        (slug && (cs.service_slug === slug || serviceField === slug)) ||
-        (title && String(serviceField).toLowerCase() === String(title).toLowerCase())
-      );
-    });
-    return (matched.length ? matched : list).slice(0, 3).map((cs) => ({
-      slug: cs.slug,
-      name: cs.title,
-      image: cs.thumbnail || cs.hero_image,
-      industry: cs.industry,
-      stack: cs.technologies || [],
-      challenge: cs.challenge,
-      solution: cs.solution,
-      outcome: cs.outcome,
-    }));
-  }, [caseStudiesData, data, slug]);
-
   const technologyItems = useMemo(() => {
     const primary = data?.data ? mapServiceToExplorer(data.data) : null;
-    const all = (allServicesData?.data || []).map((s) => mapServiceToExplorer(s));
-
-    const relatedKeys = primary?.related || [];
-    const related = relatedKeys.length
-      ? all.filter(
-          (s) =>
-            relatedKeys.includes(s.id) ||
-            relatedKeys.includes(s.slug) ||
-            relatedKeys.some((r) => s.slug?.includes(String(r)))
-        )
-      : [];
-
-    return collectServiceTechnologies([primary, ...related].filter(Boolean));
-  }, [data, allServicesData]);
+    return collectServiceTechnologies(primary ? [primary] : []);
+  }, [data]);
 
   if (isLoading) return <PageLoader />;
 
@@ -158,9 +113,11 @@ export default function ServiceDetailsPage() {
         compactTop={Boolean(service.category?.name)}
       />
       <ServiceDetailsOverview overview={service.overview} />
+      <ServiceDetailsFeatures features={service.features} />
       <ServiceDetailsTechnologies items={technologyItems} />
+      <ServiceDetailsProcess process={service.process} />
       <ServiceDetailsIndustries industries={service.industries} />
-      <ServiceDetailsCaseStudies caseStudies={caseStudies} />
+      <ServiceDetailsWhyChooseUs items={service.whyChooseUs} />
       <ServiceDetailsTestimonials testimonials={liveTestimonials} />
       <ServiceDetailsCTA cta={service.cta} />
     </>

@@ -147,6 +147,8 @@ export function AdminServices() {
       features: '',
       technologies: '',
       industries: [],
+      development_process: [],
+      why_choose_us: [],
       main_category_mode: 'existing',
       category_id: '',
       new_main_category_name: '',
@@ -172,6 +174,12 @@ export function AdminServices() {
       features: item.features || '',
       technologies: item.technologies || '',
       industries: Array.isArray(item.industries) ? item.industries : [],
+      development_process: Array.isArray(item.development_process || item.developmentProcess)
+        ? item.development_process || item.developmentProcess
+        : [],
+      why_choose_us: Array.isArray(item.why_choose_us || item.whyChooseUs)
+        ? item.why_choose_us || item.whyChooseUs
+        : [],
       main_category_mode: 'existing',
       category_id: String(item.category_id ?? item.categoryId ?? item.category?.id ?? ''),
       new_main_category_name: '',

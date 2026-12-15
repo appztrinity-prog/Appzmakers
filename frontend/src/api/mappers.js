@@ -383,6 +383,30 @@ export const normalizeAdminRow = (endpoint, row) => {
             )
             .filter((item) => item.title)
         : [],
+      development_process: Array.isArray(base.developmentProcess || base.development_process)
+        ? (base.developmentProcess || base.development_process)
+            .map((item) =>
+              typeof item === 'string'
+                ? { title: item.trim(), description: '' }
+                : {
+                    title: String(item?.title || item?.name || '').trim(),
+                    description: String(item?.description || item?.desc || '').trim(),
+                  }
+            )
+            .filter((item) => item.title)
+        : [],
+      why_choose_us: Array.isArray(base.whyChooseUs || base.why_choose_us)
+        ? (base.whyChooseUs || base.why_choose_us)
+            .map((item) =>
+              typeof item === 'string'
+                ? { title: item.trim(), description: '' }
+                : {
+                    title: String(item?.title || item?.name || '').trim(),
+                    description: String(item?.description || item?.desc || '').trim(),
+                  }
+            )
+            .filter((item) => item.title)
+        : [],
       starting_price: base.startingPrice ?? base.starting_price ?? '',
       is_featured: base.isFeatured ?? base.is_featured,
       display_order: base.displayOrder ?? base.display_order,
@@ -894,6 +918,30 @@ export const mapAdminPayload = (endpoint, data) => {
                     title: String(item?.title || item?.name || '').trim(),
                     description: String(item?.description || item?.desc || '').trim(),
                     ...(item?.icon ? { icon: item.icon } : {}),
+                  }
+            )
+            .filter((item) => item.title)
+        : [],
+      developmentProcess: Array.isArray(raw.developmentProcess || raw.development_process)
+        ? (raw.developmentProcess || raw.development_process)
+            .map((item) =>
+              typeof item === 'string'
+                ? { title: item.trim(), description: '' }
+                : {
+                    title: String(item?.title || item?.name || '').trim(),
+                    description: String(item?.description || item?.desc || '').trim(),
+                  }
+            )
+            .filter((item) => item.title)
+        : [],
+      whyChooseUs: Array.isArray(raw.whyChooseUs || raw.why_choose_us)
+        ? (raw.whyChooseUs || raw.why_choose_us)
+            .map((item) =>
+              typeof item === 'string'
+                ? { title: item.trim(), description: '' }
+                : {
+                    title: String(item?.title || item?.name || '').trim(),
+                    description: String(item?.description || item?.desc || '').trim(),
                   }
             )
             .filter((item) => item.title)

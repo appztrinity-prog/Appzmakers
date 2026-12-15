@@ -59,6 +59,8 @@ const EMPTY_FORM = {
   features: '',
   technologies: '',
   industries: [],
+  development_process: [],
+  why_choose_us: [],
   is_featured: false,
   status: 'active',
   display_order: 0,
@@ -510,6 +512,127 @@ export default function ServiceFormModal({
                   className="rounded-lg border border-dashed border-gray-300 px-3.5 py-2 text-xs font-semibold text-primary-700 hover:border-primary-500 hover:bg-primary-50/50 dark:border-gray-600 dark:text-blue-300 dark:hover:bg-gray-800"
                 >
                   + Add Industry
+                </button>
+              </SectionCard>
+
+              <SectionCard
+                title="Development Process"
+                description="Step-by-step delivery workflow shown on this service's detail page."
+              >
+                <div className="space-y-3">
+                  {(Array.isArray(form.development_process) ? form.development_process : []).map((step, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 sm:flex-row sm:items-start dark:border-gray-700 dark:bg-gray-900/40"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0c2e8a] text-xs font-bold text-white">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <input
+                        type="text"
+                        className="input-field sm:w-1/3"
+                        placeholder="Step title (e.g. Discovery & Planning)"
+                        value={step.title || ''}
+                        onChange={(e) => {
+                          const next = [...(form.development_process || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setField('development_process', next);
+                        }}
+                      />
+                      <input
+                        type="text"
+                        className="input-field flex-1"
+                        placeholder="Step description"
+                        value={step.description || ''}
+                        onChange={(e) => {
+                          const next = [...(form.development_process || [])];
+                          next[idx] = { ...next[idx], description: e.target.value };
+                          setField('development_process', next);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (form.development_process || []).filter((_, i) => i !== idx);
+                          setField('development_process', next);
+                        }}
+                        className="self-end rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 sm:self-center dark:hover:bg-rose-950/30"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setField('development_process', [
+                      ...(Array.isArray(form.development_process) ? form.development_process : []),
+                      { title: '', description: '' },
+                    ])
+                  }
+                  className="rounded-lg border border-dashed border-gray-300 px-3.5 py-2 text-xs font-semibold text-primary-700 hover:border-primary-500 hover:bg-primary-50/50 dark:border-gray-600 dark:text-blue-300 dark:hover:bg-gray-800"
+                >
+                  + Add Process Step
+                </button>
+              </SectionCard>
+
+              <SectionCard
+                title="Why Choose Us"
+                description="Key reasons clients choose AppZ Makers for this specific service."
+              >
+                <div className="space-y-3">
+                  {(Array.isArray(form.why_choose_us) ? form.why_choose_us : []).map((point, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 sm:flex-row sm:items-start dark:border-gray-700 dark:bg-gray-900/40"
+                    >
+                      <input
+                        type="text"
+                        className="input-field sm:w-1/3"
+                        placeholder="Title (e.g. Dedicated Engineers)"
+                        value={point.title || ''}
+                        onChange={(e) => {
+                          const next = [...(form.why_choose_us || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setField('why_choose_us', next);
+                        }}
+                      />
+                      <input
+                        type="text"
+                        className="input-field flex-1"
+                        placeholder="Short description (optional)"
+                        value={point.description || ''}
+                        onChange={(e) => {
+                          const next = [...(form.why_choose_us || [])];
+                          next[idx] = { ...next[idx], description: e.target.value };
+                          setField('why_choose_us', next);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (form.why_choose_us || []).filter((_, i) => i !== idx);
+                          setField('why_choose_us', next);
+                        }}
+                        className="self-end rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 sm:self-center dark:hover:bg-rose-950/30"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setField('why_choose_us', [
+                      ...(Array.isArray(form.why_choose_us) ? form.why_choose_us : []),
+                      { title: '', description: '' },
+                    ])
+                  }
+                  className="rounded-lg border border-dashed border-gray-300 px-3.5 py-2 text-xs font-semibold text-primary-700 hover:border-primary-500 hover:bg-primary-50/50 dark:border-gray-600 dark:text-blue-300 dark:hover:bg-gray-800"
+                >
+                  + Add Point
                 </button>
               </SectionCard>
             </div>

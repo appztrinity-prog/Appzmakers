@@ -135,6 +135,8 @@ class ServiceService {
       keyBenefits: parseJsonArray(payload.keyBenefits, 'keyBenefits') ?? [],
       idealFor: parseJsonArray(payload.idealFor, 'idealFor') ?? [],
       industries: parseJsonArray(payload.industries, 'industries') ?? [],
+      developmentProcess: parseJsonArray(payload.developmentProcess, 'developmentProcess') ?? [],
+      whyChooseUs: parseJsonArray(payload.whyChooseUs, 'whyChooseUs') ?? [],
       startingPrice:
         payload.startingPrice !== undefined && payload.startingPrice !== ''
           ? payload.startingPrice
@@ -252,6 +254,14 @@ class ServiceService {
     }
     if (payload.industries !== undefined) {
       updates.industries = parseJsonArray(payload.industries, 'industries') ?? [];
+    }
+    if (payload.developmentProcess !== undefined) {
+      updates.developmentProcess =
+        parseJsonArray(payload.developmentProcess, 'developmentProcess') ?? [];
+    }
+    if (payload.whyChooseUs !== undefined) {
+      updates.whyChooseUs =
+        parseJsonArray(payload.whyChooseUs, 'whyChooseUs') ?? [];
     }
     if (payload.startingPrice !== undefined) {
       updates.startingPrice =

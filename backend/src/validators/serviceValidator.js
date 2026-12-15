@@ -83,6 +83,8 @@ export const createServiceValidator = [
   optionalJsonArray('keyBenefits'),
   optionalJsonArray('idealFor'),
   optionalJsonArray('industries'),
+  optionalJsonArray('developmentProcess'),
+  optionalJsonArray('whyChooseUs'),
 
   body('heading').optional({ values: 'falsy' }).isLength({ max: 255 }),
 
@@ -159,6 +161,8 @@ export const updateServiceValidator = [
   optionalJsonArray('keyBenefits'),
   optionalJsonArray('idealFor'),
   optionalJsonArray('industries'),
+  optionalJsonArray('developmentProcess'),
+  optionalJsonArray('whyChooseUs'),
 
   body('heading').optional({ values: 'falsy' }).isLength({ max: 255 }),
 
